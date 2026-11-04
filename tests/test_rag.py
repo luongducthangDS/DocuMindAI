@@ -370,6 +370,42 @@ class TestFptPrimary:
             list(gen._fpt_stream(r))
 
 
+class TestEmptyFollowupSection:
+    """lh_o01 (người chấm 2026-10-18): "**Bạn muốn hỏi cụ thể:**" rồi không có câu gợi ý nào."""
+
+    OOS = "Câu hỏi này nằm ngoài phạm vi pháp luật lao động.\n\n**Bạn muốn hỏi cụ thể:**"
+
+    def test_empty_section_is_dropped(self):
+        from src.rag.generator import _drop_empty_followup
+
+        assert _drop_empty_followup(self.OOS) == "Câu hỏi này nằm ngoài phạm vi pháp luật lao động."
+        kept = self.OOS + "\n- Hợp đồng lao động thời vụ được ký tối đa bao lâu?"
+        assert _drop_empty_followup(kept) == kept
+
+    @staticmethod
+    def _stream(pieces):
+        import asyncio
+
+        from src.rag.generator import _hold_empty_followup
+
+        async def gen():
+            for p in pieces:
+                yield p
+
+        async def run():
+            return [t async for t in _hold_empty_followup(gen())]
+        return asyncio.run(run())
+
+    def test_stream_never_sends_an_empty_header(self):
+        # tiêu đề bị cắt qua nhiều token — vẫn phải giữ lại được
+        out = self._stream(["Câu hỏi này nằm ngoài ", "phạm vi.\n\n**Bạn mu", "ốn hỏi cụ thể:**", "\n"])
+        assert "".join(out).rstrip() == "Câu hỏi này nằm ngoài phạm vi."
+
+    def test_stream_releases_header_once_a_suggestion_arrives(self):
+        pieces = ["Không thấy quy định.\n\n**Bạn muốn hỏi cụ thể:**\n", "- Câu A?\n", "- Câu B?"]
+        assert "".join(self._stream(pieces)) == "".join(pieces)
+
+
 class TestFptRerank:
     """Reranker qua FPT /v1/rerank: sắp theo relevance_score; API lỗi thì giữ thứ tự
     RRF VÀ tắt ngưỡng 0.05 cho lượt đó — không thì mọi đoạn (điểm RRF ~0.016) bị

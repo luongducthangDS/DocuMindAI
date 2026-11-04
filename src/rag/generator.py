@@ -818,7 +818,8 @@ def generate_answer(
     # hết mọi cặp thì rơi về trích dẫn nguyên văn.
     try:
         info: dict = {}
-        answer = _call_gemini(query, context, history=history, models=_select_models(complex_query), info=info)
+        answer = _drop_empty_followup(
+            _call_gemini(query, context, history=history, models=_select_models(complex_query), info=info))
         used_llm = info.get("provider", "gemini")
         logger.info("{} answered query ({} chars)", used_llm, len(answer or ""))
     except Exception as exc:
@@ -856,7 +857,57 @@ def _stream_chunks_in_thread(model_name: str, api_key: str, prompt: str, q: queu
         q.put(("end", None))
 
 
+# Prompt (rule 4) cho bỏ phần hỏi lại khi không có chủ đề gần, nhưng model vẫn in tiêu đề rồi
+# để trống (lh_o01, người chấm 2026-10-18; lặp lại ở bản sau sửa) — chặn bằng code, không bằng prompt.
+_FOLLOWUP_HEAD = "**Bạn muốn hỏi cụ thể:**"
+_FOLLOWUP_ITEM_RE = re.compile(r"^\s*-\s+\S", re.M)
+
+
+def _drop_empty_followup(answer: str) -> str:
+    head, sep, tail = (answer or "").rpartition(_FOLLOWUP_HEAD)
+    return head.rstrip() if sep and not _FOLLOWUP_ITEM_RE.search(tail) else answer
+
+
+async def _hold_empty_followup(tokens: AsyncIterator[str]) -> AsyncIterator[str]:
+    """Stream không rút lại được token đã gửi: giữ tiêu đề phần hỏi lại tới khi thấy dòng gợi ý
+    đầu tiên; luồng kết thúc mà chưa có dòng nào thì tiêu đề không bao giờ ra tới người dùng."""
+    buf, released = "", False
+    async for token in tokens:
+        if released:
+            yield token
+            continue
+        buf += token
+        i = buf.find(_FOLLOWUP_HEAD)
+        if i < 0:
+            # đuôi buf có thể là nửa đầu của tiêu đề — giữ lại phần đó
+            keep = next((k for k in range(min(len(buf), len(_FOLLOWUP_HEAD) - 1), 0, -1)
+                         if _FOLLOWUP_HEAD.startswith(buf[-k:])), 0)
+            if len(buf) > keep:
+                yield buf[:len(buf) - keep]
+                buf = buf[len(buf) - keep:]
+            continue
+        if i:
+            yield buf[:i]
+            buf = buf[i:]
+        if _FOLLOWUP_ITEM_RE.search(buf[len(_FOLLOWUP_HEAD):]):
+            yield buf
+            buf, released = "", True
+    if buf:
+        rest = _drop_empty_followup(buf)
+        if rest:
+            yield rest
+
+
 async def stream_answer(
+    query: str,
+    chunks: list[RetrievedChunk],
+    as_of_date: str | None = None,
+) -> AsyncIterator[str]:
+    async for token in _hold_empty_followup(_stream_answer_raw(query, chunks, as_of_date)):
+        yield token
+
+
+async def _stream_answer_raw(
     query: str,
     chunks: list[RetrievedChunk],
     as_of_date: str | None = None,
