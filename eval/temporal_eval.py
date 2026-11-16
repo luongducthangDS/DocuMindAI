@@ -351,6 +351,7 @@ def run(
     retrieval_only: bool,
     judge_arms: tuple[str, ...] = (),
     pace: float = 0.0,
+    answer_modes: bool = False,
 ) -> dict[str, Any]:
     from src.rag.context import RetrievalContext, degraded_flags, reset_degraded, start_degraded
     from src.rag.generator import _budget, generate_answer
@@ -393,6 +394,15 @@ def run(
         }
 
         for arm in arms:
+            # Production (REST router + WS cue) chọn khuôn trả lời theo intent; eval gọi thẳng
+            # generate_answer nên phải bật cờ này mới đo đúng câu false_premise/version_compare/
+            # eligibility/table_lookup/calculate. Mặc định tắt để số cũ (baseline, CI gate) vẫn so được.
+            # Nhãn calculate tốn thêm lời gọi `extract-calc-facts` mỗi câu.
+            answer_mode = None
+            if answer_modes:
+                from src.agent.intents import cue_intent
+
+                answer_mode = cue_intent(q["question"])
             if arm in ("pre_filter", "agentic"):
                 t_pf = time.time()
                 rctx = RetrievalContext(as_of_date=q["as_of_date"])
@@ -403,7 +413,9 @@ def run(
                 elif arm == "agentic":
                     from src.agent.research import research
 
-                    used, agent_steps = research(q["question"], used, rctx)
+                    used, agent_steps = research(
+                        q["question"], used, rctx, force_versions=answer_mode == "version_compare"
+                    )
                 prompt_as_of = q["as_of_date"]
                 pre_filter_ms = int((time.time() - t_pf) * 1000)
             else:
@@ -426,10 +438,13 @@ def run(
                     time_out_of_range=oor,
                     earliest_covered=earliest,
                     min_score=0.0,
+                    **({"answer_mode": answer_mode} if answer_mode else {}),
                 )
                 entry["answer"] = result["answer"]
                 entry["used_llm"] = result["used_llm"]
                 entry["model"] = result.get("model", "")
+                if answer_mode:
+                    entry["answer_mode"] = answer_mode
                 entry["generate_ms"] = int((time.time() - t1) * 1000)
                 entry["score"] = score_answer(result["answer"], q)
                 if arm in judge_arms and result["used_llm"]:
@@ -449,6 +464,7 @@ def run(
             "n_questions": len(questions),
             "arms": list(arms),
             "retrieval_only": retrieval_only,
+            "answer_modes": answer_modes,
             "corpus_earliest_point_in_time": earliest,
             "retriever": "hybrid BM25 + dense, RRF fusion → top-8",
             # Config can ask for the reranker while it silently fails to load
@@ -680,11 +696,17 @@ def main() -> None:
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS))
     parser.add_argument("--limit", type=int, default=0, help="chỉ chạy N câu đầu (smoke test)")
     parser.add_argument("--ids", nargs="+", default=None, help="chỉ chạy các câu có id này (regression scope)")
-    parser.add_argument("--pace", type=float, default=0.0, help="giây nghỉ giữa hai câu (tránh 429 → extractive_fallback)")
+    parser.add_argument("--pace", type=float, default=0.0, help="giây nghỉ giữa hai câu (tránh 429 → llm_unavailable)")
     parser.add_argument(
         "--retrieval-only",
         action="store_true",
         help="chỉ đo ở tầng ngữ cảnh, không gọi LLM",
+    )
+    parser.add_argument(
+        "--answer-modes",
+        action="store_true",
+        help="áp khuôn trả lời false_premise/version_compare/eligibility như production "
+             "(mặc định tắt để số cũ/baseline CI so được)",
     )
     parser.add_argument(
         "--rescore",
@@ -726,7 +748,14 @@ def main() -> None:
     if args.rescore:
         report = rescore(json.loads(args.rescore.read_text(encoding="utf-8")), questions)
     else:
-        report = run(questions, tuple(args.arms), args.retrieval_only, judge_arms=tuple(args.judge), pace=args.pace)
+        report = run(
+            questions,
+            tuple(args.arms),
+            args.retrieval_only,
+            judge_arms=tuple(args.judge),
+            pace=args.pace,
+            answer_modes=args.answer_modes,
+        )
     # run() chỉ biết DEFAULT_GOLD — ghi đè bằng file thực sự chạy (--gold)
     gold = args.gold.resolve()
     report["meta"]["gold_set"] = (

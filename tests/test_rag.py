@@ -69,36 +69,35 @@ class TestGenerator:
         assert "Gemini" in result["answer"]
 
     @patch("src.rag.generator._call_gemini", side_effect=Exception("quota exhausted"))
-    def test_generate_answer_falls_back_to_extractive(self, mock_gemini):
-        """Gemini la nha cung cap duy nhat: het cap (key, model) thi trich nguyen van."""
-        from src.rag.generator import generate_answer
+    def test_no_llm_says_so_instead_of_answering(self, mock_gemini):
+        """Hết mọi LLM: báo hệ thống không có LLM — không trích nguyên văn, không nguồn nào.
+        Ca 2026-11-13: trích nguyên văn đưa 3 biểu mẫu BHTN cho câu "vấn đề tình cảm"."""
+        from src.rag.generator import LLM_UNAVAILABLE_ANSWER, generate_answer
 
-        chunks = [
-            RetrievedChunk(
-                text="noi dung dieu luat",
-                score=0.8,
-                metadata={"title": "Law", "dieu_header": "Dieu 5", "source_url": ""},
-            )
-        ]
+        chunks = [RetrievedChunk(text="Mẫu số 10 ĐỀ NGHỊ HƯỞNG TRỢ CẤP THẤT NGHIỆP", score=0.8, dense_score=0.9,
+                                 metadata={"title": "NĐ 374", "dieu_header": "Điều 5"})]
         result = generate_answer("cau hoi", chunks)
-        assert result["used_llm"] == "extractive_fallback"
+        assert result["answer"] == LLM_UNAVAILABLE_ANSWER
+        assert result["used_llm"] == "llm_unavailable" and result["sources"] == []
 
-    @patch("src.rag.generator._call_gemini", side_effect=Exception("quota exhausted"))
-    def test_extractive_fallback_skips_forms_and_caps_sources(self, mock_gemini):
-        """Fallback không dán cả 5 chunk: bỏ biểu mẫu, tối đa 3 nguồn, số [i] khớp chunk gốc."""
-        from src.rag.generator import generate_answer
+    async def test_stream_without_llm_says_so(self, monkeypatch):
+        from src.rag import generator
 
-        headers = ["Điều 38. Điều kiện hưởng", "Mẫu số 23", "Điều 39. Mức hưởng",
-                   "Điều 15. Mức hưởng", "Điều 8. Thời gian đóng"]
-        chunks = [
-            RetrievedChunk(text=f"noi dung {h}", score=0.8,
-                           metadata={"title": "Law", "dieu_header": h, "source_url": ""})
-            for h in headers
-        ]
-        result = generate_answer("cau hoi", chunks)
-        cited = [s["dieu_header"] for s in result["sources"]]
-        assert cited == ["Điều 38. Điều kiện hưởng", "Điều 39. Mức hưởng", "Điều 15. Mức hưởng"]
-        assert "Mẫu số" not in result["answer"]
+        monkeypatch.setattr(generator, "_gemini_pairs", lambda *_a, **_k: [])
+        chunks = [RetrievedChunk(text="Điều 90", score=0.8, metadata={"title": "BLLĐ", "dieu_header": "Điều 90"})]
+        out = [tok async for tok in generator.stream_answer("Tiền lương là gì?", chunks)]
+        assert "".join(out) == generator.LLM_UNAVAILABLE_ANSWER
+
+    @patch("src.rag.generator._call_gemini")
+    def test_hopeless_cosine_abstains_without_llm(self, mock_gemini):
+        from src.rag.generator import _NOT_FOUND_ANSWER, generate_answer
+
+        chunks = [RetrievedChunk(text="Điều 5", score=0.8, dense_score=0.40,
+                                 metadata={"title": "NĐ 374", "dieu_header": "Điều 5"})]
+        with patch("src.rag.grader.cosine_gates", return_value=(0.75, 0.60)):
+            result = generate_answer("công thức nấu phở", chunks)
+        assert result["answer"] == _NOT_FOUND_ANSWER and result["used_llm"] == "none"
+        mock_gemini.assert_not_called()
 
     def test_build_context_includes_all_chunks(self):
         from src.rag.generator import _build_context

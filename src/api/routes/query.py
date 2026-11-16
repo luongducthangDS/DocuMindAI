@@ -456,41 +456,28 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
 
             history = session.as_messages()
             t_step = time.perf_counter()
-            from src.agent.graph import _expand_legal_terms, _normalize_query, get_conversational_response
-
-            # Chào hỏi / giao tiếp thân thiện / hỏi danh tính & tính năng / trò chuyện:
-            # Phản hồi tức thì (~100ms), bỏ qua hoàn toàn chuỗi RAG 4 bước (8-19s).
-            conv_resp = get_conversational_response(raw_query)
-            if conv_resp:
-                await _send_step(websocket, progress, "Phân loại câu hỏi", "Giao tiếp thân thiện", t_step)
-                words = conv_resp.split(" ")
-                for i in range(0, len(words), 3):
-                    chunk = " ".join(words[i : i + 3])
-                    if i + 3 < len(words):
-                        chunk += " "
-                    await websocket.send_text(chunk)
-                    await asyncio.sleep(0.015)
-
-                session.add("user", raw_query)
-                session.add("assistant", conv_resp)
-
-                await websocket.send_json({"done": True, "sources": [], "degraded": []})
-                end_trace(ctx, lf_token, "documind-ws-query", raw_query, conv_resp, extra_tags=["feature:smalltalk"])
-                continue
-
-            # Thêm dấu + diễn giải theo ngữ cảnh: tối đa 1 lời gọi Gemini đồng bộ (tới
-            # 20s × vài cặp key/model) — trong thread, không thì đứng cả event loop.
-            query = await asyncio.to_thread(_normalize_query, query, history[-6:])
-            await _send_step(
-                websocket, progress, "Phân tích câu hỏi",
-                query if query != raw_query else "Giữ nguyên câu hỏi", t_step,
+            from src.agent.graph import (
+                _expand_legal_terms, _normalize_query, get_conversational_response, scope_answer,
             )
+            from src.agent.intents import cue_intent
 
-            # Kiểm tra lại sau khi chuẩn hoá (phòng trường hợp câu viết không dấu trở thành lời chào/giao tiếp)
-            conv_resp = get_conversational_response(query)
-            if conv_resp:
-                await _send_step(websocket, progress, "Phân loại câu hỏi", "Giao tiếp thân thiện", time.perf_counter())
-                words = conv_resp.split(" ")
+            # Regex chỉ là đường tắt 0ms cho tin nhắn toàn bộ là lời chào/cảm ơn. Còn lại LLM quyết
+            # phạm vi trong CÙNG lời gọi thêm dấu + diễn giải theo ngữ cảnh (trong thread, không thì
+            # đứng event loop). LLM hỏng → scope None → cổng cosine của generator quyết thay.
+            canned = get_conversational_response(raw_query)
+            scope = "regex" if canned else None
+            if not canned:
+                query, scope = await asyncio.to_thread(_normalize_query, query, history[-6:])
+                await _send_step(
+                    websocket, progress, "Phân tích câu hỏi",
+                    query if query != raw_query else "Giữ nguyên câu hỏi", t_step,
+                )
+                canned = scope_answer(scope)
+            if canned:
+                oos = scope == "out_of_scope"
+                await _send_step(websocket, progress, "Phân loại câu hỏi",
+                                 "Ngoài phạm vi" if oos else "Giao tiếp thân thiện", time.perf_counter())
+                words = canned.split(" ")
                 for i in range(0, len(words), 3):
                     chunk = " ".join(words[i : i + 3])
                     if i + 3 < len(words):
@@ -499,11 +486,17 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
                     await asyncio.sleep(0.015)
 
                 session.add("user", raw_query)
-                session.add("assistant", conv_resp)
-
-                await websocket.send_json({"done": True, "sources": [], "degraded": []})
-                end_trace(ctx, lf_token, "documind-ws-query", raw_query, conv_resp, extra_tags=["feature:smalltalk"])
+                session.add("assistant", canned)
+                # kind: UI không gắn nhãn "Không tìm thấy trong dữ liệu" lên lời chào.
+                await websocket.send_json({"done": True, "sources": [], "degraded": [],
+                                           "kind": "refused" if oos else "smalltalk"})
+                end_trace(ctx, lf_token, "documind-ws-query", raw_query, canned,
+                          extra_tags=["feature:out-of-scope" if oos else "feature:smalltalk", f"scope:{scope}"])
                 continue
+
+            # WS không có router: cue tất định chọn khuôn trả lời (đính chính / so phiên bản /
+            # checklist điều kiện). Không thêm lời gọi LLM — cùng định nghĩa với router REST.
+            answer_mode = cue_intent(query)
 
             # Import retriever to get chunks
             # Per-message as_of so a client can ask the same question at two
@@ -546,14 +539,20 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
                 # Agentic RAG — cùng vòng với REST (graph.research_node). Gửi bước lên UI sau khi xong.
                 from src.agent.research import research
 
-                chunks, agent_steps = await asyncio.to_thread(research, query, chunks, turn_ctx)
+                chunks, agent_steps = await asyncio.to_thread(
+                    research, query, chunks, turn_ctx,
+                    **({"force_versions": True} if answer_mode == "version_compare" else {}),
+                )
                 for st in agent_steps:
                     await _send_step(websocket, progress, st["label"], st["detail"],
                                      time.perf_counter() - st["ms"] / 1000)
 
                 t_step = time.perf_counter()
                 answer_parts = []
-                async for token in stream_answer(query, chunks, as_of_date=turn_ctx.effective_as_of):
+                async for token in stream_answer(
+                    query, chunks, as_of_date=turn_ctx.effective_as_of,
+                    **({"answer_mode": answer_mode} if answer_mode else {}),
+                ):
                     await websocket.send_text(token)
                     answer_parts.append(token)
             finally:
@@ -570,6 +569,7 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
             audit_flags = trace_answer(full_answer, sources, {"chunks": len(chunks)}) or []
             end_trace(ctx, lf_token, "documind-ws-query", raw_query, full_answer,
                       extra_tags=[f"degraded:{f}" for f in degraded]
+                      + [f"scope:{scope or 'llm_failed'}"]
                       + [f"as_of:{turn_ctx.as_of_date or today_iso()}",
                          f"as_of_src:{'request' if turn_ctx.as_of_date else 'today'}"]
                       + audit_flags)

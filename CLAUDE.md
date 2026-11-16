@@ -99,6 +99,15 @@ từ chối khi câu hỏi ngoài phạm vi tài liệu đã nạp, và tra cứ
   Report nào ghi rerank phải xem `meta.reranker_active`, không tin `ENABLE_RERANKER`.
   torch/sentence-transformers/transformers **không** còn trong `requirements.txt` (2026-09-27,
   image production không cài ~1.3GB này) — muốn chạy reranker: `pip install -r requirements-rerank.txt`.
+- **Cổng phạm vi do LLM quyết (2026-11-13)** — `graph._normalize_query`: MỘT lời gọi (judge rồi generation models,
+  timeout 12 s, tên `normalize-query`) trả `{query, scope}`; regex chỉ còn lời chào/cảm ơn/tạm biệt nguyên câu.
+  `scope` ngoài phạm vi/giao tiếp ⇒ trả lời soạn sẵn, không truy hồi (REST `router_node`, WS `done.kind`). LLM hỏng ⇒
+  `scope=None`, đi tiếp; generator chặn cosine < HOPELESS trước LLM trên mọi đường. Hết mọi LLM ⇒ KHÔNG trả lời:
+  báo "hệ thống không kết nối được LLM" (`used_llm=llm_unavailable`, cờ degraded `llm_unavailable`; UI hiện như lỗi) —
+  đã bỏ đường trích nguyên văn (`extractive_fallback`) theo yêu cầu user 13/11. Đo `python eval/scope_eval.py --pace 3` (Gemini flash-lite, `reports/scope_eval*.json`):
+  trên câu LLM trả lời được — 55 câu bẫy 54/54, gold 164/164 (0 chặn nhầm, 0 lọt); regex cũ bắt 2/25 + 0/9 câu ngoài
+  phạm vi, chặn nhầm 4/20. Nhưng 45/263 lượt gọi `llm_failed` (429/503 Gemini free tier, thành chuỗi) ⇒ lúc đó chỉ
+  còn prompt trả lời + cosine. Lượt đầu có dấu giờ tốn thêm 1 lời gọi (p50 2,2 s, p95 6,3 s).
 - **QA agents + MCP server (2026-11-10)** — `src/qa/`, `src/mcp_server.py`, tài liệu `docs/qa-agents.md`: regression
   scope (đồ thị import + tên file dữ liệu + văn bản → câu gold, chạy lại bằng `temporal_eval.py --ids`), phân tích defect
   theo tầng hỏng (oos_leak/stale_law/wrong_verdict = critical), release scorecard GO/NO-GO (dùng ngưỡng `ci_gate`),
@@ -106,7 +115,7 @@ từ chối khi câu hỏi ngoài phạm vi tài liệu đã nạp, và tra cứ
   Jira/GitLab/GitHub/TestRail (thiếu credential = dry-run; **chưa thử instance thật**). MCP đăng ký ở `.mcp.json` và
   `.kiro/settings/mcp.json`. `mcp==1.12.4` ở requirements-dev — bản mới hơn kéo starlette 1.x, vỡ pin FastAPI;
   `src/mcp_server.py` không được có `from __future__ import annotations`. CI job `eval` comment scorecard lên PR.
-- Test suite: 739 passed (đo 2026-11-10; conftest ghim cả `fpt_models` về default). Test không gửi trace ra Langfuse/LangSmith
+- Test suite: 749 passed (đo 2026-11-13; conftest ghim cả `fpt_models` về default). Test không gửi trace ra Langfuse/LangSmith
   (`conftest.py::patch_settings` xoá key).
 
 **Stack:**
@@ -183,10 +192,10 @@ từ chối khi câu hỏi ngoài phạm vi tài liệu đã nạp, và tra cứ
   chưa đo lại (trigger regex chỉ khớp 0 câu CHANGE / 9 câu BROAD trong 231 câu gold cũ).
 - LLM (production; local đã sang Gemini 2026-11-09, xem đầu mục): **chỉ FPT AI Marketplace** (2026-10-18): `GEMINI_GENERATION_MODELS`, `GEMINI_GENERATION_MODELS_COMPLEX`,
   `GEMINI_JUDGE_MODELS` để TRỐNG ở `.env` và Render ⇒ không còn cặp Gemini; FPT hỏng cả hai model thì trích
-  nguyên văn nguồn (`used_llm=extractive_fallback`). Bật lại Gemini = điền lại 3 biến (code giữ nguyên;
+  nguyên văn nguồn (`used_llm=extractive_fallback`; từ 2026-11-13 thay bằng thông báo không có LLM, `llm_unavailable`). Bật lại Gemini = điền lại 3 biến (code giữ nguyên;
   test ép default qua `conftest.py`). Mô tả cơ chế khi còn Gemini (2026-10-17): `_gemini_pairs` đặt các
   cặp `("fpt", model)` từ `FPT_MODELS` lên đầu vòng xoay, nên mọi call site (`gemini_generate`,
-  `stream_answer`, contextualize/restore-diacritics trong graph) thử FPT trước; lỗi FPT nào
+  `stream_answer`, normalize-query trong graph) thử FPT trước; lỗi FPT nào
   (kể cả 401) cũng cooldown model đó rồi rơi về Gemini (`gemini-3.8-flash`, phân loại
   `gemini-3.5-flash-lite`, 3 key × `GEMINI_GENERATION_MODELS`); hết mọi cặp thì trích nguyên
   văn nguồn. FPT gọi bằng `requests` tới `https://token-api.fpt.ai/v1/chat/completions`
@@ -397,7 +406,7 @@ logs/
   `python scripts/smoke_langsmith_e2e.py --n 15` (câu lấy từ gold set, mỗi chủ đề một câu).
   Trên LangSmith mọi lời gọi LLM là run `gemini-generate` (`@traceable` trên `gemini_generate`),
   mục đích thấy qua node cha. Langfuse xếp generation phẳng nên đặt tên theo mục đích:
-  `route-intent`, `contextualize-query`, `restore-diacritics`, `grade-chunks`, `reformulate-query`,
+  `route-intent`, `normalize-query` (câu độc lập + dấu + nhãn phạm vi), `grade-chunks`, `reformulate-query`,
   `generate-answer`(`-stream`), `summarize-document`,
   `compare-documents`, `eval-judge-faithfulness` — lời gọi mới phải truyền `name=`
   (`test_every_llm_call_site_names_its_purpose` chặn).

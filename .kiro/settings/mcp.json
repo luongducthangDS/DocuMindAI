@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "documind-qa": {
+      "command": ".venv/Scripts/python",
+      "args": ["-m", "src.mcp_server"],
+      "env": { "DOCUMIND_API_URL": "http://localhost:8081" },
+      "disabled": false,
+      "autoApprove": [
+        "ask_labor_law",
+        "check_labor_compliance",
+        "get_regression_scope",
+        "analyze_defects",
+        "release_scorecard",
+        "list_pending_test_cases"
+      ]
+    }
+  }
+}

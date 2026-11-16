@@ -38,8 +38,11 @@ def fresh_sessions(monkeypatch):
 def leaky_gemini(fake_gemini):
     def responder(prompt, model):
         history = re.findall(r"^Người dùng: (.*)$", prompt, re.M)
-        question = re.search(r"Câu hỏi[^:\n]*:\s*(.*)", prompt)
-        return " ".join([*history, question.group(1) if question else prompt[-80:]])
+        question = re.search(r"(?:Câu hỏi|Tin nhắn mới nhất)[^:\n]*:\s*(.*)", prompt)
+        leaked = " ".join([*history, question.group(1) if question else prompt[-80:]])
+        # Bước chuẩn hoá trả JSON {query, scope}; câu viết lại "rò" nằm trong query.
+        return json.dumps({"query": leaked, "scope": "in_scope"}, ensure_ascii=False) \
+            if '"scope"' in prompt else leaked
 
     fake_gemini.responder = responder
     return fake_gemini
@@ -55,12 +58,12 @@ def _contains_a(text: str) -> bool:
 def rest(leaky_gemini):
     """/api/v1/query thật tới tận history + _contextualize_query thật; phần còn
     lại của graph (retrieve/answer) được thay bằng một run_agent tối giản."""
-    from src.agent.graph import _contextualize_query
+    from src.agent.graph import _normalize_query
 
     rewritten: dict[str, str] = {}
 
     async def fake_run_agent(*, query, session_id, history, as_of_date, retrieval_ctx):
-        rewritten[retrieval_ctx.tenant_id] = _contextualize_query(query, history) if history else query
+        rewritten[retrieval_ctx.tenant_id] = _normalize_query(query, history)[0] if history else query
         return {"answer": "Đã ghi nhận.", "sources": [], "retrieved_chunks": []}
 
     async def noop():

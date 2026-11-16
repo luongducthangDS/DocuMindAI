@@ -33,7 +33,8 @@ def _ok(arm: dict) -> tuple[bool | None, bool]:
 
 
 def _classify(row: dict, arm: dict) -> str:
-    if row.get("degraded") or arm.get("used_llm") == "extractive_fallback":
+    # "extractive_fallback" = tên cũ (report trước 2026-11-13).
+    if row.get("degraded") or arm.get("used_llm") in ("llm_unavailable", "extractive_fallback"):
         return "infra"
     score = arm.get("score") or {}
     if row.get("expected_behavior") != "answer" and score.get("correct") is False:

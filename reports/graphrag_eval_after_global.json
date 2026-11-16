@@ -1,0 +1,377 @@
+{
+  "meta": {
+    "gold_set": "data/eval/graphrag_questions.json",
+    "n_questions": 5,
+    "arms": [
+      "agentic"
+    ],
+    "retrieval_only": false,
+    "corpus_earliest_point_in_time": "2015-01-01",
+    "retriever": "hybrid BM25 + dense, RRF fusion → top-8",
+    "reranker_active": false,
+    "index": "chroma/documind_legal_gemini001/gemini-embedding-001/1249/5ce81d96ccb9",
+    "git_sha": "f893ec9803f5-dirty",
+    "n_degraded": 0,
+    "embed_cache": false
+  },
+  "rows": [
+    {
+      "id": "gr_g01",
+      "pair_id": "gr_thai_san_tong_quan",
+      "question": "Lao động nữ sinh con được hưởng những chế độ thai sản nào theo Luật Bảo hiểm xã hội 2024?",
+      "as_of_date": "2026-03-01",
+      "temporal_kind": "global",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null,
+              7,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 12
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null,
+              7,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 12
+          },
+          "retrieve_ms": 11315,
+          "agent_steps": [
+            {
+              "label": "Tìm thêm",
+              "detail": "cụm \"Chế độ thai sản và các quy định liên quan\" — Câu hỏi yêu cầu liệt kê các chế độ thai sản khi sinh con theo Luật BHXH 2024, cần cụm tổng quan về chế độ thai sản để có đủ toàn bộ các quy định liên quan.",
+              "ms": 10216
+            }
+          ],
+          "answer": "Lao động nữ sinh con được hưởng chế độ thai sản bao gồm thời gian nghỉ việc hưởng chế độ thai sản theo quy định của Bộ luật Lao động [2], trợ cấp thai sản [7], dưỡng sức, phục hồi sức khỏe (nếu đủ điều kiện), cũng như được bảo đảm quyền lợi về thời gian đóng bảo hiểm xã hội [4] và giải quyết hưởng chế độ theo hồ sơ quy định [8], [10]. \n\nChi tiết các quyền lợi và điều kiện cụ thể:\n\n- **Điều kiện hưởng:** Phải đóng bảo hiểm xã hội bắt buộc từ **đủ 06 tháng trở lên** trong thời gian **12 tháng liền kề trước khi sinh con** (hoặc trong **24 tháng liền kề trước khi sinh** nếu phải nghỉ việc để điều trị vô sinh) [1]. Trường hợp đã đóng từ **đủ 12 tháng trở lên** nhưng phải nghỉ việc để dưỡng thai theo chỉ định y tế thì chỉ cần đóng từ **đủ 03 tháng trở lên** trong 12 tháng liền kề trước khi sinh [1].\n- **Chấm dứt hợp đồng trước khi sinh:** Vẫn được hưởng chế độ thai sản nếu đáp ứng đủ điều kiện về thời gian đóng bảo hiểm xã hội nêu trên nhưng đã chấm dứt hợp đồng lao động, hợp đồng làm việc hoặc thôi việc trước thời điểm sinh con [1].\n- **Mức trợ cấp thai sản hằng tháng:** Bằng **100% mức bình quân tiền lương** làm căn cứ đóng bảo hiểm xã hội bắt buộc của **06 tháng gần nhất** trước khi nghỉ việc [7].\n- **Thời gian đóng bảo hiểm xã hội:** Thời gian nghỉ việc hưởng chế độ thai sản khi sinh con được tính là thời gian đóng bảo hiểm xã hội bắt buộc, trong đó người lao động và người sử dụng lao động **không phải đóng bảo hiểm xã hội** [4].\n- **Đi làm trước khi hết thời gian nghỉ thai sản:** Nếu lao động nữ trở lại làm việc trước khi hết thời gian nghỉ thai sản thì ngoài **tiền lương** của những ngày làm việc do người sử dụng lao động trả, vẫn tiếp tục được **hưởng trợ cấp thai sản** [2], [5]. Người lao động và người sử dụng lao động có trách nhiệm đóng bảo hiểm xã hội bắt buộc cho thời gian trở lại làm việc [2].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 2631,
+          "score": {
+            "correct": false,
+            "missing": [
+              "trợ cấp một lần"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_g02",
+      "pair_id": "gr_bhtn_che_do",
+      "question": "Người tham gia bảo hiểm thất nghiệp được hưởng những chế độ nào theo Luật Việc làm 2025?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "global",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              null,
+              7,
+              null,
+              null
+            ],
+            "gold_coverage": 0.25,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              null,
+              7,
+              null,
+              null
+            ],
+            "gold_coverage": 0.25,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 11142,
+          "agent_steps": [],
+          "answer": "Các chế độ bảo hiểm thất nghiệp theo quy định bao gồm:\n\n- **Tư vấn, giới thiệu việc làm** [1], [7]\n- **Hỗ trợ đào tạo, bồi dưỡng, nâng cao trình độ kỹ năng nghề để duy trì việc làm** cho người lao động [1]\n- **Trợ cấp thất nghiệp** [1]\n- **Hỗ trợ người lao động tham gia đào tạo, nâng cao trình độ kỹ năng nghề** [1]",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 1223,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_g03",
+      "pair_id": "gr_tu_tuat_tong_quan",
+      "question": "Khi người lao động đang tham gia bảo hiểm xã hội bắt buộc chết thì thân nhân và người lo mai táng có thể được hưởng những chế độ tử tuất nào?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "global",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "agentic": {
+          "context": {
+            "gold_rank": 10,
+            "clause_ranks": [
+              4,
+              3,
+              10
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 13
+          },
+          "context_llm": {
+            "gold_rank": 10,
+            "clause_ranks": [
+              4,
+              3,
+              10
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 13
+          },
+          "retrieve_ms": 6321,
+          "agent_steps": [
+            {
+              "label": "Tìm thêm",
+              "detail": "Điều 88 41/2024/QH15; cụm \"Chế độ tử tuất trong bảo hiểm xã hội\" — Các đoạn văn bản đã tìm được mới đề cập đến trợ cấp mai táng và điều kiện hưởng trợ cấp tuất hằng tháng, nhưng chưa có toàn văn quy định về chế độ trợ cấp tuất một lần cho người lao động đang tham gia",
+              "ms": 5367
+            }
+          ],
+          "answer": "Khi người lao động đang tham gia bảo hiểm xã hội bắt buộc chết, thân nhân và người lo mai táng có thể được hưởng **trợ cấp mai táng**, **trợ cấp tuất hằng tháng** hoặc **trợ cấp tuất một lần** [1], [4], [10]. \n\nCụ thể các chế độ và điều kiện áp dụng bao gồm:\n\n- **Trợ cấp mai táng:** Tổ chức hoặc cá nhân lo mai táng được nhận một lần trợ cấp mai táng nếu người lao động có thời gian đóng bảo hiểm xã hội bắt buộc **từ đủ 12 tháng trở lên** hoặc **chết do tai nạn lao động, bệnh nghề nghiệp** [4]. Mức trợ cấp mai táng bằng **10 lần mức tham chiếu** tại tháng người lao động chết [4].\n- **Trợ cấp tuất hằng tháng:** Thân nhân đủ điều kiện được hưởng trợ cấp tuất hằng tháng nếu người lao động thuộc một trong các trường hợp:\n  - Có thời gian đóng bảo hiểm xã hội bắt buộc **từ đủ 15 năm trở lên** [3].\n  - Chết do **tai nạn lao động, bệnh nghề nghiệp** [3].\n  - Thân nhân được hưởng bao gồm con (dưới 18 tuổi hoặc suy giảm khả năng lao động từ 81% trở lên), vợ/chồng đủ tuổi theo quy định hoặc bị suy giảm khả năng lao động từ 81% trở lên, cha mẹ đẻ và thành viên gia đình khác mà người lao động có nghĩa vụ nuôi dưỡng [3]. Mức trợ cấp tuất hằng tháng cho mỗi thân nhân bằng **50% mức tham chiếu** (hoặc **70%** nếu thân nhân không có người trực tiếp nuôi dưỡng), với tối đa **04 thân nhân** được hưởng [9].\n- **Trợ cấp tuất một lần:** Thân nhân được giải quyết hưởng trợ cấp tuất một lần trong các trường hợp:\n  - Người lao động chết **không đủ điều kiện** hưởng trợ cấp tuất hằng tháng [10].\n  - Người lao động đủ điều kiện hưởng trợ cấp tuất hằng tháng nhưng **không có thân nhân** thuộc diện hưởng tuất hằng tháng [10].\n  - Thân nhân thuộc diện hưởng trợ cấp tuất hằng tháng nhưng có **nguyện vọng hưởng trợ cấp tuất một lần** [10].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 12830,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_g04",
+      "pair_id": "gr_tranh_chap_ca_nhan",
+      "question": "Tranh chấp lao động cá nhân được giải quyết bởi những cơ quan nào và theo những trình tự nào theo Bộ luật Lao động?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "global",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "agentic": {
+          "context": {
+            "gold_rank": 7,
+            "clause_ranks": [
+              1,
+              7,
+              3
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": 7,
+            "clause_ranks": [
+              1,
+              7,
+              3
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 3380,
+          "agent_steps": [
+            {
+              "label": "Đánh giá đủ thông tin",
+              "detail": "Các đoạn văn bản đã cung cấp đầy đủ thông tin về cơ quan có thẩm quyền và trình tự, thủ tục giải quyết tranh chấp lao động cá nhân theo quy định của Bộ luật Lao động.",
+              "ms": 2383
+            }
+          ],
+          "answer": "Các cơ quan có thẩm quyền giải quyết tranh chấp lao động cá nhân bao gồm **hòa giải viên lao động, Hội đồng trọng tài lao động và Tòa án nhân dân** [1].\n\nTrình tự và thủ tục giải quyết tranh chấp lao\n động cá nhân được quy định cụ thể cho từng cơ quan và trường hợp:\n\n- **Thủ tục hòa giải bởi hòa giải viên lao động**: \n  - Phần lớn tranh chấp lao động cá nhân **phải được giải quyết thông qua thủ tục hòa giải** của hòa giải viên lao động trước khi yêu cầu Hội đồng trọng tài hoặc Tòa án giải quyết [7].\n  - **Thời hạn hòa giải**: Tối đa **05 ngày làm việc** kể từ ngày hòa giải viên nhận được yêu cầu [7].\n  - **Kết quả hòa giải**: Nếu thành công, lập biên bản hòa giải thành; nếu không thành hoặc các bên không chấp nhận phương án hòa giải, lập biên bản hòa giải không thành [7]. Bản sao biên bản phải được gửi cho các bên trong **01 ngày làm việc** kể từ ngày lập [7].\n  - **Trường hợp không bắt buộc qua hòa giải**: Các tranh chấp về xử lý kỷ luật sa thải, đơn phương chấm dứt hợp đồng lao động, bồi thường thiệt hại, trợ cấp khi chấm dứt hợp đồng, tranh chấp giữa người giúp việc gia đình với người sử dụng lao động, về bảo hiểm (xã hội, y tế, thất nghiệp, tai nạn lao động, bệnh nghề nghiệp), bồi thường thiệt hại giữa người lao động với doanh nghiệp đưa người đi làm việc ở nước ngoài, hoặc giữa người lao động thuê lại với người sử dụng lao động thuê lại [7].\n\n- **Thủ tục giải quyết bởi Hội đồng trọng tài lao động**: \n  - Áp dụng trên cơ sở đồng thuận của các bên đối với tranh chấp không bắt buộc qua hòa giải, hoặc khi hòa giải không thành, hoặc khi hết thời hạn hòa giải mà hòa giải viên không tiến hành hòa giải [3], [7].\n  - **Thành lập ban trọng tài**: Trong thời hạn **07 ngày làm việc** kể từ ngày nhận được yêu cầu [3].\n  - **Thời hạn ra quyết định**: Trong thời hạn **30 ngày** kể từ ngày Ban trọng tài lao động được thành lập [3].\n\n- **Thủ tục giải quyết tại Tòa án nhân dân**: \n  - Các bên có quyền yêu cầu Tòa án giải quyết khi hết thời hạn mà Ban trọng tài không được thành lập hoặc không ra quyết định, khi một bên không thi hành quyết định của Ban trọng tài [3], hoặc khi tranh chấp không bắt buộc hòa giải / hòa giải không thành / hết thời hạn hòa giải mà các bên lựa chọn Tòa án [7].\n\n- **Thời hiệu yêu cầu giải quyết tranh chấp lao động cá nhân** (tính từ ngày phát hiện ra hành vi bị cho là vi phạm quyền và lợi ích hợp pháp):\n  - Yêu cầu hòa giải viên lao động: **06 tháng** [5].\n  - Yêu cầu Hội đồng trọng tài lao động: **09 tháng** [5].\n  - Yêu cầu Tòa án: **01 năm** [5].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 10969,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_g05",
+      "pair_id": "gr_om_dau_tong_quan",
+      "question": "Chế độ ốm đau theo Luật Bảo hiểm xã hội 2024 gồm những nội dung gì: điều kiện, thời gian, mức hưởng và dưỡng sức?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "global",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "agentic": {
+          "context": {
+            "gold_rank": 8,
+            "clause_ranks": [
+              7,
+              8,
+              5,
+              2
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": 8,
+            "clause_ranks": [
+              7,
+              8,
+              5,
+              2
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 2224,
+          "agent_steps": [
+            {
+              "label": "Đánh giá đủ thông tin",
+              "detail": "Các văn bản đã tìm được chứa đầy đủ các quy định về điều kiện, thời gian, mức hưởng và dưỡng sức của chế độ ốm đau theo Luật Bảo hiểm xã hội 2024.",
+              "ms": 1199
+            }
+          ],
+          "answer": "Chế độ ốm đau theo Luật Bảo hiểm xã hội\n bao gồm các nội dung chính về điều kiện, thời gian hưởng, mức hưởng và dưỡng sức, phục hồi sức khỏe như sau:\n\n- **Điều kiện hưởng chế độ ốm đau**: Người lao động được hưởng chế độ ốm đau khi nghỉ việc thuộc các trường hợp: điều trị khi mắc bệnh/bị tai nạn không phải tai nạn lao động; điều trị tai nạn khi đi từ nơi ở đến nơi làm việc theo tuyến đường và thời gian hợp lý; điều trị/phục hồi chức năng khi thương tật, bệnh tật tái phát do tai nạn lao động, bệnh nghề nghiệp hoặc tai nạn trên tuyến đường đi/về; hiến, lấy, ghép mô, bộ phận cơ thể người; hoặc chăm sóc con dưới **07 tuổi** bị ốm đau [7]. \n- **Thời gian hưởng chế độ ốm đau trong một năm**: \n  - Làm việc trong điều kiện bình thường: hưởng **30 ngày** (đóng BHXH dưới **15 năm**), **40 ngày** (đóng từ đủ **15 năm** đến dưới **30 năm**), **60 ngày** (đóng từ đủ **30 năm** trở lên) [8].\n  - Làm nghề, công việc nặng nhọc, độc hại, nguy hiểm/đặc biệt nặng nhọc, độc hại, nguy hiểm hoặc ở vùng có điều kiện kinh tế - xã hội đặc biệt khó khăn: hưởng **40 ngày** (đóng dưới **15 năm**), **50 ngày** (đóng từ đủ **15 năm** đến dưới **30 năm**), **70 ngày** (đóng từ đủ **30 năm** trở lên) [8].\n  - Trường hợp mắc bệnh cần chữa trị dài ngày, người lao động được hưởng tiếp chế độ ốm đau sau khi hết thời hạn trên [8].\n- **Mức hưởng trợ cấp ốm đau**: \n  - Tính theo tháng bằng **75%** tiền lương làm căn cứ đóng BHXH đối với các trường hợp thông thường [5].\n  - Đối với người mắc bệnh cần chữa trị dài ngày, mức hưởng bằng **100%** tiền lương làm căn cứ đóng BHXH [5].\n  - Trường hợp dài hạn khác (quy định tại khoản 2 Điều 43), mức hưởng là **65%** (đã đóng BHXH từ đủ **30 năm** trở lên), **55%** (đóng từ đủ **15 năm** đến dưới **30 năm**), hoặc **50%** (đóng dưới **15 năm**) [5].\n  - Mức hưởng một ngày được tính bằng mức hưởng theo tháng chia cho **24 ngày** [5].\n- **Dưỡng sức, phục hồi sức khỏe sau khi ốm đau**: \n  - Người lao động đã nghỉ việc hưởng chế độ ốm đau từ đủ **30 ngày** trở lên trong một năm mà sức khỏe chưa phục hồi thì được nghỉ dưỡng sức tối đa **10 ngày** (đối với bệnh cần chữa trị dài ngày), **07 ngày** (đối với trường hợp phải phẫu thuật), hoặc **05 ngày** đối với các trường hợp khác [2].\n  - Mức hưởng cho một ngày nghỉ dưỡng sức bằng **30%** mức tham chiếu [2].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 17217,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    }
+  ],
+  "summary": {
+    "overall": {
+      "agentic": {
+        "n": 5,
+        "context_gold": 0.6,
+        "context_gold_coverage": 0.75,
+        "context_distractor": 0.0,
+        "context_clean": 0.6,
+        "avg_chunks": 10.4,
+        "llm_context_gold": 0.6,
+        "llm_context_gold_coverage": 0.75,
+        "recall_at_1": 0.0,
+        "recall_at_3": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_8": 0.4,
+        "mrr": 0.07357142857142858,
+        "multi_coverage_at_3": 0.3,
+        "multi_coverage_at_5": 0.41666666666666663,
+        "multi_coverage_at_8": 0.6833333333333333,
+        "n_multi": 5,
+        "retrieve_ms_p50": 6321.0,
+        "retrieve_ms_p95": 11315.0,
+        "answer_accuracy": 0.8,
+        "e2e_ms_p50": 14349.0,
+        "e2e_ms_p95": 19441.0
+      }
+    },
+    "by_kind": {
+      "global": {
+        "agentic": {
+          "n": 5,
+          "context_gold": 0.6,
+          "context_gold_coverage": 0.75,
+          "context_distractor": 0.0,
+          "context_clean": 0.6,
+          "avg_chunks": 10.4,
+          "llm_context_gold": 0.6,
+          "llm_context_gold_coverage": 0.75,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "recall_at_8": 0.4,
+          "mrr": 0.07357142857142858,
+          "multi_coverage_at_3": 0.3,
+          "multi_coverage_at_5": 0.41666666666666663,
+          "multi_coverage_at_8": 0.6833333333333333,
+          "n_multi": 5,
+          "retrieve_ms_p50": 6321.0,
+          "retrieve_ms_p95": 11315.0,
+          "answer_accuracy": 0.8,
+          "e2e_ms_p50": 14349.0,
+          "e2e_ms_p95": 19441.0
+        }
+      }
+    }
+  }
+}

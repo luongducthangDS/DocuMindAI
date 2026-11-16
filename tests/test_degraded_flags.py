@@ -68,7 +68,7 @@ class TestSources:
         finally:
             reset_degraded(token)
 
-    def test_extractive_answer_marks_flag(self):
+    def test_no_llm_answer_marks_flag(self):
         from src.rag import generator
 
         chunk = RetrievedChunk(text="Điều 90. Tiền lương ...", score=0.9,
@@ -77,8 +77,8 @@ class TestSources:
         try:
             with patch.object(generator, "_call_gemini", side_effect=RuntimeError("503 unavailable")):
                 out = generator.generate_answer("Tiền lương là gì?", [chunk])
-            assert out["used_llm"] == "extractive_fallback"
-            assert degraded_flags() == ["extractive_fallback"]
+            assert out["used_llm"] == "llm_unavailable"
+            assert degraded_flags() == ["llm_unavailable"]
         finally:
             reset_degraded(token)
 
@@ -131,7 +131,7 @@ def test_ws_done_frame_carries_flags():
         mark_degraded("dense_skipped")
         return [SimpleNamespace(score=1.0)]
 
-    async def fake_stream(_query, _chunks, as_of_date=None):
+    async def fake_stream(_query, _chunks, as_of_date=None, answer_mode=None):
         yield "ok"
 
     app = FastAPI()

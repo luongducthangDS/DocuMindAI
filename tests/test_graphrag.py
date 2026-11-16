@@ -150,6 +150,15 @@ def test_versions_tool_offered_only_for_change_questions(monkeypatch):
            "KHÔNG áp dụng tại ngày tra cứu" in ctx_block
 
 
+def test_forced_versions_without_change_wording(monkeypatch):
+    """Router gắn version_compare: tool versions có mặt dù câu không khớp regex thay đổi."""
+    prompts = llm(monkeypatch, {"enough": False, "versions": ["V1"], "reason": "cần bản cũ"}, {"enough": True})
+    got, _ = AR.research("Điều kiện hưởng lương hưu là gì?", [chunk(N64)], CTX, rounds=2,
+                         force_versions=True)
+    assert "V1." in prompts[0]
+    assert any(c.metadata.get("agent_step") == "versions" for c in got)
+
+
 def test_plain_question_gets_no_new_tools_and_no_llm_call(monkeypatch):
     llm(monkeypatch)  # không reply: gọi là lỗi StopIteration ⇒ research fail open, steps rỗng
     got, steps = AR.research("Điều kiện hưởng lương hưu là gì?", [chunk(N64)], CTX, rounds=2)

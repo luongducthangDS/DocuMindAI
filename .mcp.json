@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "documind-qa": {
+      "command": ".venv/Scripts/python",
+      "args": ["-m", "src.mcp_server"],
+      "env": { "DOCUMIND_API_URL": "http://localhost:8081" }
+    }
+  }
+}

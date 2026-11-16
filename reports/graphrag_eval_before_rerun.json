@@ -1,0 +1,505 @@
+{
+  "meta": {
+    "gold_set": "data/eval/graphrag_questions.json",
+    "n_questions": 4,
+    "arms": [
+      "pre_filter",
+      "agentic"
+    ],
+    "retrieval_only": false,
+    "corpus_earliest_point_in_time": "2015-01-01",
+    "retriever": "hybrid BM25 + dense, RRF fusion → top-8",
+    "reranker_active": false,
+    "index": "chroma/documind_legal_gemini001/gemini-embedding-001/1249/5ce81d96ccb9",
+    "git_sha": "f893ec9803f5-dirty",
+    "n_degraded": 0,
+    "embed_cache": false
+  },
+  "rows": [
+    {
+      "id": "gr_c06",
+      "pair_id": "gr_mai_tang",
+      "question": "Trợ cấp mai táng theo Luật Bảo hiểm xã hội 2024 được tính theo mức nào, khác gì so với Luật Bảo hiểm xã hội 2014?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 945,
+          "answer": "Trợ cấp mai táng theo quy định tại thời điểm tra cứu (2026-11-10) được tính bằng **10 lần mức tham chiếu** tại tháng mà người thuộc đối tượng quy định chết [1].\n\nCác quy định chi tiết liên quan đến trợ cấp mai táng bao gồm:\n- **Đối tượng áp dụng (bảo hiểm xã hội bắt buộc)**: Người có thời gian đóng bảo hiểm xã hội bắt buộc từ **đủ 12 tháng trở lên**; chết do tai nạn lao động, bệnh nghề nghiệp; người đang hưởng hoặc đang tạm dừng hưởng lương hưu, trợ cấp tai nạn lao động, bệnh nghề nghiệp hằng tháng đã nghỉ việc [1].\n- **Đối tượng áp dụng (bảo hiểm xã hội tự nguyện)**: Người có thời gian đóng bảo hiểm xã hội từ **đủ 60 tháng trở lên**; người đang hưởng lương hưu hoặc tạm dừng hưởng lương hưu [4].\n\nVề phần so sánh với Luật Bảo hiểm xã hội 2014, các đoạn văn bản được cung cấp **chưa có nội dung** về quy định của Luật Bảo hiểm xã hội 2014 nên chưa thể thực hiện việc so sánh.",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 13058,
+          "score": {
+            "correct": false,
+            "missing": [
+              "lương cơ sở"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 11
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 11
+          },
+          "retrieve_ms": 3320,
+          "agent_steps": [
+            {
+              "label": "Tìm thêm",
+              "detail": "tìm \"trợ cấp mai táng Luật Bảo hiểm xã hội 2024 mức trợ cấp\" — Các đoạn văn bản đã tìm được có nhắc đến trợ cấp mai táng theo Luật BHXH 2024 (ví dụ Điều 85, Điều 109) nhưng bị cắt phần nội dung quy định cụ thể về mức tính và chưa có nội dung so sánh với Luật BHXH",
+              "ms": 2395
+            }
+          ],
+          "answer": "Mức trợ cấp mai táng bằng **10 lần mức tham chiếu** tại tháng mà người được hưởng chết [1].\n\nSo với yêu cầu cung cấp thông tin so sánh với Luật Bảo hiểm xã hội 2014, các đoạn văn bản được cung cấp **chưa có nội dung quy định về mức trợ cấp mai táng theo Luật Bảo hiểm xã hội 2014**, do đó không thể thực hiện việc so sánh.",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 1474,
+          "score": {
+            "correct": false,
+            "missing": [
+              "lương cơ sở"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_c07",
+      "pair_id": "gr_tuat_hang_thang",
+      "question": "Mức trợ cấp tuất hằng tháng của mỗi thân nhân theo luật bảo hiểm xã hội hiện hành khác gì so với Luật Bảo hiểm xã hội 2014?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 1018,
+          "answer": "Theo quy định bảo hiểm xã hội bắt buộc (tại thời điểm **10/11/2026**), mức trợ cấp tuất hằng tháng đối với mỗi thân nhân bằng **50% mức tham chiếu**, hoặc bằng **70% mức tham chiếu** đối với thân nhân không có người trực tiếp nuôi dưỡng [1].\n\nCụ thể, quy định hiện hành về trợ cấp tuất hằng tháng gồm:\n- Mỗi thân nhân được hưởng mức trợ cấp bằng **50% mức tham chiếu** [1].\n- Thân nhân không có người trực tiếp nuôi dưỡng được hưởng mức trợ cấp bằng **70% mức tham chiếu** [1].\n- Số thân nhân được hưởng trợ cấp tuất hằng tháng tối đa là **04 người** cho trường hợp một người chết hoặc bị Tòa án tuyên bố là đã chết; trường hợp có từ **02 người chết** trở lên thì thân nhân được hưởng **02 lần** mức trợ cấp [1].\n\n**Phần thông tin chưa có trong tài liệu:**\nCác đoạn văn bản được cung cấp không chứa nội dung quy định chi tiết về mức trợ cấp tuất hằng tháng của **Luật Bảo hiểm xã hội 2014**, do đó chưa đủ dữ liệu để thực hiện đối chiếu, so sánh sự khác biệt cụ thể giữa quy định hiện hành và Luật Bảo hiểm xã hội 2014.",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash",
+          "generate_ms": 14027,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 12
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 11
+          },
+          "retrieve_ms": 3435,
+          "agent_steps": [
+            {
+              "label": "Tìm thêm",
+              "detail": "tìm \"so sánh mức trợ cấp tuất hằng tháng luật bảo hiểm xã hội 2024 và luật bảo hiểm xã hội 2014\" — Tài liệu hiện tại chỉ cung cấp quy định về mức trợ cấp tuất hằng tháng theo Luật Bảo hiểm xã hội hiện hành (Luật số 41/2024/QH15) nhưng chưa có nội dung quy định tương ứng của Luật Bảo hiểm xã hội 201",
+              "ms": 2490
+            }
+          ],
+          "answer": "Tôi chưa tìm thấy quy định so sánh mức trợ cấp tuất hằng tháng với Luật Bảo hiểm xã hội 2014 trong các đoạn tài liệu được cung cấp.\n\n**Bạn muốn hỏi cụ thể:**\n- Mức trợ cấp tuất hằng tháng đối với mỗi thân nhân theo pháp luật bảo hiểm xã hội hiện hành là bao nhiêu?",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 1725,
+          "score": {
+            "correct": false,
+            "missing": [
+              "50%",
+              "mức tham chiếu"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_c08",
+      "pair_id": "gr_luong_huu_nam_15_20",
+      "question": "Lao động nam có từ đủ 15 năm đến dưới 20 năm đóng bảo hiểm xã hội thì mức lương hưu tính thế nào theo Luật Bảo hiểm xã hội 2024, và luật 2014 trước đây quy định ra sao so với luật mới?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 981,
+          "answer": "Mức lương hưu hằng tháng của lao động nam có từ **đủ 15 năm đến dưới 20 năm** đóng bảo hiểm xã hội được tính bằng **40%** mức bình quân tiền lương (hoặc thu nhập) làm căn cứ đóng bảo hiểm xã hội tương ứng với **15 năm** đóng, sau đó cứ thêm mỗi năm đóng được tính thêm **1%** [1], [5].\n\nQuy định chi tiết áp dụng tại thời điểm **10/11/2026**:\n\n- **Bảo hiểm xã hội bắt buộc:** Mức lương hưu hằng tháng của lao động nam có thời gian đóng từ **đủ 15 năm đến dưới 20 năm** bằng **40%** mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội (theo Điều 72) tương ứng với **15 năm** đóng, sau đó cứ thêm mỗi năm đóng thì tính thêm **1%** [1].\n- **Bảo hiểm xã hội tự nguyện:** Mức lương hưu hằng tháng của lao động nam có thời gian đóng từ **đủ 15 năm đến dưới 20 năm** bằng **40%** mức bình quân thu nhập làm căn cứ đóng bảo hiểm xã hội (theo Điều 104) tương ứng với **15 năm** đóng, sau đó cứ thêm mỗi năm đóng thì tính thêm **1%** [5].\n\n**Phần thông tin chưa có trong tài liệu:**\nCác đoạn văn bản được cung cấp chưa có nội dung quy định so sánh của Luật Bảo hiểm xã hội 2014 trước đây đối với trường hợp lao động nam đóng bảo hiểm xã hội từ **đủ 15 năm đến dưới 20 năm**.",
+          "used_llm": "gemini",
+          "model": "gemini-3.6-flash",
+          "generate_ms": 30963,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 11
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 10
+          },
+          "retrieve_ms": 3648,
+          "agent_steps": [
+            {
+              "label": "Tìm thêm",
+              "detail": "tìm \"lao động nam đóng bảo hiểm xã hội 15 năm đến dưới 20 năm tính lương hưu Luật Bảo hiểm xã hội 2014 và 2024\" — Các đoạn hiện tại chưa cung cấp đầy đủ quy định cụ thể về cách tính mức lương hưu đối với lao động nam có từ đủ 15 năm đến dưới 20 năm đóng BHXH theo Luật BHXH 2024 cũng như so sánh với Luật BHXH 2014",
+              "ms": 2653
+            }
+          ],
+          "answer": "Mức lương hưu hằng tháng của lao động nam có thời gian đóng bảo hiểm xã hội từ đủ **15 năm đến dưới 20 năm** được tính bằng **40%** mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội tương ứng **15 năm đóng**, sau đó cứ thêm mỗi năm đóng thì tính thêm **1%** [1].\n\nCác đoạn\n được cung cấp không có thông tin so sánh với quy định của Luật Bảo hiểm xã hội 2014 trước đây.",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 15877,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_c09",
+      "pair_id": "gr_om_dau_thoi_gian",
+      "question": "Thời gian tối đa hưởng chế độ ốm đau trong một năm khi làm việc trong điều kiện bình thường theo Luật Bảo hiểm xã hội 2024 có thay đổi so với Luật Bảo hiểm xã hội 2014 không?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 1037,
+          "answer": "Tính đến thời điểm năm 2026-11-10, thời gian tối đa hưởng chế độ ốm đau trong một năm đối với người lao động làm việc trong điều kiện bình thường là từ **30 ngày** đến **60 ngày** tùy theo thời gian đóng bảo hiểm xã hội [2], tuy nhiên các văn bản được cung cấp chưa có dữ liệu chi tiết quy định của Luật Bảo hiểm xã hội 2014 để so sánh sự thay đổi.\n\nCụ thể, thời gian tối đa hưởng chế độ ốm đau trong một năm (từ ngày **01 tháng 01 đến ngày 31 tháng 12**) đối với người làm việc trong điều kiện bình thường được tính theo ngày làm việc (không kể ngày nghỉ lễ, tết, ngày nghỉ hằng tuần) như sau [2]:\n- **30 ngày** nếu đã đóng bảo hiểm xã hội bắt buộc **dưới 15 năm** [2];\n- **40 ngày** nếu đã đóng bảo hiểm xã hội bắt buộc từ **đủ 15 năm đến dưới 30 năm** [2];\n- **60 ngày** nếu đã đóng bảo hiểm xã hội bắt buộc từ **đủ 30 năm trở lên** [2].\n\nMức thời gian tối đa này không phụ thuộc vào thời điểm bắt đầu tham gia bảo hiểm xã hội của người lao động [1].\n\n**Phần thông tin chưa có trong tài liệu:**\nCác đoạn văn bản được cung cấp chỉ đề cập tới Luật Bảo hiểm xã hội số 58/2014/QH13 ở khía cạnh quy định chuyển tiếp cho trường hợp mắc bệnh cần chữa trị dài ngày hoặc nghỉ thai sản trước ngày **01 tháng 7 năm 2025** [4], mà không có điều khoản quy định cụ thể về số ngày nghỉ ốm đau điều kiện bình thường theo Luật Bảo hiểm xã hội 2014. Do đó, chưa đủ cơ sở dữ liệu để khẳng định có sự thay đổi hay giữ nguyên so với luật cũ.",
+          "used_llm": "gemini",
+          "model": "gemini-3.6-flash",
+          "generate_ms": 26362,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 947,
+          "agent_steps": [],
+          "answer": "Hiện tại, các văn bản được cung cấp quy định thời gian tối đa hưởng chế độ ốm đau trong năm khi làm việc trong điều kiện bình thường theo quy định hiện hành (tính đến thời điểm tra cứu **10/11/2026**) là từ **30 ngày** đến **60 ngày** tùy thời gian đóng bảo hiểm xã hội [2], nhưng **chưa có dữ liệu quy định chi tiết của Luật Bảo hiểm xã hội 2014** để so sánh có sự thay đổi hay không.\n\nCụ thể, thời gian tối đa hưởng chế độ ốm đau trong một năm (từ ngày **01/01 đến ngày 31/12**) đối với người lao động làm việc trong điều kiện bình thường, tính theo ngày làm việc (không kể ngày nghỉ lễ, tết, ngày nghỉ hằng tuần) được quy định như sau [2]:\n- **30 ngày**: nếu đã đóng bảo hiểm xã hội bắt buộc **dưới 15 năm** [2].\n- **40 ngày**: nếu đã đóng bảo hiểm xã hội bắt buộc **từ đủ 15 năm đến dưới 30 năm** [2].\n- **60 ngày**: nếu đã đóng bảo hiểm xã hội bắt buộc **từ đủ 30 năm trở lên** [2].\n\n**Phần thông tin chưa có trong tài liệu:**\nCác đoạn văn bản được cung cấp không chứa điều khoản chi tiết quy định về số ngày tối đa hưởng chế độ ốm đau của Luật Bảo hiểm xã hội 2014 (Luật số 58/2014/QH13) để làm căn cứ đối chiếu, so sánh trực tiếp.",
+          "used_llm": "gemini",
+          "model": "gemini-3.6-flash",
+          "generate_ms": 18551,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    }
+  ],
+  "summary": {
+    "overall": {
+      "pre_filter": {
+        "n": 4,
+        "context_gold": 0.0,
+        "context_gold_coverage": 0.5,
+        "context_distractor": 0.0,
+        "context_clean": 0.0,
+        "avg_chunks": 9.0,
+        "llm_context_gold": 0.0,
+        "llm_context_gold_coverage": 0.5,
+        "recall_at_1": 0.0,
+        "recall_at_3": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_8": 0.0,
+        "mrr": 0.0,
+        "multi_coverage_at_3": 0.5,
+        "multi_coverage_at_5": 0.5,
+        "multi_coverage_at_8": 0.5,
+        "n_multi": 4,
+        "retrieve_ms_p50": 981.0,
+        "retrieve_ms_p95": 1037.0,
+        "answer_accuracy": 0.75,
+        "e2e_ms_p50": 15045.0,
+        "e2e_ms_p95": 31944.0
+      },
+      "agentic": {
+        "n": 4,
+        "context_gold": 0.0,
+        "context_gold_coverage": 0.5,
+        "context_distractor": 0.0,
+        "context_clean": 0.0,
+        "avg_chunks": 10.75,
+        "llm_context_gold": 0.0,
+        "llm_context_gold_coverage": 0.5,
+        "recall_at_1": 0.0,
+        "recall_at_3": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_8": 0.0,
+        "mrr": 0.0,
+        "multi_coverage_at_3": 0.5,
+        "multi_coverage_at_5": 0.5,
+        "multi_coverage_at_8": 0.5,
+        "n_multi": 4,
+        "retrieve_ms_p50": 3320.0,
+        "retrieve_ms_p95": 3648.0,
+        "answer_accuracy": 0.5,
+        "e2e_ms_p50": 5160.0,
+        "e2e_ms_p95": 19525.0
+      }
+    },
+    "by_kind": {
+      "change": {
+        "pre_filter": {
+          "n": 4,
+          "context_gold": 0.0,
+          "context_gold_coverage": 0.5,
+          "context_distractor": 0.0,
+          "context_clean": 0.0,
+          "avg_chunks": 9.0,
+          "llm_context_gold": 0.0,
+          "llm_context_gold_coverage": 0.5,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "recall_at_8": 0.0,
+          "mrr": 0.0,
+          "multi_coverage_at_3": 0.5,
+          "multi_coverage_at_5": 0.5,
+          "multi_coverage_at_8": 0.5,
+          "n_multi": 4,
+          "retrieve_ms_p50": 981.0,
+          "retrieve_ms_p95": 1037.0,
+          "answer_accuracy": 0.75,
+          "e2e_ms_p50": 15045.0,
+          "e2e_ms_p95": 31944.0
+        },
+        "agentic": {
+          "n": 4,
+          "context_gold": 0.0,
+          "context_gold_coverage": 0.5,
+          "context_distractor": 0.0,
+          "context_clean": 0.0,
+          "avg_chunks": 10.75,
+          "llm_context_gold": 0.0,
+          "llm_context_gold_coverage": 0.5,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "recall_at_8": 0.0,
+          "mrr": 0.0,
+          "multi_coverage_at_3": 0.5,
+          "multi_coverage_at_5": 0.5,
+          "multi_coverage_at_8": 0.5,
+          "n_multi": 4,
+          "retrieve_ms_p50": 3320.0,
+          "retrieve_ms_p95": 3648.0,
+          "answer_accuracy": 0.5,
+          "e2e_ms_p50": 5160.0,
+          "e2e_ms_p95": 19525.0
+        }
+      }
+    }
+  }
+}

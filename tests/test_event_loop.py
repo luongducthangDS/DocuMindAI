@@ -107,13 +107,13 @@ def _ws_turn(client: TestClient, payload: dict) -> Callable[[], None]:
     return fire
 
 
-async def _fake_stream(_query, _chunks, as_of_date=None):
+async def _fake_stream(_query, _chunks, as_of_date=None, answer_mode=None):
     yield "ok"
 
 
 @pytest.mark.parametrize("slow_target, payload, retrieved", [
-    # Câu không dấu, ≥3 từ → đi qua _restore_diacritics.
-    ("src.agent.graph._restore_diacritics",
+    # Thêm dấu + nhãn phạm vi: một lời gọi LLM đồng bộ.
+    ("src.agent.graph._normalize_query",
      {"query": "muc luong toi thieu vung mot"}, ["c"]),
     # Truy hồi có ngữ cảnh rỗng → rơi xuống retrieve_direct_chroma.
     ("src.rag.retriever.retrieve_direct_chroma",
@@ -121,7 +121,7 @@ async def _fake_stream(_query, _chunks, as_of_date=None):
 ])
 def test_ws_sync_calls_run_off_loop(client, slow_target, payload, retrieved):
     started = threading.Event()
-    with patch(slow_target, _slow(started, "câu hỏi" if "diacritics" in slow_target else [])), \
+    with patch(slow_target, _slow(started, ("câu hỏi", "in_scope") if "normalize" in slow_target else [])), \
          patch("src.rag.retriever.retrieve_with_context", return_value=retrieved), \
          patch.object(query, "stream_answer", _fake_stream), \
          patch.object(query, "_cited_sources", return_value=[]):
@@ -130,9 +130,9 @@ def test_ws_sync_calls_run_off_loop(client, slow_target, payload, retrieved):
 
 
 def test_ws_contextualize_runs_off_loop(client):
-    """Lượt thứ hai trên cùng socket có lịch sử → đi qua _contextualize_query."""
+    """Lượt thứ hai trên cùng socket có lịch sử → diễn giải theo ngữ cảnh, vẫn ngoài event loop."""
     started = threading.Event()
-    slow_ctx = _slow(started, "câu hỏi đầy đủ")
+    slow_ctx = _slow(started, ("câu hỏi đầy đủ", "in_scope"))
 
     def fire() -> None:
         with client.websocket_connect("/api/v1/ws/loop-ctx") as ws:
@@ -141,7 +141,7 @@ def test_ws_contextualize_runs_off_loop(client):
                 while '"done"' not in (ws.receive().get("text") or ""):
                     pass
 
-    with patch("src.agent.graph._contextualize_query", slow_ctx), \
+    with patch("src.agent.graph._normalize_query", slow_ctx), \
          patch("src.rag.retriever.retrieve_with_context", return_value=["c"]), \
          patch.object(query, "stream_answer", _fake_stream), \
          patch.object(query, "_cited_sources", return_value=[]):

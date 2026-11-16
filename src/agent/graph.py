@@ -10,6 +10,7 @@ The router classifies intent and routes to the appropriate sub-graph.
 
 from __future__ import annotations
 
+import json
 import re
 import time
 from dataclasses import replace
@@ -22,6 +23,7 @@ from langgraph.graph.message import add_messages
 from loguru import logger
 
 from src.agent.memory import LongTermMemory, ShortTermMemory
+from src.agent.intents import ANSWER_MODES, cue_intent
 from src.agent.tools import ALL_TOOLS
 from src.config import DOMAIN_NAME, DOMAIN_SCOPE, DOMAIN_TOPICS, get_settings
 from src.langfuse_otel import (
@@ -75,8 +77,11 @@ class AgentState(TypedDict):
     query: str
     original_query: str
     intent: Literal[
-        "simple_qa", "compare", "summarize", "report", "compliance_check", "unknown", "smalltalk"
+        "simple_qa", "compare", "summarize", "report", "compliance_check", "unknown", "smalltalk",
+        "out_of_scope", "false_premise", "version_compare", "eligibility", "table_lookup", "calculate",
     ]
+    # Nhãn phạm vi LLM gán ở contextualize_node (_SCOPE_LABELS); None = LLM không quyết được.
+    scope: str | None
     retrieved_chunks: list
     answer: str
     sources: list
@@ -121,30 +126,11 @@ def _get_llm():
     raise RuntimeError("No LLM API key configured. Set GOOGLE_API_KEY.")
 
 
-# Lời chào / giao tiếp xã giao / hỏi danh tính & tính năng / trò chuyện thân thiện:
-# Trả lời nhanh, ấm áp, thân thiện, KHÔNG tốn lượt gọi RAG / vector search nào.
-# Tránh việc "hi" hoặc "nói chuyện trước" bị ép chạy 4 bước RAG (8-19s) rồi từ chối cứng nhắc.
-_SMALLTALK_RE = re.compile(
-    r"^\s*(chao|chào|hi|hello|hey|alo|xin chào|xin chao|cảm ơn|cam on|thanks?|"
-    r"thank you|bye|tạm biệt|tam biet|ok|oke|okay)[\s\w]{0,20}[.!?]*\s*$",
-    re.IGNORECASE,
-)
-
+# Đường tắt 0ms CHỈ cho tin nhắn toàn bộ là lời chào/cảm ơn/tạm biệt/xác nhận — dạng đóng,
+# khớp cả câu. Mọi phán đoán ngữ nghĩa (ngoài phạm vi, muốn tâm sự, hỏi danh tính...) do LLM
+# quyết ở _normalize_query: regex mở kiểu "tâm sự"/"buồn chán" từng chặn nhầm câu hỏi luật thật
+# ("tôi muốn tâm sự chuyện bị nợ lương") và vẫn để lọt câu ngoài phạm vi (LESSONS 2026-11-13).
 _CONV_PATTERNS = {
-    "chat_first": re.compile(
-        r"(chưa\s*(hỏi|muốn\s*hỏi|bàn|tra\s*cứu).*công\s*việc|chưa\s*bàn\s*luật|muốn\s*nói\s*chuyện\s*(trước|đã|chút)|"
-        r"nói\s*chuyện\s*(trước|đã|chút|đi)|tâm\s*sự|chuyện\s*trò|làm\s*quen)",
-        re.IGNORECASE,
-    ),
-    "identity": re.compile(
-        r"(bạn\s*(là\s*ai|tên\s*là\s*gì|tên\s*gì)|ai\s*(tạo\s*ra|sinh\s*ra|phát\s*triển)\s*bạn|giới\s*thiệu\s*(về\s*)?bản\s*thân)",
-        re.IGNORECASE,
-    ),
-    "capability": re.compile(
-        r"(bạn\s*(làm|giúp|tra\s*cứu|biết)\s*được\s*gì|bạn\s*có\s*(thể\s*làm\s*gì|tính\s*năng\s*gì|chức\s*năng\s*gì)|"
-        r"hướng\s*dẫn\s*(sử\s*dụng|cách\s*dùng))",
-        re.IGNORECASE,
-    ),
     "greeting": re.compile(
         r"^\s*(chao|chào|hi|hello|hey|alo|xin chào|xin chao|good morning|good afternoon)[\s\w]{0,20}[.!?]*\s*$",
         re.IGNORECASE,
@@ -159,10 +145,6 @@ _CONV_PATTERNS = {
     ),
     "ack": re.compile(
         r"^\s*(ok|oke|okay|được rồi|rõ rồi|hiểu rồi|nhất trí)[\s\w]{0,15}[.!?]*\s*$",
-        re.IGNORECASE,
-    ),
-    "wellbeing": re.compile(
-        r"(bạn\s*khỏe\s*không|bạn\s*khoẻ\s*không|hôm\s*nay\s*(thế\s*nào|bạn\s*thế\s*nào))",
         re.IGNORECASE,
     ),
 }
@@ -203,43 +185,45 @@ _CONVERSATIONAL_RESPONSES = {
     ),
 }
 
-# Phạm vi lấy từ src/config.py — tương thích ngược
-_SMALLTALK_ANSWER = _CONVERSATIONAL_RESPONSES["greeting"]
+_OUT_OF_SCOPE_ANSWER = (
+    f"Xin lỗi, chuyện này nằm ngoài phạm vi của tôi — DocuMind AI chỉ tra cứu {DOMAIN_NAME} "
+    f"({DOMAIN_SCOPE}).\n\n"
+    f"Nếu chuyện của bạn có dính tới công việc ({DOMAIN_TOPICS}...), hãy kể thêm — "
+    "tôi sẽ tìm quy định áp dụng cho bạn."
+)
+
+_SCOPE_LABELS = {"in_scope", "out_of_scope", *_CONVERSATIONAL_RESPONSES}
+
+
+def scope_answer(scope: str | None) -> str | None:
+    """Câu trả lời soạn sẵn cho nhãn không cần tra cứu; None = đi tiếp vào RAG."""
+    if scope == "out_of_scope":
+        return _OUT_OF_SCOPE_ANSWER
+    return _CONVERSATIONAL_RESPONSES.get(scope or "")
 
 
 def get_conversational_response(query: str) -> str | None:
-    """Kiểm tra và trả lời các câu chào hỏi, giao tiếp xã giao, hỏi danh tính / tính năng.
-    Trả về None nếu câu hỏi có chứa nội dung tra cứu pháp lý cần đưa vào pipeline RAG."""
+    """Đường tắt regex cho tin nhắn chỉ gồm lời chào/cảm ơn/tạm biệt/xác nhận. None = để LLM quyết."""
     q = query.strip()
-    if not q:
+    if not q or _has_legal_term(q):
         return None
-
-    # 1. Người dùng chủ động nói muốn nói chuyện trước / chưa hỏi công việc
-    if _CONV_PATTERNS["chat_first"].search(q):
-        return _CONVERSATIONAL_RESPONSES["chat_first"]
-
-    # 2. Nếu có thuật ngữ pháp lý rõ ràng trong câu dài -> nhường cho retrieval / RAG
-    if _has_legal_term(q) and len(q.split()) > 4:
-        return None
-
-    # 3. Khớp các mẫu giao tiếp cụ thể
-    for key in ("identity", "capability", "greeting", "thanks", "farewell", "ack", "wellbeing"):
-        if _CONV_PATTERNS[key].search(q):
+    for key, pattern in _CONV_PATTERNS.items():
+        if pattern.search(q):
             return _CONVERSATIONAL_RESPONSES[key]
-
-    # 4. Fallback: regex _SMALLTALK_RE cũ
-    if _SMALLTALK_RE.match(q):
-        return _CONVERSATIONAL_RESPONSES["greeting"]
-
     return None
 
 
 _ROUTER_PROMPT = f"""Phân loại ý định câu hỏi sau vào MỘT trong các loại:
 - simple_qa: câu hỏi đơn giản, tra cứu một quy định
-- compare: so sánh hai văn bản hoặc hai quy định
+- compare: so sánh hai văn bản hoặc hai quy định khác nhau
 - summarize: yêu cầu tóm tắt một văn bản
 - report: yêu cầu tạo báo cáo PDF hoặc tổng hợp nhiều văn bản
 - compliance_check: kiểm tra một tình huống cụ thể có đáp ứng điều kiện/quy định hay không (ví dụ: "công ty cho làm thêm 250 giờ/năm có đúng luật không?", "thử việc 3 tháng cho vị trí kế toán có hợp lệ không?")
+- false_premise: câu hỏi chứa tiền đề có khả năng TRÁI luật và cần đính chính trước khi trả lời (ví dụ: "công ty được phạt tiền nhân viên đi muộn bao nhiêu?", "phải làm đủ 24 tháng mới được nghỉ phép đúng không?")
+- version_compare: so sánh quy định giữa hai PHIÊN BẢN của cùng văn bản/điều, hoặc hỏi thay đổi từ một mốc (ví dụ: "điều kiện hưởng lương hưu thay đổi gì từ 1/7/2025?", "luật cũ và luật mới khác nhau thế nào?")
+- eligibility: hỏi quyền lợi của chính người hỏi, cần xét từng điều kiện được hưởng (ví dụ: "tôi đóng 16 năm, đủ tuổi rồi có được hưởng lương hưu không?")
+- table_lookup: hỏi đúng một con số trong bảng số liệu — mức lương tối thiểu một vùng, tuổi nghỉ hưu của một giới/tại một năm (ví dụ: "lương tối thiểu vùng II hiện nay là bao nhiêu?", "lao động nữ nghỉ hưu năm 2030 thì bao nhiêu tuổi?")
+- calculate: bài toán tính số tiền trợ cấp/tiền lương từ dữ kiện người hỏi nêu — số năm làm việc, số tháng đóng BHTN, mức lương (ví dụ: "làm 10 năm, đóng BHTN 5 năm, lương bình quân 12 triệu thì trợ cấp thôi việc bao nhiêu?", "lương chính thức 10 triệu thì lương thử việc tối thiểu là bao nhiêu?")
 - smalltalk: chào hỏi, cảm ơn, làm quen, giải trí, trò chuyện thân thiện ngoài lề
 - unknown: không liên quan đến {DOMAIN_NAME}
 
@@ -248,30 +232,29 @@ Chỉ trả về một từ duy nhất (không giải thích)."""
 
 # ── Nodes ──────────────────────────────────────────────────────────────────────
 
-_CONTEXTUALIZE_PROMPT = """Dựa vào lịch sử hội thoại dưới đây, viết lại câu hỏi cuối cùng của \
-người dùng thành một câu hỏi đầy đủ, độc lập, hiểu được mà KHÔNG cần xem lịch sử. Giữ nguyên ý \
-định người dùng, không thêm thông tin bịa. Nếu câu hỏi cuối đã tự đầy đủ ý nghĩa (không phụ \
-thuộc ngữ cảnh trước), giữ nguyên câu hỏi đó.
-
-QUAN TRỌNG: từ nối như "còn...", "vậy...", "thì sao" chỉ là tín hiệu NGỮ PHÁP, KHÔNG tự nó \
-chứng minh câu hỏi cuối cùng chủ đề với lịch sử. Phải kiểm tra thêm: câu hỏi cuối có mang theo \
-DANH TỪ CHỦ ĐỀ CỤ THỂ của riêng nó không (ví dụ "lãi suất", "hạn mức thẻ", "phí thường niên")?
-- Nếu câu hỏi cuối KHÔNG có danh từ chủ đề riêng — chỉ có số/thuộc tính mơ hồ đứng một mình \
-(ví dụ "90 thì sao", "còn khoản 2", "vậy thì sao") — thì nối với chủ đề gần nhất trong lịch sử.
-- Nếu câu hỏi cuối CÓ danh từ chủ đề cụ thể của riêng nó mà danh từ đó KHÔNG xuất hiện trong \
-lịch sử — dù có từ nối "vậy/còn/thì sao" đi kèm — vẫn coi là câu hỏi ĐỘC LẬP, chủ đề mới. \
-Ví dụ: lịch sử đang nói về "lãi suất vay", câu hỏi cuối là "vậy phí thường niên thẻ thì sao" — \
-"phí thường niên" là danh từ chủ đề mới, KHÔNG liên quan lãi suất vay — viết lại thành câu hỏi độc \
-lập về phí thường niên, TUYỆT ĐỐI không ghép "lãi suất vay" vào.
+_NORMALIZE_PROMPT = f"""Bạn là bước đọc đầu vào của trợ lý tra cứu {DOMAIN_NAME} ({DOMAIN_SCOPE}; chủ đề: {DOMAIN_TOPICS}).
 
 Lịch sử hội thoại:
-{history_block}
+{{history_block}}
 
-Nếu câu hỏi cuối viết KHÔNG DẤU, đồng thời khôi phục đầy đủ dấu tiếng Việt cho nó (giữ nguyên chữ số và từ viết tắt như BHXH, BHTN, ND-CP, QH14).
+Tin nhắn mới nhất: {{query}}
 
-Câu hỏi cuối cùng: {query}
+Làm hai việc:
+1. "query": viết lại tin nhắn mới nhất thành câu độc lập, viết có dấu tiếng Việt (giữ nguyên chữ số và từ viết tắt như BHXH, BHTN, NĐ-CP, QH14). Chỉ nối với chủ đề trong lịch sử khi tin nhắn KHÔNG có chủ đề riêng ("còn vùng II thì sao", "khoản 2 thì sao"); có danh từ chủ đề riêng thì là câu độc lập dù mở đầu bằng "vậy/còn". Không thêm thông tin bịa.
+2. "scope": đúng MỘT nhãn:
+   - "in_scope": cần biết quy định thuộc phạm vi trên — KỂ CẢ khi lẫn chuyện riêng/cảm xúc ("buồn vì bị đuổi việc lúc đang mang thai", "chia tay xong nghỉ việc thì có trợ cấp thất nghiệp không"), và khi phân vân.
+   - "out_of_scope": cần tư vấn ngoài phạm vi (tình cảm, sức khoẻ, tâm lý, học tập, giải trí, thuế, hình sự, đất đai, hôn nhân...) và KHÔNG có ý nào về lao động, việc làm, bảo hiểm xã hội.
+   - "greeting" chào hỏi | "thanks" cảm ơn | "farewell" tạm biệt | "ack" xác nhận ("ok", "rõ rồi").
+   - "identity" hỏi bạn là ai | "capability" hỏi bạn làm được gì, cách dùng.
+   - "chat_first" muốn trò chuyện/tâm sự trước, chưa nêu chuyện cụ thể | "wellbeing" hỏi thăm bạn.
 
-Chỉ trả về câu hỏi đã viết lại (hoặc giữ nguyên), không giải thích."""
+Chỉ trả về JSON một dòng, không giải thích: {{{{"query": "...", "scope": "..."}}}}"""
+
+# Bước này nằm trên critical path trước truy hồi. Trước đây timeout chung 20s × 3 cặp — một lượt WS
+# đứng 40s ở "Hiểu câu hỏi" (2026-11-13). Không đặt quá ngắn: timeout = cooldown cả model 120s mọi
+# key; 6s thì lượt gọi "nguội" của flash-lite (8–10s, đo 2026-11-13) tắt cổng phạm vi 2 phút liền.
+_NORMALIZE_TIMEOUT_S = 12
+_JSON_OBJ_RE = re.compile(r"\{.*\}", re.DOTALL)
 
 
 def _build_history_from_messages(state: AgentState) -> list[dict]:
@@ -285,56 +268,6 @@ def _build_history_from_messages(state: AgentState) -> list[dict]:
         if content:
             history.append({"role": role, "content": str(content)[:800]})
     return history[-6:]
-
-
-def _contextualize_query(query: str, history: list[dict]) -> str:
-    """Rewrite a context-dependent follow-up into a standalone question.
-
-    Falls back to the original query unchanged when Gemini is unavailable."""
-    history_block = "\n".join(
-        f"{'Người dùng' if m['role'] == 'user' else 'Trợ lý'}: {m['content'][:300]}" for m in history
-    )
-    prompt = _CONTEXTUALIZE_PROMPT.format(history_block=history_block, query=query)
-    # Phần biến đổi thực sự — bỏ khối rules/ví dụ tĩnh (~20 dòng, giống hệt mỗi
-    # lần gọi) khỏi input ghi lên Langfuse, không thì trace toàn chữ không đổi.
-    log_input = f"Câu hỏi: {query}\n\nLịch sử:\n{history_block or '(không có)'}"
-
-    try:
-        from src.rag.generator import _gemini_pairs, gemini_call
-
-        # contextualize_node sits on the critical path before router/retrieval
-        # for every follow-up turn — unlike generate_answer (the terminal step,
-        # where a long fallback chain is an acceptable cost), stalling here
-        # delays everything downstream. Cap attempts instead of exhausting all
-        # (key, model) pairs (up to 9 with 3 keys x 3 models) so a bad-provider
-        # day adds bounded latency, not a multi-call pileup, before giving up
-        # and returning the original query.
-        _MAX_GEMINI_ATTEMPTS = 3
-        for api_key, model_name in _gemini_pairs()[:_MAX_GEMINI_ATTEMPTS]:
-            t0 = datetime.now(timezone.utc)
-            try:
-                response = gemini_call(api_key, model_name, prompt)
-                rewritten = (response.text or "").strip().strip('"')
-                if rewritten:
-                    usage = getattr(response, "usage_metadata", None)
-                    record_generation(
-                        "contextualize-query", model_name, log_input, rewritten,
-                        t0, datetime.now(timezone.utc),
-                        prompt_tokens=getattr(usage, "prompt_token_count", 0) if usage else 0,
-                        completion_tokens=getattr(usage, "candidates_token_count", 0) if usage else 0,
-                    )
-                    return rewritten
-            except Exception as exc:
-                logger.debug("contextualize_node Gemini {} failed: {}", model_name, str(exc)[:100])
-                record_generation("contextualize-query", model_name, log_input, "",
-                                  t0, datetime.now(timezone.utc), error=f"{type(exc).__name__}: {exc}",
-                                  level="WARNING")  # hỏng thì dùng câu gốc, không phải lỗi câu hỏi
-                continue
-    except Exception as exc:
-        logger.warning("contextualize_node Gemini unavailable: {}", exc)
-
-    logger.warning("contextualize_node: Gemini failed, using original query")
-    return query
 
 
 # Câu hỏi gõ không dấu ("Ty le dong BHXH bat buoc cua nguoi lao dong la bao
@@ -361,54 +294,63 @@ def _needs_diacritics(query: str) -> bool:
     return len(query.split()) >= 3 and not _VN_DIACRITIC_RE.search(query)
 
 
-def _restore_diacritics(query: str) -> str:
-    """Trả lại câu có dấu. Giữ nguyên câu gốc nếu Gemini không dùng được hoặc
-    trả về câu lệch số từ (dấu hiệu model diễn giải lại thay vì thêm dấu)."""
+def _parse_normalized(raw: str) -> tuple[str, str | None] | None:
+    match = _JSON_OBJ_RE.search(raw or "")
+    if not match:
+        return None
     try:
-        from src.rag.generator import _gemini_pairs, gemini_call
-
-        # Cùng lý do với contextualize_node: node này nằm trên critical path
-        # trước retrieval, nên chặn ở 2 lần thử thay vì quét hết mọi cặp.
-        prompt = _RESTORE_DIACRITICS_PROMPT.format(query=query)
-        for api_key, model_name in _gemini_pairs()[:2]:
-            t0 = datetime.now(timezone.utc)
-            try:
-                response = gemini_call(api_key, model_name, prompt)
-                restored = (response.text or "").strip().strip('"')
-                if restored and abs(len(restored.split()) - len(query.split())) <= 1:
-                    usage = getattr(response, "usage_metadata", None)
-                    record_generation(
-                        "restore-diacritics", model_name, query, restored,
-                        t0, datetime.now(timezone.utc),
-                        prompt_tokens=getattr(usage, "prompt_token_count", 0) if usage else 0,
-                        completion_tokens=getattr(usage, "candidates_token_count", 0) if usage else 0,
-                    )
-                    return restored
-            except Exception as exc:
-                logger.debug("restore_diacritics Gemini {} failed: {}", model_name, str(exc)[:100])
-                record_generation("restore-diacritics", model_name, query, "",
-                                  t0, datetime.now(timezone.utc), error=f"{type(exc).__name__}: {exc}",
-                                  level="WARNING")  # hỏng thì dùng câu gốc, không phải lỗi câu hỏi
-                continue
-    except Exception as exc:
-        logger.warning("restore_diacritics Gemini unavailable: {}", exc)
-
-    return query
+        data = json.loads(match.group(0))
+    except (json.JSONDecodeError, TypeError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    scope = str(data.get("scope") or "").strip()
+    return str(data.get("query") or "").strip().strip('"'), scope if scope in _SCOPE_LABELS else None
 
 
+def _normalize_query(query: str, history: list[dict]) -> tuple[str, str | None]:
+    """MỘT lời gọi LLM: (câu hỏi độc lập có dấu, nhãn phạm vi).
 
-def _normalize_query(query: str, history: list[dict]) -> str:
-    """Câu hỏi độc lập, có dấu — với TỐI ĐA MỘT lời gọi LLM.
-
-    Có lịch sử: _CONTEXTUALIZE_PROMPT vừa viết lại theo ngữ cảnh vừa thêm dấu, nên
-    không gọi _restore_diacritics trước nữa (trước đây là 2 lời gọi nối tiếp trên
-    critical path). Lượt đầu có dấu sẵn: không gọi gì.
+    LLM là bên quyết định phạm vi. LLM hỏng/quá giờ/trả rác → (câu gốc, None): không chặn gì
+    ở đây, cổng cosine sau truy hồi (generator) quyết thay — hệ thống không mặc định trả lời
+    khi không còn ai phán đoán.
     """
-    if history:
-        return _contextualize_query(query, history)
-    if _needs_diacritics(query):
-        return _restore_diacritics(query)
-    return query
+    history_block = "\n".join(
+        f"{'Người dùng' if m['role'] == 'user' else 'Trợ lý'}: {m['content'][:300]}" for m in history
+    ) or "(không có)"
+    try:
+        from src.rag.generator import gemini_generate
+
+        s = get_settings()
+        # Model nhanh trước, model sinh câu trả lời làm dự phòng: một lần 503/timeout đưa model vào
+        # cooldown 120s trên MỌI key — chỉ một model thì cổng phạm vi tắt cả 2 phút (đo 2026-11-13).
+        models = list(dict.fromkeys(
+            m.strip() for m in f"{s.gemini_judge_models},{s.gemini_generation_models}".split(",") if m.strip()
+        ))
+        raw = gemini_generate(
+            _NORMALIZE_PROMPT.format(history_block=history_block, query=query),
+            models=models or None,
+            log_input=f"Câu hỏi: {query}\n\nLịch sử:\n{history_block}",
+            timeout=_NORMALIZE_TIMEOUT_S,
+            name="normalize-query",
+        )
+    except Exception as exc:
+        logger.warning("normalize-query LLM unavailable — scope decided by cosine gate: {}", exc)
+        return query, None
+
+    parsed = _parse_normalized(raw)
+    if parsed is None:
+        logger.warning("normalize-query: unparseable LLM output {!r}", (raw or "")[:120])
+        return query, None
+    rewritten, scope = parsed
+    if not history and (
+        not _needs_diacritics(query) or abs(len(rewritten.split()) - len(query.split())) > 1
+    ):
+        # Lượt đầu: chỉ nhận câu viết lại khi nó THÊM DẤU, không diễn giải lại — câu gốc có dấu
+        # là thứ truy hồi đã được đo trên gold set.
+        rewritten = query
+    return rewritten or query, scope
+
 
 # Người dùng hỏi bằng từ dân dã ("rút tiền BHXH"), văn bản viết thuật ngữ
 # ("hưởng bảo hiểm xã hội một lần"). BM25 khớp nhầm "rút tiền ký quỹ", dense lệch
@@ -433,33 +375,30 @@ def _expand_legal_terms(query: str) -> str:
 
 
 def contextualize_node(state: AgentState) -> dict:
-    """Resolve context-dependent follow-ups (e.g. 'các trường hợp khác là gì?')
-    into standalone questions before intent routing/retrieval, using prior
-    conversation turns. No-op — skips the LLM call entirely — when there is
-    no history (first turn), which is the common case."""
+    """Một lời gọi LLM: viết lại câu hỏi phụ thuộc ngữ cảnh / thêm dấu, và gán nhãn phạm vi
+    (router_node dùng nhãn này). Lời chào nguyên câu đi đường tắt regex, không gọi LLM."""
     t0 = time.time()
-    history = _build_history_from_messages(state)
     original = state["query"]
-    query = original
-    new_steps: list[dict] = []
+    if get_conversational_response(original):
+        return {"tried_queries": [original]}
 
-    normalized = _normalize_query(query, history)
-    if normalized != query:
-        logger.info("Chuẩn hoá câu hỏi: '{}' -> '{}'", query[:60], normalized[:60])
-        new_steps.append({
-            "label": "Diễn giải câu hỏi theo ngữ cảnh" if history else "Khôi phục dấu tiếng Việt",
-            "detail": normalized,
-            "ms": int((time.time() - t0) * 1000),
-        })
-        query = normalized
-
+    history = _build_history_from_messages(state)
+    query, scope = _normalize_query(original, history)
+    ms = int((time.time() - t0) * 1000)
     if query == original:
-        return {"tried_queries": [query]}
+        return {"tried_queries": [query], "scope": scope}
 
+    logger.info("Chuẩn hoá câu hỏi: '{}' -> '{}'", original[:60], query[:60])
+    step = {
+        "label": "Diễn giải câu hỏi theo ngữ cảnh" if history else "Khôi phục dấu tiếng Việt",
+        "detail": query,
+        "ms": ms,
+    }
     return {
         "query": query,
+        "scope": scope,
         "tried_queries": [query],
-        "steps": (state.get("steps") or []) + new_steps,
+        "steps": (state.get("steps") or []) + [step],
     }
 
 
@@ -483,9 +422,28 @@ def router_node(state: AgentState) -> dict:
             ],
         }
 
+    scope = state.get("scope")
+    canned = scope_answer(scope)
+    if canned:
+        oos = scope == "out_of_scope"
+        return {
+            "intent": "out_of_scope" if oos else "smalltalk",
+            "route_source": f"scope:{scope}",
+            "answer": canned,
+            "sources": [],
+            "retrieved_chunks": [],
+            "used_llm": "none",
+            "steps": (state.get("steps") or []) + [{
+                "label": "Phân loại câu hỏi",
+                "detail": "Ngoài phạm vi — không tra cứu" if oos else "Giao tiếp thân thiện — không cần tra cứu",
+                "ms": 0,
+            }],
+        }
+
     keyword_intent = _keyword_classify(query)
     fast_path = (
-        "keyword" if keyword_intent != "simple_qa"
+        "cue" if keyword_intent in ANSWER_MODES
+        else "keyword" if keyword_intent != "simple_qa"
         else "short_query" if len(query.split()) <= 6
         else "legal_term_no_digit" if _is_plain_legal_question(query)
         else ""
@@ -512,7 +470,8 @@ def router_node(state: AgentState) -> dict:
             logger.warning("Router LLM failed, using keyword classify: {}", exc)
             intent_raw, route = keyword_intent, "llm_error"
 
-        valid = {"simple_qa", "compare", "summarize", "report", "compliance_check", "unknown", "smalltalk"}
+        valid = {"simple_qa", "compare", "summarize", "report", "compliance_check", "unknown", "smalltalk",
+                 "false_premise", "version_compare", "eligibility", "table_lookup", "calculate"}
         if intent_raw in valid:
             intent = intent_raw
         else:
@@ -524,6 +483,11 @@ def router_node(state: AgentState) -> dict:
         "summarize": "Tóm tắt văn bản",
         "report": "Tạo báo cáo",
         "compliance_check": "Kiểm định tuân thủ",
+        "false_premise": "Kiểm tra tiền đề câu hỏi",
+        "version_compare": "So sánh phiên bản quy định",
+        "eligibility": "Xét điều kiện hưởng",
+        "table_lookup": "Tra bảng số liệu",
+        "calculate": "Tính trợ cấp/tiền lương",
         "unknown": "Câu hỏi ngoài phạm vi",
         "smalltalk": "Giao tiếp thân thiện",
     }
@@ -579,6 +543,9 @@ def _is_plain_legal_question(query: str) -> bool:
 
 
 def _keyword_classify(query: str) -> str:
+    cue = cue_intent(query)
+    if cue:
+        return cue
     q = query.lower()
     if any(w in q for w in ["so sánh", "khác nhau", "giống nhau", "phân biệt"]):
         return "compare"
@@ -763,7 +730,10 @@ def research_node(state: AgentState) -> dict:
     from src.rag.context import RetrievalContext
 
     ctx = state.get("retrieval_ctx") or RetrievalContext(as_of_date=state.get("as_of_date") or None)
-    chunks, steps = research(state["query"], state.get("retrieved_chunks") or [], ctx)
+    chunks, steps = research(
+        state["query"], state.get("retrieved_chunks") or [], ctx,
+        force_versions=state.get("intent") == "version_compare",
+    )
     return {"retrieved_chunks": chunks, "steps": (state.get("steps") or []) + steps}
 
 
@@ -841,6 +811,7 @@ def answer_node(state: AgentState) -> dict:
     t0 = time.time()
     chunks = state.get("retrieved_chunks", [])
     history = _build_history_from_messages(state)
+    mode = _answer_mode(state)
 
     result = generate_answer(
         state["query"],
@@ -849,10 +820,11 @@ def answer_node(state: AgentState) -> dict:
         as_of_date=state.get("as_of_date") or "",
         time_out_of_range=bool(state.get("time_out_of_range")),
         earliest_covered=corpus_earliest_point_in_time(),
+        **({"answer_mode": mode} if mode else {}),
     )
     latency = int((time.time() - t0) * 1000)
 
-    llm_label = {"gemini": "Gemini", "fpt": "FPT AI", "extractive_fallback": "Trích nguyên văn (không LLM)",
+    llm_label = {"gemini": "Gemini", "fpt": "FPT AI", "llm_unavailable": "Không có LLM",
                  "none": "Không cần LLM"}.get(
         result["used_llm"], result["used_llm"]
     )
@@ -880,8 +852,12 @@ async def answer_node_async(state: AgentState) -> dict:
     abstain."""
     t0 = time.time()
     chunks = state.get("retrieved_chunks", [])
+    mode = _answer_mode(state)
     parts = []
-    async for token in stream_answer(state["query"], chunks, as_of_date=state.get("as_of_date") or ""):
+    async for token in stream_answer(
+        state["query"], chunks, as_of_date=state.get("as_of_date") or "",
+        **({"answer_mode": mode} if mode else {}),
+    ):
         parts.append(token)
     answer = "".join(parts)
     latency = int((time.time() - t0) * 1000)
@@ -1112,8 +1088,14 @@ def route_by_intent(state: AgentState) -> str:
         "summarize": "do_summarize",
         "report": "do_report",
         "compliance_check": "do_compliance",
+        "false_premise": "do_retrieve",
+        "version_compare": "do_retrieve",
+        "eligibility": "do_retrieve",
+        "table_lookup": "do_retrieve",
+        "calculate": "do_retrieve",
         "unknown": "do_retrieve",
         "smalltalk": "do_persist",   # đã có câu trả lời, không cần retrieval
+        "out_of_scope": "do_persist",
     }
     return mapping.get(intent, "do_retrieve")
 
@@ -1128,6 +1110,12 @@ def route_after_grade(state: AgentState) -> str:
     if state.get("retry_count", 0) >= MAX_RETRIES:
         return "do_answer"
     return "do_reformulate"
+
+
+def _answer_mode(state: AgentState) -> str | None:
+    """Khuôn trả lời đặc biệt (đính chính / so phiên bản / checklist) cho intent tương ứng."""
+    intent = state.get("intent")
+    return intent if intent in ANSWER_MODES else None
 
 
 # ── Graph Builder ──────────────────────────────────────────────────────────────
@@ -1257,7 +1245,7 @@ async def run_agent(
         reset_degraded(degraded_token)
         reset_current_context(ctx_token)
         audit_flags: list[str] = []
-        if result.get("answer") and result.get("intent") != "smalltalk":
+        if result.get("answer") and result.get("intent") not in ("smalltalk", "out_of_scope"):
             # Người dùng thực sự thấy căn cứ nào — ghi TRƯỚC end_trace (còn trong trace).
             audit_flags = trace_answer(result["answer"], result.get("sources") or [], {
                 "used_llm": result.get("used_llm", ""),

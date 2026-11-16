@@ -1,0 +1,9 @@
+[mcp_servers.documind-qa]
+command = ".venv/Scripts/python"
+args = [
+    "-m",
+    "src.mcp_server",
+]
+
+[mcp_servers.documind-qa.env]
+DOCUMIND_API_URL = "http://localhost:8081"

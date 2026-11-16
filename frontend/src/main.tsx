@@ -29,6 +29,7 @@ interface Message {
   error?: boolean; // true nếu đây là thông báo lỗi hệ thống, không phải câu trả lời
   stopped?: boolean; // người dùng bấm Dừng giữa chừng — phần chữ đã stream được giữ lại
   as_of?: string; // ngày áp dụng (YYYY-MM-DD) đã gửi kèm câu hỏi; không có = hôm nay
+  kind?: "smalltalk" | "refused"; // server trả lời không qua tra cứu (lời chào / ngoài phạm vi)
 }
 
 interface Bookmark {
@@ -846,7 +847,9 @@ function App() {
     ws.onmessage = (ev) => {
       if (reqId !== reqRef.current) return;
       const data = ev.data as string;
-      let control: { done?: boolean; error?: string; sources?: Source[]; step?: ThinkingStep } | null = null;
+      let control: {
+        done?: boolean; error?: string; sources?: Source[]; step?: ThinkingStep; kind?: Message["kind"]; degraded?: string[];
+      } | null = null;
       try {
         const parsed = JSON.parse(data);
         if (parsed && typeof parsed === "object" && ("done" in parsed || "error" in parsed || "step" in parsed)) {
@@ -874,6 +877,9 @@ function App() {
         } else {
           updateLast({
             sources: control.sources ?? [],
+            kind: control.kind,
+            // Hết LLM: nội dung đã stream là thông báo của server — hiện như lỗi hệ thống, không như "không tìm thấy".
+            error: control.degraded?.includes("llm_unavailable") || undefined,
             streaming: false,
             latency_ms: Date.now() - startedAt,
           });
@@ -1096,7 +1102,7 @@ function App() {
                 {messages.map((msg, i) => {
                   const noAnswer =
                     msg.role === "assistant" && !msg.streaming && !msg.error && !msg.stopped &&
-                    (!msg.sources || msg.sources.length === 0);
+                    msg.kind !== "smalltalk" && (!msg.sources || msg.sources.length === 0);
                   const clarify = msg.role === "assistant" ? splitClarify(msg.content) : null;
                   return (
                   <div key={i} className={`msg-row ${msg.role}`}>
@@ -1124,7 +1130,7 @@ function App() {
                           {noAnswer && (
                             <div className="noanswer-flag">
                               <Icon name="search" size={14} />
-                              <span>{clarify?.options.length ? "Cần làm rõ câu hỏi" : "Không tìm thấy trong dữ liệu hiện có"}</span>
+                              <span>{msg.kind === "refused" ? "Ngoài phạm vi tra cứu" : clarify?.options.length ? "Cần làm rõ câu hỏi" : "Không tìm thấy trong dữ liệu hiện có"}</span>
                             </div>
                           )}
                           {msg.content ? (
@@ -1176,7 +1182,7 @@ function App() {
                               {msg.stopped && <span className="latency">Đã dừng</span>}
                               {msg.used_llm && msg.used_llm !== "none" && (
                                 <span className="llm-badge">
-                                  {msg.used_llm === "gemini" ? "Gemini" : msg.used_llm === "fpt" ? "FPT AI" : msg.used_llm === "extractive_fallback" ? "Trích xuất trực tiếp" : msg.used_llm}
+                                  {msg.used_llm === "gemini" ? "Gemini" : msg.used_llm === "fpt" ? "FPT AI" : msg.used_llm === "llm_unavailable" ? "Không có LLM" : msg.used_llm}
                                 </span>
                               )}
                               {msg.latency_ms && (

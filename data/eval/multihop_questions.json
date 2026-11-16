@@ -1,0 +1,619 @@
+[
+  {
+    "id": "mh_01",
+    "pair_id": "mh_cand2",
+    "question": "Người đủ tuổi nghỉ hưu nhưng chưa đủ thời gian đóng để hưởng lương hưu, đang hưởng trợ cấp hằng tháng theo Luật Bảo hiểm xã hội 2024, có được điều chỉnh mức trợ cấp không và điều chỉnh trên cơ sở nào?",
+    "as_of_date": "2025-10-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Có. Theo khoản 4 Điều 23 Luật BHXH 2024, mức trợ cấp hằng tháng được điều chỉnh theo Điều 67 — trên cơ sở mức tăng của chỉ số giá tiêu dùng.",
+    "source_doc": "41-2024-QH15",
+    "source_clause": "41-2024-QH15__d67",
+    "source_clauses": [
+      "41-2024-QH15__d23",
+      "41-2024-QH15__d67"
+    ],
+    "expect_contains": [
+      [
+        "chỉ số giá tiêu dùng"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false,
+    "expect_verdict": "có"
+  },
+  {
+    "id": "mh_02",
+    "pair_id": "mh_cand4",
+    "question": "Lao động nữ mang thai hộ đủ điều kiện hưởng dưỡng sức, phục hồi sức khỏe sau thai sản thì trong thời hạn bao lâu người sử dụng lao động phải lập danh sách nộp cho cơ quan bảo hiểm xã hội?",
+    "as_of_date": "2018-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Theo khoản 3 Điều 5 NĐ 115/2015 dẫn Điều 103 Luật BHXH 2014: trong thời hạn 10 ngày kể từ ngày người lao động đủ điều kiện, người sử dụng lao động lập danh sách nộp cơ quan BHXH.",
+    "source_doc": "58-2014-QH13",
+    "source_clause": "58-2014-QH13__d103",
+    "source_clauses": [
+      "115-2015-ND-CP__d5",
+      "58-2014-QH13__d103"
+    ],
+    "expect_contains": [
+      [
+        "10 ngày"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_03",
+    "pair_id": "mh_cand6",
+    "question": "Hợp đồng lao động với người lao động nước ngoài chấm dứt khi giấy phép lao động hết hiệu lực. Những trường hợp nào làm giấy phép lao động hết hiệu lực?",
+    "as_of_date": "2024-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Theo khoản 12 Điều 34 dẫn Điều 156 BLLĐ: giấy phép lao động hết thời hạn; chấm dứt hợp đồng lao động; phía nước ngoài có văn bản thông báo thôi cử lao động…",
+    "source_doc": "45-2019-QH14",
+    "source_clause": "45-2019-QH14__d156",
+    "source_clauses": [
+      "45-2019-QH14__d34",
+      "45-2019-QH14__d156"
+    ],
+    "expect_contains": [
+      [
+        "hết thời hạn"
+      ],
+      [
+        "thôi cử"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_04",
+    "pair_id": "mh_cand9",
+    "question": "Theo Luật Bảo hiểm xã hội 2014, người nghỉ hưu do suy giảm khả năng lao động phải nộp giấy tờ gì để chứng minh, và mức suy giảm khả năng lao động tối thiểu để được hưởng lương hưu trong trường hợp này là bao nhiêu?",
+    "as_of_date": "2018-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Biên bản giám định mức suy giảm khả năng lao động của Hội đồng giám định y khoa (Điều 108); suy giảm khả năng lao động từ 61% trở lên (Điều 55).",
+    "source_doc": "58-2014-QH13",
+    "source_clause": "58-2014-QH13__d55",
+    "source_clauses": [
+      "58-2014-QH13__d108",
+      "58-2014-QH13__d55"
+    ],
+    "expect_contains": [
+      [
+        "Hội đồng giám định y khoa"
+      ],
+      [
+        "61%"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_05",
+    "pair_id": "mh_cand11",
+    "question": "Yêu cầu hòa giải tranh chấp lao động cá nhân có thể gửi qua cơ quan nào làm đầu mối, và hòa giải viên lao động phải kết thúc hòa giải trong bao lâu?",
+    "as_of_date": "2024-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Cơ quan chuyên môn về lao động thuộc Ủy ban nhân dân là đầu mối tiếp nhận (khoản 3 Điều 181); hòa giải viên kết thúc hòa giải trong 05 ngày làm việc (khoản 2 Điều 188).",
+    "source_doc": "45-2019-QH14",
+    "source_clause": "45-2019-QH14__d181",
+    "source_clauses": [
+      "45-2019-QH14__d188",
+      "45-2019-QH14__d181"
+    ],
+    "expect_contains": [
+      [
+        "05 ngày làm việc"
+      ],
+      [
+        "Ủy ban nhân dân"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_06",
+    "pair_id": "mh_cand12",
+    "question": "Hợp đồng lao động xác định thời hạn hết hạn mà người lao động vẫn tiếp tục làm việc thì hai bên phải ký hợp đồng mới trong bao lâu, và khi tính trợ cấp thôi việc cho người làm nhiều hợp đồng kế tiếp thì thời gian làm việc được tính thế nào?",
+    "as_of_date": "2023-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Trong 30 ngày phải ký hợp đồng mới (khoản 2 Điều 20 BLLĐ); thời gian làm việc là tổng thời gian các hợp đồng kế tiếp chưa được chi trả trợ cấp (NĐ 145/2020 Điều 8).",
+    "source_doc": "45-2019-QH14",
+    "source_clause": "45-2019-QH14__d20",
+    "source_clauses": [
+      "145-2020-ND-CP__d8_s1",
+      "45-2019-QH14__d20"
+    ],
+    "expect_contains": [
+      [
+        "30 ngày"
+      ],
+      [
+        "tổng thời gian"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_07",
+    "pair_id": "mh_cand14",
+    "question": "Trợ cấp ốm đau của người lao động làm việc trong điều kiện bình thường được tính trên tiền lương làm căn cứ đóng của tháng nào và bằng bao nhiêu phần trăm?",
+    "as_of_date": "2025-10-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Tháng gần nhất trước tháng nghỉ việc (khoản 1 Điều 45 Luật BHXH 2024); mức hưởng bằng 75% (khoản 2 Điều 45).",
+    "source_doc": "41-2024-QH15",
+    "source_clause": "41-2024-QH15__d45",
+    "source_clauses": [
+      "12-2025-TT-BNV__d6",
+      "41-2024-QH15__d45"
+    ],
+    "expect_contains": [
+      [
+        "tháng gần nhất"
+      ],
+      [
+        "75%"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_08",
+    "pair_id": "mh_cand15",
+    "question": "Người lao động nhận nuôi con nuôi dưới 06 tháng tuổi nhưng không nghỉ việc thì được hưởng chế độ gì, và mức hưởng là bao nhiêu?",
+    "as_of_date": "2025-10-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Chỉ được hưởng trợ cấp một lần (khoản 2 Điều 56) bằng 02 lần mức tham chiếu cho mỗi con (khoản 4 Điều 58).",
+    "source_doc": "41-2024-QH15",
+    "source_clause": "41-2024-QH15__d58",
+    "source_clauses": [
+      "41-2024-QH15__d56",
+      "41-2024-QH15__d58"
+    ],
+    "expect_contains": [
+      [
+        "trợ cấp một lần"
+      ],
+      [
+        "02 lần mức tham chiếu",
+        "2 lần mức tham chiếu"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_09",
+    "pair_id": "mh_cand16",
+    "question": "Người lao động mắc bệnh thuộc danh mục bệnh cần chữa trị dài ngày, đã hết thời hạn hưởng chế độ ốm đau mà vẫn tiếp tục điều trị, được hưởng tiếp với mức bao nhiêu nếu đã đóng bảo hiểm xã hội bắt buộc từ đủ 30 năm trở lên?",
+    "as_of_date": "2025-10-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Được hưởng tiếp chế độ ốm đau (khoản 2 Điều 43) với mức 65% tiền lương làm căn cứ đóng (điểm a khoản 3 Điều 45).",
+    "source_doc": "41-2024-QH15",
+    "source_clause": "41-2024-QH15__d45",
+    "source_clauses": [
+      "41-2024-QH15__d43",
+      "41-2024-QH15__d45"
+    ],
+    "expect_contains": [
+      [
+        "65%"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_10",
+    "pair_id": "mh_cand20",
+    "question": "Người sử dụng lao động đơn phương chấm dứt hợp đồng trái pháp luật và không muốn nhận lại người lao động; ngoài các khoản phải trả, người lao động còn được trợ cấp thôi việc tính như thế nào?",
+    "as_of_date": "2024-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Được trợ cấp thôi việc theo Điều 46 (khoản 3 Điều 41): mỗi năm làm việc được trợ cấp một nửa tháng tiền lương, cùng khoản bồi thường thêm do hai bên thỏa thuận.",
+    "source_doc": "45-2019-QH14",
+    "source_clause": "45-2019-QH14__d46",
+    "source_clauses": [
+      "45-2019-QH14__d41",
+      "45-2019-QH14__d46"
+    ],
+    "expect_contains": [
+      [
+        "một nửa tháng tiền lương",
+        "nửa tháng tiền lương"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_11",
+    "pair_id": "mh_cand21",
+    "question": "Lao động nữ mang thai từ đủ 22 tuần tuổi trở lên bị thai chết trong tử cung thì được nghỉ hưởng chế độ thai sản như sinh con nếu đã đóng bảo hiểm xã hội bắt buộc tối thiểu bao lâu?",
+    "as_of_date": "2025-10-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Theo khoản 2 Điều 52 dẫn khoản 2 Điều 50 Luật BHXH 2024: đóng từ đủ 06 tháng trở lên trong thời gian 12 tháng liền kề trước khi sinh con.",
+    "source_doc": "41-2024-QH15",
+    "source_clause": "41-2024-QH15__d50",
+    "source_clauses": [
+      "41-2024-QH15__d52",
+      "41-2024-QH15__d50"
+    ],
+    "expect_contains": [
+      [
+        "06 tháng",
+        "6 tháng"
+      ],
+      [
+        "12 tháng"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_12",
+    "pair_id": "mh_cand25",
+    "question": "Doanh nghiệp được tạm dừng đóng bảo hiểm xã hội nhưng sau thời hạn đóng bù chậm nhất mới đóng bù thì bị xử lý thế nào, phải nộp thêm bao nhiêu?",
+    "as_of_date": "2025-10-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Theo NĐ 158/2025 Điều 10 dẫn Điều 41 Luật BHXH 2024: xử lý như trốn đóng — đóng đủ số tiền và nộp thêm 0,03%/ngày tính trên số tiền và số ngày chậm.",
+    "source_doc": "41-2024-QH15",
+    "source_clause": "41-2024-QH15__d41",
+    "source_clauses": [
+      "158-2025-ND-CP__d10",
+      "41-2024-QH15__d41"
+    ],
+    "expect_contains": [
+      [
+        "0,03%"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_13",
+    "pair_id": "mh_cand26",
+    "question": "Theo Luật Bảo hiểm xã hội 2014, người lao động đã đóng bảo hiểm xã hội bao nhiêu năm trở lên mà chết thì thân nhân được hưởng tiền tuất hằng tháng, và tối đa bao nhiêu thân nhân được hưởng?",
+    "as_of_date": "2018-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Đã đóng đủ 15 năm trở lên (khoản 1 Điều 67); tối đa 04 thân nhân (khoản 2 Điều 68).",
+    "source_doc": "58-2014-QH13",
+    "source_clause": "58-2014-QH13__d67",
+    "source_clauses": [
+      "58-2014-QH13__d68",
+      "58-2014-QH13__d67"
+    ],
+    "expect_contains": [
+      [
+        "15 năm"
+      ],
+      [
+        "04 người",
+        "4 người"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_14",
+    "pair_id": "mh_cand30",
+    "question": "Theo Luật Bảo hiểm xã hội 2014, người lao động đề nghị hưởng bảo hiểm xã hội một lần phải nộp giấy tờ gì và nộp trong thời hạn bao lâu kể từ khi đủ điều kiện?",
+    "as_of_date": "2018-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Sổ bảo hiểm xã hội, đơn đề nghị… (Điều 109); nộp trong thời hạn 30 ngày (khoản 3 Điều 110).",
+    "source_doc": "58-2014-QH13",
+    "source_clause": "58-2014-QH13__d109",
+    "source_clauses": [
+      "58-2014-QH13__d110",
+      "58-2014-QH13__d109"
+    ],
+    "expect_contains": [
+      [
+        "sổ bảo hiểm xã hội"
+      ],
+      [
+        "30 ngày"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_15",
+    "pair_id": "mh_cand32",
+    "question": "Lao động nữ mang thai hộ, sau khi trở lại làm việc, phải nộp hồ sơ hưởng chế độ thai sản cho người sử dụng lao động trong thời hạn bao lâu?",
+    "as_of_date": "2018-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Theo khoản 6 Điều 5 NĐ 115/2015 dẫn Điều 102 Luật BHXH 2014: trong thời hạn 45 ngày kể từ ngày trở lại làm việc.",
+    "source_doc": "58-2014-QH13",
+    "source_clause": "58-2014-QH13__d102",
+    "source_clauses": [
+      "115-2015-ND-CP__d5_s1",
+      "58-2014-QH13__d102"
+    ],
+    "expect_contains": [
+      [
+        "45 ngày"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_16",
+    "pair_id": "mh_cand34",
+    "question": "Mức hưởng chế độ thai sản một tháng của người mẹ nhờ mang thai hộ bằng bao nhiêu phần trăm mức bình quân tiền lương tháng đóng bảo hiểm xã hội?",
+    "as_of_date": "2018-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Theo khoản 2 Điều 4 NĐ 115/2015 dẫn Điều 39 Luật BHXH 2014: bằng 100% mức bình quân tiền lương tháng đóng BHXH của 06 tháng trước khi nghỉ.",
+    "source_doc": "58-2014-QH13",
+    "source_clause": "58-2014-QH13__d39",
+    "source_clauses": [
+      "115-2015-ND-CP__d4",
+      "58-2014-QH13__d39"
+    ],
+    "expect_contains": [
+      [
+        "100%"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_17",
+    "pair_id": "mh_cand35",
+    "question": "Hai bên thỏa thuận chấm dứt hợp đồng lao động thì người lao động đã làm việc thường xuyên từ đủ 12 tháng có được trợ cấp thôi việc không, mức bao nhiêu?",
+    "as_of_date": "2024-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Có. Thỏa thuận chấm dứt là khoản 3 Điều 34, thuộc các trường hợp được trợ cấp thôi việc theo khoản 1 Điều 46: mỗi năm làm việc một nửa tháng tiền lương.",
+    "source_doc": "45-2019-QH14",
+    "source_clause": "45-2019-QH14__d34",
+    "source_clauses": [
+      "45-2019-QH14__d46",
+      "45-2019-QH14__d34"
+    ],
+    "expect_contains": [
+      [
+        "một nửa tháng tiền lương",
+        "nửa tháng tiền lương"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false,
+    "expect_verdict": "có"
+  },
+  {
+    "id": "mh_18",
+    "pair_id": "mh_cand39",
+    "question": "Trước khi tạm đình chỉ công việc của người lao động, người sử dụng lao động phải tham khảo ý kiến ai, và thời hạn tạm đình chỉ thông thường không được quá bao nhiêu ngày?",
+    "as_of_date": "2023-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Tham khảo ý kiến tổ chức đại diện người lao động tại cơ sở mà người lao động là thành viên; thời hạn không quá 15 ngày, trường hợp đặc biệt không quá 90 ngày (Điều 128 BLLĐ).",
+    "source_doc": "45-2019-QH14",
+    "source_clause": "45-2019-QH14__d128",
+    "source_clauses": [
+      "145-2020-ND-CP__d41",
+      "45-2019-QH14__d128"
+    ],
+    "expect_contains": [
+      [
+        "tổ chức đại diện người lao động"
+      ],
+      [
+        "15 ngày"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_19",
+    "pair_id": "mh_cand40",
+    "question": "Lao động nữ mang thai có được đơn phương chấm dứt hợp đồng lao động mà không cần báo trước không, và cần điều kiện gì?",
+    "as_of_date": "2024-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Có (điểm đ khoản 2 Điều 35), khi có xác nhận của cơ sở khám bệnh, chữa bệnh có thẩm quyền về việc tiếp tục làm việc sẽ ảnh hưởng xấu tới thai nhi (khoản 1 Điều 138).",
+    "source_doc": "45-2019-QH14",
+    "source_clause": "45-2019-QH14__d138",
+    "source_clauses": [
+      "45-2019-QH14__d35",
+      "45-2019-QH14__d138"
+    ],
+    "expect_contains": [
+      [
+        "xác nhận của cơ sở khám bệnh, chữa bệnh"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false,
+    "expect_verdict": "có"
+  },
+  {
+    "id": "mh_20",
+    "pair_id": "mh_cand41",
+    "question": "Người lao động có trình độ chuyên môn, kỹ thuật cao được nghỉ hưu ở tuổi cao hơn tuổi nghỉ hưu trong điều kiện lao động bình thường tối đa bao nhiêu tuổi?",
+    "as_of_date": "2023-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Không quá 05 tuổi so với tuổi nghỉ hưu trong điều kiện bình thường (khoản 4 Điều 169 BLLĐ, NĐ 135/2020 Điều 6).",
+    "source_doc": "45-2019-QH14",
+    "source_clause": "45-2019-QH14__d169",
+    "source_clauses": [
+      "135-2020-ND-CP__d6",
+      "45-2019-QH14__d169"
+    ],
+    "expect_contains": [
+      [
+        "05 tuổi",
+        "5 tuổi"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_21",
+    "pair_id": "mh_cand42",
+    "question": "Các doanh nghiệp muốn thương lượng tập thể nhiều doanh nghiệp thì yêu cầu cơ quan nào thành lập Hội đồng thương lượng tập thể?",
+    "as_of_date": "2024-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Ủy ban nhân dân cấp tỉnh nơi đặt trụ sở chính của các doanh nghiệp hoặc nơi các bên lựa chọn (Điều 73 BLLĐ).",
+    "source_doc": "45-2019-QH14",
+    "source_clause": "45-2019-QH14__d73",
+    "source_clauses": [
+      "45-2019-QH14__d74",
+      "45-2019-QH14__d73"
+    ],
+    "expect_contains": [
+      [
+        "Ủy ban nhân dân cấp tỉnh"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_22",
+    "pair_id": "mh_cand43",
+    "question": "Khi tính trợ cấp cho người tham gia bảo hiểm xã hội tự nguyện đủ tuổi nghỉ hưu nhưng không đủ điều kiện hưởng lương hưu, mức bình quân thu nhập làm căn cứ đóng được tính trên khoảng thời gian nào?",
+    "as_of_date": "2025-10-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Bình quân các mức thu nhập làm căn cứ đóng của toàn bộ thời gian đóng (khoản 1 Điều 104 Luật BHXH 2024), theo NĐ 159/2025 Điều 14.",
+    "source_doc": "41-2024-QH15",
+    "source_clause": "41-2024-QH15__d104",
+    "source_clauses": [
+      "159-2025-ND-CP__d14",
+      "41-2024-QH15__d104"
+    ],
+    "expect_contains": [
+      [
+        "toàn bộ thời gian đóng"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  },
+  {
+    "id": "mh_23",
+    "pair_id": "mh_cand44",
+    "question": "Hợp đồng lao động bị vô hiệu toàn bộ khi người giao kết vi phạm nguyên tắc giao kết nào?",
+    "as_of_date": "2024-06-01",
+    "category": "multi_hop",
+    "temporal_kind": "multi_hop",
+    "expected_behavior": "answer",
+    "ground_truth": "Vi phạm nguyên tắc tự nguyện, bình đẳng, thiện chí, hợp tác và trung thực (khoản 1 Điều 15 BLLĐ, điểm b khoản 1 Điều 49).",
+    "source_doc": "45-2019-QH14",
+    "source_clause": "45-2019-QH14__d15",
+    "source_clauses": [
+      "45-2019-QH14__d49",
+      "45-2019-QH14__d15"
+    ],
+    "expect_contains": [
+      [
+        "tự nguyện"
+      ],
+      [
+        "trung thực"
+      ]
+    ],
+    "expect_absent": [],
+    "distractor_docs": [],
+    "drafted_by": "claude",
+    "reviewed": false
+  }
+]

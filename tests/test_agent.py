@@ -168,54 +168,62 @@ class TestRouter:
         assert route_by_intent({"intent": "invalid"}) == "do_retrieve"
         assert route_by_intent({"intent": "smalltalk"}) == "do_persist"
 
-    def test_conversational_responses(self):
+    def test_regex_only_short_circuits_whole_message_greetings(self):
+        """Regex là đường tắt 0ms cho lời chào nguyên câu — KHÔNG phân xử ngữ nghĩa."""
         from src.agent.graph import get_conversational_response
 
-        # Chào hỏi
-        resp = get_conversational_response("hi")
-        assert resp and "DocuMind AI" in resp
+        assert "DocuMind AI" in get_conversational_response("hi")
+        assert "Không có gì" in get_conversational_response("cảm ơn bạn nhé")
+        assert "Tạm biệt" in get_conversational_response("tạm biệt bot")
+        # Câu cần hiểu nghĩa thuộc về LLM, kể cả câu trông như tâm sự mà thực ra hỏi luật.
+        for q in ("tôi chưa hỏi về công việc, tôi muốn nói chuyện trước", "bạn là ai?",
+                  "tôi muốn tâm sự chuyện bị nợ lương", "tôi có 1 số vấn đề về tình cảm",
+                  "mức lương tối thiểu vùng I là bao nhiêu?", "hi lương thử việc"):
+            assert get_conversational_response(q) is None, q
 
-        # Muốn nói chuyện trước / chưa hỏi công việc
-        resp = get_conversational_response("tôi chưa hỏi về công việc, tôi muốn nói chuyện trước")
-        assert resp and ("trò chuyện" in resp or "thư thả" in resp)
+    def test_scope_answer_per_label(self):
+        from src.agent.graph import _OUT_OF_SCOPE_ANSWER, scope_answer
+        from src.config import DOMAIN_NAME
 
-        # Hỏi danh tính
-        resp = get_conversational_response("bạn là ai?")
-        assert resp and "DocuMind AI" in resp
+        assert scope_answer("out_of_scope") == _OUT_OF_SCOPE_ANSWER
+        assert DOMAIN_NAME in _OUT_OF_SCOPE_ANSWER  # phạm vi lấy từ config, không viết tay
+        assert "DocuMind AI" in scope_answer("identity")
+        assert scope_answer("in_scope") is None and scope_answer(None) is None
 
-        # Hỏi chức năng
-        resp = get_conversational_response("bạn có thể làm gì?")
-        assert resp and "Tra cứu quy định" in resp
+    def test_out_of_scope_label_skips_retrieval(self):
+        from src.agent.graph import _OUT_OF_SCOPE_ANSWER, route_by_intent, router_node
 
-        # Cảm ơn
-        resp = get_conversational_response("cảm ơn bạn nhé")
-        assert resp and "Không có gì" in resp
-
-        # Tạm biệt
-        resp = get_conversational_response("tạm biệt bot")
-        assert resp and "Tạm biệt" in resp
-
-        # Câu hỏi pháp lý thực sự: không được chặn làm smalltalk
-        assert get_conversational_response("mức lương tối thiểu vùng I là bao nhiêu?") is None
-        assert get_conversational_response("cho tôi hỏi về chế độ thai sản") is None
-        assert get_conversational_response("thử việc 3 tháng cho kế toán có đúng luật không") is None
+        out = router_node({"query": "tôi có 1 số vấn đề về tình cảm", "scope": "out_of_scope", "steps": []})
+        assert out["intent"] == "out_of_scope" and out["answer"] == _OUT_OF_SCOPE_ANSWER
+        assert out["route_source"] == "scope:out_of_scope"
+        assert route_by_intent(out) == "do_persist"
 
 
 # ── Conversation-history-aware query rewriting ──────────────────────────────────
 
 class TestContextualizeNode:
-    def test_no_history_skips_llm_call(self):
+    def test_greeting_skips_llm_call(self):
         from langchain_core.messages import HumanMessage
 
         from src.agent.graph import contextualize_node
 
-        state = {"messages": [HumanMessage(content="Chuẩn đầu ra tin học yêu cầu gì?")],
-                 "query": "Chuẩn đầu ra tin học yêu cầu gì?", "steps": []}
-        with patch("src.agent.graph._contextualize_query") as mock_rewrite:
+        state = {"messages": [HumanMessage(content="hi")], "query": "hi", "steps": []}
+        with patch("src.agent.graph._normalize_query") as mock_norm:
             result = contextualize_node(state)
-        mock_rewrite.assert_not_called()
-        assert result["tried_queries"] == [state["query"]]
-        assert "query" not in result  # unchanged, no need to overwrite
+        mock_norm.assert_not_called()
+        assert result == {"tried_queries": ["hi"]}
+
+    def test_first_turn_still_gets_a_scope_label(self):
+        from langchain_core.messages import HumanMessage
+
+        from src.agent.graph import contextualize_node
+
+        q = "Thời gian thử việc tối đa là bao lâu?"
+        state = {"messages": [HumanMessage(content=q)], "query": q, "steps": []}
+        with patch("src.agent.graph._normalize_query", return_value=(q, "in_scope")) as mock_norm:
+            result = contextualize_node(state)
+        mock_norm.assert_called_once()
+        assert result == {"tried_queries": [q], "scope": "in_scope"}
 
     def test_history_present_rewrites_follow_up(self):
         from langchain_core.messages import AIMessage, HumanMessage
@@ -224,53 +232,49 @@ class TestContextualizeNode:
 
         state = {
             "messages": [
-                HumanMessage(content="Chuẩn đầu ra tin học yêu cầu gì?"),
-                AIMessage(content="Cần UDCNTTCB, IC3/MOS/ICDL, hoặc các trường hợp khác do Hiệu trưởng quyết định."),
-                HumanMessage(content="các trường hợp khác mà bạn nói đến là gì"),
+                HumanMessage(content="Lương tối thiểu vùng I là bao nhiêu?"),
+                AIMessage(content="5.310.000 đồng/tháng [1]."),
+                HumanMessage(content="còn vùng II thì sao"),
             ],
-            "query": "các trường hợp khác mà bạn nói đến là gì",
+            "query": "còn vùng II thì sao",
             "steps": [],
         }
-        with patch(
-            "src.agent.graph._contextualize_query",
-            return_value="Các trường hợp khác được Hiệu trưởng quyết định miễn chuẩn đầu ra tin học là gì?",
-        ) as mock_rewrite:
+        rewritten = "Lương tối thiểu vùng II là bao nhiêu?"
+        with patch("src.agent.graph._normalize_query", return_value=(rewritten, "in_scope")) as mock_norm:
             result = contextualize_node(state)
 
-        mock_rewrite.assert_called_once()
-        assert result["query"] == "Các trường hợp khác được Hiệu trưởng quyết định miễn chuẩn đầu ra tin học là gì?"
-        assert result["tried_queries"] == [result["query"]]
+        mock_norm.assert_called_once()
+        assert result["query"] == rewritten and result["scope"] == "in_scope"
+        assert result["tried_queries"] == [rewritten]
         assert result["steps"][-1]["label"] == "Diễn giải câu hỏi theo ngữ cảnh"
 
-    def test_rewrite_llm_failure_falls_back_to_original(self, monkeypatch):
+    def test_llm_failure_keeps_query_and_leaves_scope_undecided(self, monkeypatch):
+        """LLM hỏng: không chặn, không đoán — scope None để cổng cosine quyết."""
         from src.config import get_settings
         for key in ("GOOGLE_API_KEY", "GOOGLE_API_KEY_2", "GOOGLE_API_KEY_3"):
             monkeypatch.setenv(key, "")
         get_settings.cache_clear()
 
-        from src.agent.graph import _contextualize_query
+        from src.agent.graph import _normalize_query
 
-        result = _contextualize_query("câu hỏi gốc", [{"role": "user", "content": "gì đó"}])
-        assert result == "câu hỏi gốc"
+        assert _normalize_query("câu hỏi gốc", [{"role": "user", "content": "gì đó"}]) == ("câu hỏi gốc", None)
         get_settings.cache_clear()
 
-    def test_rewrite_uses_gemini(self, monkeypatch):
-        """Gemini là nhà cung cấp duy nhất — phải được gọi trước khi trả lại câu gốc."""
-        from src.config import get_settings
-        monkeypatch.setenv("GOOGLE_API_KEY", "fake-google-key")
-        monkeypatch.setenv("GOOGLE_API_KEY_2", "")
-        monkeypatch.setenv("GOOGLE_API_KEY_3", "")
-        get_settings.cache_clear()
+    def test_parses_json_and_rejects_unknown_labels(self, monkeypatch):
+        from src.agent.graph import _normalize_query
 
-        from src.agent.graph import _contextualize_query
-
-        mock_resp = MagicMock()
-        mock_resp.text = "câu hỏi đã viết lại bởi Gemini"
-        with patch("src.rag.generator.gemini_call", return_value=mock_resp):
-            result = _contextualize_query("câu hỏi gốc", [{"role": "user", "content": "gì đó"}])
-
-        assert result == "câu hỏi đã viết lại bởi Gemini"
-        get_settings.cache_clear()
+        history = [{"role": "user", "content": "gì đó"}]
+        for text, expected in [
+            ('{"query": "câu đã viết lại", "scope": "out_of_scope"}', ("câu đã viết lại", "out_of_scope")),
+            ('```json\n{"query": "câu đã viết lại", "scope": "in_scope"}\n```', ("câu đã viết lại", "in_scope")),
+            ('{"query": "câu đã viết lại", "scope": "legal"}', ("câu đã viết lại", None)),
+            ("không phải JSON", ("câu hỏi gốc", None)),
+        ]:
+            resp = MagicMock()
+            resp.text = text
+            with patch("src.rag.generator.gemini_call", return_value=resp), \
+                 patch("src.rag.generator._gemini_pairs", return_value=[("k", "m")]):
+                assert _normalize_query("câu hỏi gốc", history) == expected, text
 
     def test_contextualize_wired_before_router_in_compiled_graph(self):
         """Ensures the node is actually reachable from START, not just defined."""
@@ -647,19 +651,27 @@ class TestDiacriticRestore:
         assert not _needs_diacritics("test")
         assert not _needs_diacritics("45/2019/QH14")
 
-    def test_rejects_rewrite_that_changes_word_count(self):
-        """Model diễn giải lại câu thay vì thêm dấu -> giữ nguyên câu gốc."""
+    def test_first_turn_rejects_rewrite_that_changes_word_count(self):
+        """Lượt đầu: model diễn giải lại thay vì thêm dấu -> giữ câu gốc, vẫn lấy nhãn phạm vi."""
         import src.agent.graph as g
 
-        class _Resp:
-            text = "Tỷ lệ đóng bảo hiểm xã hội bắt buộc của người lao động là bao nhiêu phần trăm"
-
-        fake_genai = MagicMock()
-        fake_genai.GenerativeModel.return_value.generate_content.return_value = _Resp()
-        with patch.dict("sys.modules", {"google.generativeai": fake_genai}), \
+        resp = MagicMock()
+        resp.text = ('{"query": "Tỷ lệ đóng bảo hiểm xã hội bắt buộc của người lao động là bao nhiêu phần trăm",'
+                     ' "scope": "in_scope"}')
+        with patch("src.rag.generator.gemini_call", return_value=resp), \
              patch("src.rag.generator._gemini_pairs", return_value=[("k", "m")]):
-            out = g._restore_diacritics("Ty le dong BHXH bat buoc")
-        assert out == "Ty le dong BHXH bat buoc"
+            assert g._normalize_query("Ty le dong BHXH bat buoc", []) == ("Ty le dong BHXH bat buoc", "in_scope")
+
+    def test_first_turn_with_diacritics_keeps_original_wording(self):
+        """Câu có dấu là thứ truy hồi đã được đo trên gold — LLM chỉ được gán nhãn."""
+        import src.agent.graph as g
+
+        resp = MagicMock()
+        resp.text = '{"query": "Tiền lương tối thiểu vùng I hiện nay?", "scope": "in_scope"}'
+        with patch("src.rag.generator.gemini_call", return_value=resp), \
+             patch("src.rag.generator._gemini_pairs", return_value=[("k", "m")]):
+            q = "Lương tối thiểu vùng I bao nhiêu?"
+            assert g._normalize_query(q, []) == (q, "in_scope")
 
     def test_node_restores_before_routing(self):
         from langchain_core.messages import HumanMessage
@@ -672,12 +684,12 @@ class TestDiacriticRestore:
             "steps": [],
         }
         with patch(
-            "src.agent.graph._restore_diacritics",
-            return_value="Thời gian thử việc tối đa là bao lâu",
-        ) as mock_restore:
+            "src.agent.graph._normalize_query",
+            return_value=("Thời gian thử việc tối đa là bao lâu", "in_scope"),
+        ) as mock_norm:
             result = contextualize_node(state)
 
-        mock_restore.assert_called_once()
+        mock_norm.assert_called_once()
         assert result["query"] == "Thời gian thử việc tối đa là bao lâu"
         assert result["steps"][-1]["label"] == "Khôi phục dấu tiếng Việt"
 

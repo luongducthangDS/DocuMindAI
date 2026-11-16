@@ -78,10 +78,28 @@ _CITATION_SUFFIX = "\n\n**Nguồn trích dẫn:**\n{citations}"
 # Bản cũ cắt mọi đoạn ở 3.000 ký tự (95/1249 đoạn dài hơn — phần đuôi LLM không bao giờ
 # thấy). 8 đoạn × p90 2.7k ≈ 22k; đoạn dài nhất 4.6k (đo 2026-10-18).
 _MAX_TOTAL_CHARS = 24_000
-_EXTRACTIVE_CHARS_PER_SOURCE = 700
-# Không có LLM chọn lọc thì mỗi chunk dán ra là một "nguồn" người dùng phải tự
-# đọc — 5 nguồn, có cả biểu mẫu/phụ lục, là đống trích dẫn chứ không phải câu trả lời.
-_EXTRACTIVE_MAX_SOURCES = 3
+
+_NOT_FOUND_ANSWER = (
+    "Tôi không tìm thấy văn bản pháp luật liên quan đến câu hỏi này trong cơ sở dữ liệu hiện có.\n\n"
+    "Gợi ý: câu hỏi của bạn có thể thuộc lĩnh vực chưa được tích hợp vào hệ thống. "
+    "Bạn có thể tải thêm văn bản pháp luật liên quan qua tab **Tải lên văn bản**."
+)
+LLM_UNAVAILABLE_ANSWER = (
+    "Hệ thống hiện không kết nối được tới mô hình ngôn ngữ (LLM) nên chưa thể trả lời câu hỏi của bạn. "
+    "Vui lòng thử lại sau ít phút."
+)
+
+
+def _too_weak(chunks: list[RetrievedChunk]) -> bool:
+    """Cổng cosine trước LLM: truy hồi luôn trả top-k kể cả với câu vô nghĩa, nên "có đoạn" không
+    có nghĩa "có căn cứ". Đặt ở generator — không ở WS/REST — để mọi đường trả lời đi qua."""
+    from src.rag.grader import cosine_verdict  # grader import generator ở top-level
+
+    verdict, best = cosine_verdict(chunks)
+    if verdict == "hopeless":
+        logger.info("Best cosine {:.3f} below HOPELESS gate — abstaining without LLM call", best)
+        return True
+    return False
 
 # Abstain gate calibrated for the CROSS-ENCODER reranker score (production path):
 # relevant chunks score well above 0.05, OOC chunks below.
@@ -258,8 +276,11 @@ Làm lần lượt, NGẮN GỌN (tối đa khoảng 10 dòng), không viết c�
 Các đoạn KHÔNG có quy định cho đúng trường hợp được hỏi (chỉ có quy định cho trường hợp khác — ví dụ quy định chuyển tiếp kèm điều kiện mà câu hỏi không nêu) thì ghi "không có trong văn bản tham chiếu" cho ý đó — KHÔNG suy con số từ quy định của trường hợp khác hay từ trí nhớ."""
 
 
-def _analysis_block(query: str, context: str) -> str:
+def _analysis_block(query: str, context: str, force: bool = False) -> str:
     """Câu Có/Không hoặc câu tình huống dài: một lượt phân tích TRƯỚC khi trả lời, nối vào ngữ cảnh.
+
+    `force`: intent đã xác nhận cần phân tích (false_premise / eligibility) — kể cả câu ngắn
+    không khớp _YES_NO_RE.
 
     Rule 8 (BLUF) bắt câu đầu là đáp án và suy luận đang tắt (enable_thinking=false), nên model
     chốt đáp án theo luật nó nhớ (thường là bản cũ) trước khi xét quy định nào áp dụng:
@@ -270,7 +291,7 @@ def _analysis_block(query: str, context: str) -> str:
       nên điều kiện kích hoạt là Có/Không HOẶC _is_complex_query (câu dài kể tình huống).
     Lượt này lỗi thì bỏ qua — không bao giờ chặn câu trả lời.
     """
-    if not (_YES_NO_RE.search(query) or _is_complex_query(query)):
+    if not (force or _YES_NO_RE.search(query) or _is_complex_query(query)):
         return ""
     try:
         analysis = gemini_generate(
@@ -282,6 +303,78 @@ def _analysis_block(query: str, context: str) -> str:
         return ""
     return ("\n\n**Phân tích đối chiếu điều kiện (đã kiểm với văn bản tham chiếu — kết luận theo "
             f"phân tích này):**\n{analysis.strip()}")
+
+
+# false_premise/eligibility: câu ngắn vẫn phải phân tích (router đã xác nhận khuôn trả lời).
+_FORCE_ANALYSIS_MODES = frozenset({"false_premise", "eligibility"})
+
+_ANSWER_MODE_BLOCKS = {
+    "false_premise": (
+        "**Kiểm tra tiền đề (bắt buộc):** Câu hỏi có thể chứa tiền đề trái pháp luật. Đối chiếu tiền đề "
+        "với văn bản tham chiếu TRƯỚC khi trả lời. Nếu tiền đề sai, câu ĐẦU TIÊN phải đính chính rõ "
+        '(mở đầu bằng "Không" hoặc "Không đúng"), nêu điều khoản [N], rồi mới trả lời điều người dùng '
+        "thực sự cần biết. Không nêu con số/thủ tục của một quy định không tồn tại. Nếu tiền đề đúng, "
+        "trả lời bình thường."
+    ),
+    "version_compare": (
+        '**So sánh phiên bản (bắt buộc):** Trình bày hai vế "Trước" và "Sau" (bảng markdown nếu từ 3 '
+        "tiêu chí), mỗi vế kèm [N] và mốc hiệu lực. Nêu rõ phiên bản nào áp dụng tại ngày tra cứu. "
+        'Đoạn được ghi "KHÔNG áp dụng tại ngày tra cứu" chỉ dùng để so sánh thay đổi, không dùng để '
+        "kết luận quyền lợi hiện hành."
+    ),
+    "eligibility": (
+        "**Xét điều kiện hưởng (bắt buộc):** Liệt kê từng điều kiện thành gạch đầu dòng, mỗi dòng ghi "
+        '"Đạt", "Chưa đạt" hoặc "Thiếu dữ kiện" kèm [N]. Kết luận Có/Không ở câu đầu. Chỉ dùng dữ '
+        'kiện người dùng nêu; thiếu dữ kiện thì ghi "Thiếu dữ kiện" và hỏi lại đúng phần thiếu, '
+        "không tự giả định."
+    ),
+    "table_lookup": (
+        '**Tra bảng đã xác minh (bắt buộc):** Khối "Bảng đã xác minh" là số liệu trích từ chính văn bản '
+        "trong corpus cho đúng vùng/giới/năm được hỏi. Con số của khối phải lấy nguyên văn, kèm số "
+        "hiệu văn bản và ngày hiệu lực ghi trong khối — không thay bằng số nhớ được, không tự đổi "
+        "đơn vị (đồng/tháng, đồng/giờ, tuổi + tháng). Khối chỉ trả lời đúng ô số liệu nó chứa; phần "
+        "khác của câu hỏi vẫn trả lời theo văn bản tham chiếu kèm [N]. Nếu khối không có dòng cho "
+        "đúng đối tượng được hỏi, nói rõ bảng không có mức đó thay vì suy ra từ vùng/năm khác."
+    ),
+    "calculate": (
+        '**Phép tính đã xác minh (bắt buộc):** Khối "Phép tính đã xác minh" là kết quả tính tất định '
+        "từ công thức trong văn bản và dữ kiện người dùng nêu. Nêu lại đúng công thức và kết quả của "
+        "khối kèm căn cứ điều luật [N]; không tự tính lại theo cách khác, không đổi số, không bỏ qua "
+        "dòng lưu ý/điều kiện áp dụng. Nếu khối chỉ có công thức và danh sách dữ kiện thiếu, trình bày "
+        "công thức rồi hỏi lại đúng những dữ kiện đó — không tự giả định số."
+    ),
+}
+
+
+def _mode_block(mode: str | None) -> str:
+    text = _ANSWER_MODE_BLOCKS.get(mode or "")
+    return f"\n\n{text}" if text else ""
+
+
+def _table_block(query: str, as_of_date: str | None) -> str:
+    """Bảng số liệu đã trích lúc ingest, lọc theo ngày tra cứu — chèn cho MỌI câu parse được
+    (kể cả khi nhãn là version_compare/eligibility): số liệu có nguồn đứng trước văn xuôi."""
+    try:
+        from src.rag import tables
+
+        block = tables.block_for(query, as_of_date or "")
+    except Exception as exc:  # registry hỏng không được làm hỏng câu trả lời
+        logger.warning("tables block failed, answering without it: {}", exc)
+        return ""
+    return f"\n\n{block}" if block else ""
+
+
+def _calc_block(query: str, as_of_date: str | None) -> str:
+    """Phép tính tất định trên dữ kiện LLM trích từ câu hỏi (src/rag/calculator.py). Tốn một
+    lời gọi LLM nên chỉ chạy khi nhãn là calculate."""
+    try:
+        from src.rag import calculator
+
+        block = calculator.block_for(query, as_of_date or "")
+    except Exception as exc:  # tính hỏng ⇒ trả lời theo văn bản, không làm hỏng lượt hỏi
+        logger.warning("calc block failed, answering without it: {}", exc)
+        return ""
+    return f"\n\n{block}" if block else ""
 
 
 UPLOAD_ORIGIN = "user_upload"
@@ -379,41 +472,14 @@ def _build_context(chunks: list[RetrievedChunk]) -> tuple[str, str]:
     return spotlight_documents(docs), "\n".join(citations)
 
 
-def _build_extractive_answer(query: str, chunks: list[RetrievedChunk]) -> str:
-    """Return a useful answer from retrieved sources when LLM providers fail."""
-    # Mọi đường "hết LLM" đều đi qua đây — gắn cờ một chỗ là đủ cho REST lẫn stream.
-    mark_degraded("extractive_fallback")
-    if not chunks:
-        return "Tôi không tìm thấy văn bản pháp luật liên quan đến câu hỏi này."
+def _llm_unavailable_answer() -> str:
+    """Hết mọi LLM: nói thẳng là hệ thống không có LLM, không trả lời thay bằng gì khác.
 
-    # Chunk biểu mẫu/phụ lục (Mẫu số..., "Nơi nhận...") không có header "Điều" —
-    # khớp từ khoá nhưng không trả lời được gì. Chỉ giữ lại khi không còn gì khác.
-    # Giữ số thứ tự GỐC: _cited_sources ánh xạ [i] về chunks[i-1] của danh sách gốc.
-    numbered = list(enumerate(chunks, 1))
-    articles = [(i, c) for i, c in numbered if (c.metadata.get("dieu_header") or "").startswith("Điều")]
-    picked = (articles or numbered)[:_EXTRACTIVE_MAX_SOURCES]
-
-    lines = [
-        "Hệ thống tạm thời không tóm tắt được câu trả lời (dịch vụ LLM quá tải). "
-        "Dưới đây là các điều khoản liên quan nhất, trích nguyên văn:",
-        "",
-    ]
-
-    for i, chunk in picked:
-        title = chunk.metadata.get("title") or "Văn bản pháp luật"
-        dieu = chunk.metadata.get("dieu_header") or ""
-        text = " ".join((chunk.text or "").split())
-        if len(text) > _EXTRACTIVE_CHARS_PER_SOURCE:
-            text = text[:_EXTRACTIVE_CHARS_PER_SOURCE].rstrip() + "..."
-
-        heading = f"**[{i}] {title}**"
-        if dieu:
-            heading += f" - {dieu}"
-        lines.append(heading)
-        lines.append(text or "Không có nội dung trích xuất.")
-        lines.append("")
-
-    return "\n".join(lines).strip()
+    Trước 2026-11-13 đường này trích nguyên văn top-3 đoạn truy hồi — không ai đọc xem đoạn có trả
+    lời câu hỏi không, nên câu "vấn đề tình cảm" nhận 3 biểu mẫu BHTN như câu trả lời có thẩm quyền.
+    Mọi đường "hết LLM" (REST, stream, compare/summarize/report) đi qua đây — gắn cờ một chỗ là đủ."""
+    mark_degraded("llm_unavailable")
+    return LLM_UNAVAILABLE_ANSWER
 
 
 def _gemini_keys() -> list[str]:
@@ -838,6 +904,7 @@ def generate_answer(
     as_of_date: str | None = None,
     time_out_of_range: bool = False,
     earliest_covered: str = "",
+    answer_mode: str | None = None,
 ) -> dict:
     """
     Generate answer with citations.
@@ -878,17 +945,13 @@ def generate_answer(
     if min_score is None:
         min_score = _effective_min_score()
     relevant_chunks = [c for c in chunks if c.score >= min_score]
-    if not relevant_chunks:
+    if not relevant_chunks or _too_weak(relevant_chunks):
         logger.info(
             "All {} chunks below relevance threshold ({:.3f}) — abstaining without LLM call",
             len(chunks), min_score,
         )
         return {
-            "answer": (
-                "Tôi không tìm thấy văn bản pháp luật liên quan đến câu hỏi này trong cơ sở dữ liệu hiện có.\n\n"
-                "Gợi ý: câu hỏi của bạn có thể thuộc lĩnh vực chưa được tích hợp vào hệ thống. "
-                "Bạn có thể tải thêm văn bản pháp luật liên quan qua tab **Tải lên văn bản**."
-            ),
+            "answer": _NOT_FOUND_ANSWER,
             "sources": [],
             "used_llm": "none",
             "chunk_count": 0,
@@ -897,12 +960,18 @@ def generate_answer(
 
     complex_query = _is_complex_query(query, history)
 
+    verified = _table_block(query, as_of_date)
+    if answer_mode == "calculate":
+        verified += _calc_block(query, as_of_date)
+    if answer_mode in ("table_lookup", "calculate") and not verified:
+        answer_mode = None  # không có khối thì khuôn chỉ dẫn model tới chỗ trống
     context, citation_list = _build_context(chunks)
-    context = _as_of_block(as_of_date) + context
-    context += _analysis_block(query, context)
+    context = _as_of_block(as_of_date) + verified + context
+    context += _analysis_block(query, context, force=answer_mode in _FORCE_ANALYSIS_MODES)
+    context += _mode_block(answer_mode)
 
     # FPT trước, Gemini dự phòng — chịu lỗi nằm ở vòng xoay bên trong _call_gemini;
-    # hết mọi cặp thì rơi về trích dẫn nguyên văn.
+    # hết mọi cặp thì báo hệ thống không có LLM.
     info: dict = {}
     try:
         answer = _drop_empty_followup(
@@ -911,8 +980,8 @@ def generate_answer(
         logger.info("{} answered query ({} chars)", used_llm, len(answer or ""))
     except Exception as exc:
         logger.error("Gemini failed on every (key, model) pair: {}", exc)
-        answer = _build_extractive_answer(query, chunks)
-        used_llm = "extractive_fallback"
+        answer = _llm_unavailable_answer()
+        used_llm = "llm_unavailable"
 
     return {
         "answer": answer,
@@ -992,8 +1061,11 @@ async def stream_answer(
     query: str,
     chunks: list[RetrievedChunk],
     as_of_date: str | None = None,
+    answer_mode: str | None = None,
 ) -> AsyncIterator[str]:
-    async for token in _hold_empty_followup(_stream_answer_raw(query, chunks, as_of_date)):
+    async for token in _hold_empty_followup(
+        _stream_answer_raw(query, chunks, as_of_date, answer_mode)
+    ):
         yield token
 
 
@@ -1001,6 +1073,7 @@ async def _stream_answer_raw(
     query: str,
     chunks: list[RetrievedChunk],
     as_of_date: str | None = None,
+    answer_mode: str | None = None,
 ) -> AsyncIterator[str]:
     """
     Stream tokens from Gemini, rotating over (key, model) pairs like the
@@ -1017,35 +1090,40 @@ async def _stream_answer_raw(
     # Mirror generate_answer: filter irrelevant chunks before calling LLM
     min_score = _effective_min_score()
     relevant_chunks = [c for c in chunks if c.score >= min_score]
-    if not relevant_chunks:
+    if not relevant_chunks or _too_weak(relevant_chunks):
         logger.info(
             "stream_answer: all {} chunks below threshold ({:.2f}) — abstaining",
             len(chunks), min_score,
         )
-        yield (
-            "Tôi không tìm thấy văn bản pháp luật liên quan đến câu hỏi này trong cơ sở dữ liệu hiện có.\n\n"
-            "Gợi ý: câu hỏi của bạn có thể thuộc lĩnh vực chưa được tích hợp vào hệ thống. "
-            "Bạn có thể tải thêm văn bản pháp luật liên quan qua tab **Tải lên văn bản**."
-        )
+        yield _NOT_FOUND_ANSWER
         return
     chunks = relevant_chunks
 
     complex_query = _is_complex_query(query)
 
+    verified = _table_block(query, as_of_date)
+    if answer_mode == "calculate":
+        # Trích dữ kiện là lời gọi HTTP đồng bộ — chạy trong thread, đừng đứng cả event loop.
+        verified += await asyncio.to_thread(_calc_block, query, as_of_date)
+    if answer_mode in ("table_lookup", "calculate") and not verified:
+        answer_mode = None  # như generate_answer: không có khối thì bỏ khuôn
     context, citation_list = _build_context(chunks)
-    context = _as_of_block(as_of_date) + context
+    context = _as_of_block(as_of_date) + verified + context
 
     pairs = _gemini_pairs(_select_models(complex_query))
     if not pairs:
         now = datetime.now(timezone.utc)
         record_generation("generate-answer-stream", "", query, "", now, now,
                           error="Không còn cặp (key, model) nào (thiếu key hoặc đều đang cooldown) "
-                                "— trả lời bằng trích nguyên văn")
-        yield _build_extractive_answer(query, chunks)
+                                "— báo hệ thống không có LLM")
+        yield _llm_unavailable_answer()
         return
 
     # Thread: lượt phân tích là lời gọi HTTP đồng bộ — chạy thẳng ở đây là đứng cả event loop.
-    context += await asyncio.to_thread(_analysis_block, query, context)
+    context += await asyncio.to_thread(
+        _analysis_block, query, context, answer_mode in _FORCE_ANALYSIS_MODES
+    )
+    context += _mode_block(answer_mode)
 
     variable_part = f"**Văn bản tham chiếu:**\n{context}\n\n**Câu hỏi:** {query}"
     full_prompt = f"{_SYSTEM_PROMPT}\n\n{variable_part}"
@@ -1121,6 +1199,6 @@ async def _stream_answer_raw(
     logger.error("Gemini streaming failed on every (key, model) pair")
     record_generation(
         "generate-answer-stream", "", variable_part, "", t_first, datetime.now(timezone.utc),
-        error=f"Hết {len(pairs)} cặp (key, model) — trả lời bằng trích nguyên văn",
+        error=f"Hết {len(pairs)} cặp (key, model) — báo hệ thống không có LLM",
     )
-    yield _build_extractive_answer(query, chunks)
+    yield _llm_unavailable_answer()

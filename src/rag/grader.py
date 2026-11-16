@@ -49,6 +49,21 @@ _COSINE_GATES: dict[str, tuple[float, float]] = {   # model -> (CONFIDENT, HOPEL
 def cosine_gates() -> tuple[float, float] | None:
     return _COSINE_GATES.get(get_settings().embedding_model)
 
+
+def cosine_verdict(chunks: list[RetrievedChunk]) -> tuple[str | None, float | None]:
+    """("confident" | "weak" | "hopeless", cosine cao nhất) theo nhánh dense.
+    ("unmeasured", None): model embedding chưa đo ngưỡng. (None, None): có ngưỡng nhưng không
+    đoạn nào mang điểm dense (nhánh dense hỏng) — không có bằng chứng nào cả."""
+    gates = cosine_gates()
+    if not gates:
+        return "unmeasured", None
+    dense = [c.dense_score for c in chunks if c.dense_score is not None]
+    if not dense:
+        return None, None
+    best = max(dense)
+    confident, hopeless = gates
+    return ("confident" if best >= confident else "hopeless" if best < hopeless else "weak"), best
+
 _JUDGE_PROMPT = """Câu hỏi: {query}
 
 Các đoạn văn bản tìm được:
@@ -135,14 +150,11 @@ def grade_chunks(query: str, chunks: list[RetrievedChunk]) -> dict:
     if threshold > 0 and best_score >= threshold * _CONFIDENT_SCORE_MULTIPLIER:
         return {"relevant": True, "reason": f"Điểm liên quan cao ({best_score:.3f})"}
 
-    gates = cosine_gates()
-    if threshold == 0 and gates:
-        confident, hopeless = gates
-        dense = [c.dense_score for c in chunks if c.dense_score is not None]
-        best_cos = max(dense) if dense else None
-        if best_cos is not None and best_cos >= confident:
+    if threshold == 0:
+        verdict, best_cos = cosine_verdict(chunks)
+        if verdict == "confident":
             return {"relevant": True, "reason": f"Độ tương đồng cao (cos {best_cos:.3f})"}
-        if best_cos is not None and best_cos < hopeless:
+        if verdict == "hopeless":
             return {"relevant": False, "reason": f"Độ tương đồng quá thấp (cos {best_cos:.3f})"}
 
     judged = _call_judge_llm(query, chunks)

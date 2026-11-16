@@ -7,7 +7,8 @@ Mỗi vòng (tối đa `agent_research_rounds`), một lời gọi LLM trả JSO
               ứng viên do đồ thị dẫn chiếu (src/rag/legal_graph.py) đã giải sẵn — văn bản đúng thời kỳ, đúng
               phiên bản hiệu lực, đúng quyền tenant. LLM không tự viết số hiệu nên không bịa được văn bản;
   • search  — một câu tìm kiếm con cho phần câu hỏi chưa có đoạn nào nói tới (retrieve_with_context, cùng ctx).
-  • versions — (chỉ câu hỏi so sánh/thay đổi, _CHANGE_RE) lấy PHIÊN BẢN TRƯỚC/SAU của điều đang có qua cạnh phả hệ
+  • versions — (câu so sánh/thay đổi theo CHANGE_RE, hoặc router/WS đã gắn nhãn version_compare) lấy PHIÊN BẢN
+              TRƯỚC/SAU của điều đang có qua cạnh phả hệ
               của src/rag/graphrag.py (58/2014 Điều 73 ⇢ 41/2024 Điều 98). Lọc hiệu lực đã loại văn bản cũ khỏi truy
               hồi, nên không có tool này thì câu "luật mới khác gì luật cũ" chỉ thấy một nửa. Đoạn lấy về mang nhãn
               hiệu lực trong prompt (generator._build_context) để LLM không trả lời bằng luật cũ.
@@ -39,11 +40,7 @@ _OVERVIEW_ARTICLES = 3
 # khớp ⇒ không thêm ứng viên ⇒ ngân sách lời gọi LLM giữ nguyên (tests/test_llm_budget.py).
 # Đo 2026-11-10: 16/16 câu data/eval/graphrag_questions.json khớp; legal_qa_200 + multi-hop (231 câu): CHANGE 0,
 # BROAD 9 (câu "gồm những chế độ nào" — đúng là câu tổng quát). Bản đầu bắt cả "thay đổi cơ cấu", "khác nhau".
-_CHANGE_RE = re.compile(
-    r"thay đổi (?:gì|thế nào|ra sao|như thế nào|những gì|so|điều kiện)|có gì khác|khác (?:gì|thế nào) so|"
-    r"so với (?:luật|quy định|nghị định|bộ luật|trước|mức|bản|văn bản)[^?]*?(?:cũ|trước|20\d\d)|trước đây|"
-    r"(?:luật|quy định|bản|văn bản|mức) cũ|điểm mới|mới so với|sắp có hiệu lực|sửa đổi (?:gì|những|ra sao|thế nào)",
-    re.IGNORECASE)
+from src.agent.intents import CHANGE_RE as _CHANGE_RE
 _BROAD_RE = re.compile(
     r"(?:những|các) (?:\w+\s+){1,4}nào\b|tổng quan|liệt kê|gồm (?:những )?(?:gì|nào)|bao gồm (?:những )?(?:gì|nào)|"
     r"những nội dung gì", re.IGNORECASE)
@@ -134,9 +131,12 @@ def _parse(raw: str) -> dict | None:
             "overview": as_list(data.get("overview")), "reason": str(data.get("reason", ""))[:200]}
 
 
-def _version_candidates(query: str, chunks: list, ctx) -> list[tuple[str, object, dict, str]]:
-    """(mã V*, node, info, dòng prompt) — chỉ cho câu hỏi so sánh/thay đổi."""
-    if not _CHANGE_RE.search(query):
+def _version_candidates(
+    query: str, chunks: list, ctx, force: bool = False
+) -> list[tuple[str, object, dict, str]]:
+    """(mã V*, node, info, dòng prompt). `force` = router đã xác nhận đây là câu so sánh
+    phiên bản, nên không phụ thuộc regex trên câu hỏi (regex khớp 0/231 câu gold)."""
+    if not (force or _CHANGE_RE.search(query)):
         return []
     from src.rag import graphrag
 
@@ -250,28 +250,34 @@ def _search(query: str, ctx, seen: set) -> list:
     return out
 
 
-def research(query: str, chunks: list, ctx, rounds: int | None = None) -> tuple[list, list[dict]]:
+def research(
+    query: str, chunks: list, ctx, rounds: int | None = None, force_versions: bool = False
+) -> tuple[list, list[dict]]:
     """Trả (các đoạn sau khi tìm thêm, các bước cho UI [{label, detail, ms}]).
 
+    `force_versions`: router/WS đã gắn nhãn version_compare — đưa tool versions cho LLM
+    kể cả khi regex thay đổi không khớp.
     Bước này chỉ BỔ SUNG: lỗi bất kỳ (không chỉ LLM) ⇒ trả lời bằng những gì đã có, không làm hỏng lượt hỏi."""
     from src.config import get_settings
 
     rounds = get_settings().agent_research_rounds if rounds is None else rounds
     steps: list[dict] = []
     try:
-        return _loop(query, chunks, ctx, rounds, steps)
+        return _loop(query, chunks, ctx, rounds, steps, force_versions)
     except Exception as exc:
         logger.warning("agent-research failed, answering with what was retrieved: {}", exc)
         return chunks, steps
 
 
-def _loop(query: str, chunks: list, ctx, rounds: int, steps: list[dict]) -> tuple[list, list[dict]]:
+def _loop(
+    query: str, chunks: list, ctx, rounds: int, steps: list[dict], force_versions: bool = False
+) -> tuple[list, list[dict]]:
     from src.rag import graphrag
 
     for _ in range(max(rounds, 0)):
         t0 = time.time()
         cands = _candidates(chunks, ctx)
-        vcands = _version_candidates(query, chunks, ctx)
+        vcands = _version_candidates(query, chunks, ctx, force_versions)
         ccands = _overview_candidates(query)
         # Không có ứng viên nào ⇒ không hỏi LLM: câu rõ ràng giữ ngân sách 1 lời gọi
         # (tests/test_llm_budget.py); truy hồi lệch hẳn đã có vòng grade → reformulate lo.

@@ -55,6 +55,9 @@ COPY data/compliance/ ./data/compliance/
 #   data/graph/ -> phả hệ phiên bản điều luật + cụm chủ đề (src/rag/graphrag.py, ~300KB). Thiếu thì agent mất tool
 #                  versions/overview (log WARNING), không crash.
 COPY data/graph/ ./data/graph/
+#   data/tables/ -> bảng số liệu trích lúc ingest (src/rag/tables.py, vài KB). Thiếu thì khối "Bảng đã xác
+#                  minh" vắng mặt, intent table_lookup trả lời bằng RAG thường (log WARNING), không crash.
+COPY data/tables/ ./data/tables/
 
 # Cache dirs
 ENV HOME=/app

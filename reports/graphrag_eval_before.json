@@ -1,0 +1,1726 @@
+{
+  "meta": {
+    "gold_set": "data/eval/graphrag_questions.json",
+    "n_questions": 16,
+    "arms": [
+      "pre_filter",
+      "agentic"
+    ],
+    "retrieval_only": false,
+    "corpus_earliest_point_in_time": "2015-01-01",
+    "retriever": "hybrid BM25 + dense, RRF fusion → top-8",
+    "reranker_active": false,
+    "index": "chroma/documind_legal_gemini001/gemini-embedding-001/1249/5ce81d96ccb9",
+    "git_sha": "f893ec9803f5-dirty",
+    "n_degraded": 4,
+    "embed_cache": false
+  },
+  "rows": [
+    {
+      "id": "gr_c01",
+      "pair_id": "gr_luong_huu_so_nam",
+      "question": "Số năm đóng bảo hiểm xã hội tối thiểu để được hưởng lương hưu theo Luật Bảo hiểm xã hội 2024 thay đổi thế nào so với Luật Bảo hiểm xã hội 2014?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              9,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              9,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 1031,
+          "answer": "Tôi chưa tìm thấy quy định so sánh chi tiết với Luật Bảo hiểm xã hội 2014 trong các văn bản được cung cấp.\n\nTại thời điểm tra cứu 2026-11-10, theo quy định hiện hành được cung cấp, số năm đóng bảo hiểm xã hội bắt buộc tối thiểu để được hưởng lương hưu là **từ đủ 15 năm trở lên** đối với người lao động thuộc một số đối tượng khi nghỉ việc [9]. \n\n**Bạn muốn hỏi cụ thể:**\n- Số năm đóng bảo hiểm xã hội tối thiểu để hưởng lương hưu theo Luật Bảo hiểm xã hội hiện hành là bao nhiêu năm?\n- Điều kiện về số năm đóng bảo hiểm xã hội bắt buộc để hưởng lương hưu đối với nam và nữ là gì?",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 9970,
+          "score": {
+            "correct": false,
+            "missing": [
+              "20 năm"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              9,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              9,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 3410,
+          "agent_steps": [],
+          "answer": "Tôi chưa tìm thấy quy định so sánh số năm đóng bảo hiểm xã hội tối thiểu giữa Luật Bảo hiểm xã hội 2024 và Luật Bảo hiểm xã hội 2014 trong các tài liệu được cung cấp. Các đoạn văn bản hiện tại chỉ đề cập người lao động khi nghỉ việc cần có thời gian đóng bảo hiểm xã hội bắt buộc từ đủ **15 năm** trở lên để được hưởng lương hưu [9], nhưng không chứa nội dung quy định cũ của Luật Bảo hiểm xã hội 2014 để so sánh.\n\n**Bạn muốn hỏi cụ thể:**\n- Điều kiện số năm đóng bảo hiểm xã hội bắt buộc tối thiểu để hưởng lương hưu theo quy định hiện hành là bao nhiêu?\n- Quy định về thời gian đóng bảo hiểm xã hội tối thiểu để hưởng lương hưu đối với từng đối tượng cụ thể gồm những gì?",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 2339,
+          "score": {
+            "correct": false,
+            "missing": [
+              "20 năm"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_c02",
+      "pair_id": "gr_luong_toi_thieu_vung1",
+      "question": "Mức lương tối thiểu tháng vùng I hiện nay là bao nhiêu và tăng bao nhiêu so với mức áp dụng trước đó?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 936,
+          "answer": "Tôi chưa tìm thấy quy định về mức lương tối thiểu áp dụng trước đó. \n\n**Bạn muốn hỏi cụ thể:**\n- Mức lương tối thiểu tháng vùng I theo quy định hiện hành là bao nhiêu?\n- Mức lương tối thiểu giờ vùng I theo quy định hiện hành là bao nhiêu?",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 8145,
+          "score": {
+            "correct": false,
+            "missing": [
+              "5.310.000",
+              "4.960.000"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 939,
+          "agent_steps": [],
+          "answer": "Mức lương tối thiểu tháng **Vùng I** hiện nay (tính đến **ngày 01 tháng 01 năm 2026**) là **5.310.000 đồng/tháng** [1]. \n\nPhần thông tin về mức tăng so với mức áp dụng trước đó hiện chưa có trong các tài liệu được cung cấp [1].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 7694,
+          "score": {
+            "correct": false,
+            "missing": [
+              "4.960.000"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_c03",
+      "pair_id": "gr_tctn_thoi_diem",
+      "question": "Thời điểm bắt đầu hưởng trợ cấp thất nghiệp theo Luật Việc làm 2025 khác gì so với Luật Việc làm 2013?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              7,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              7,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 903,
+          "answer": "Tôi chưa tìm thấy quy định so sánh thời điểm hưởng trợ cấp thất nghiệp giữa các luật khác nhau trong các đoạn tài liệu được cung cấp.\n\n**Bạn muốn hỏi cụ thể:**\n- Thời điểm bắt đầu hưởng trợ cấp thất nghiệp theo quy định hiện hành là khi nào?\n- Hồ sơ và thủ tục hưởng trợ cấp thất nghiệp được quy định như thế nào?",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 9706,
+          "score": {
+            "correct": false,
+            "missing": [
+              "thứ 11",
+              "thứ 16"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              7,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 11
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              7,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 11
+          },
+          "retrieve_ms": 3872,
+          "agent_steps": [
+            {
+              "label": "Tìm thêm",
+              "detail": "tìm \"thời điểm bắt đầu hưởng trợ cấp thất nghiệp Luật Việc làm 2025\" — Các đoạn văn bản hiện tại mới chỉ đề cập đến mức hưởng, thời gian hưởng, hồ sơ và thủ tục (Điều 39 của Luật Việc làm mới) nhưng chưa có nội dung quy định cụ thể về 'thời điểm bắt đầu hưởng trợ cấp thấ",
+              "ms": 2950
+            }
+          ],
+          "answer": "Câu hỏi này nằm ngoài phạm vi pháp luật lao động và bảo hiểm xã hội Việt Nam.\n\n**Bạn muốn hỏi cụ thể:**\n- Thời điểm bắt đầu hưởng trợ cấp thất nghiệp theo Luật Việc làm hiện hành là khi nào?\n- Quy định về thời điểm hưởng trợ cấp thất nghiệp tại Điều 39 Luật Việc làm được áp dụng như thế nào?",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 1547,
+          "score": {
+            "correct": false,
+            "missing": [
+              "thứ 11",
+              "thứ 16"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_c04",
+      "pair_id": "gr_tctn_muc_toi_da",
+      "question": "Mức trợ cấp thất nghiệp hằng tháng tối đa theo luật hiện hành được xác định thế nào, có gì khác so với Luật Việc làm 2013?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 926,
+          "answer": "Tôi chưa tìm thấy quy định so sánh chi tiết với Luật Việc làm 2013 trong các tài liệu được cung cấp. \n\n**Bạn muốn hỏi cụ thể:**\n- Mức hưởng trợ cấp thất nghiệp hằng tháng tối đa theo pháp luật hiện hành là bao nhiêu?\n- Cách tính mức hưởng trợ cấp thất nghiệp hằng tháng theo pháp luật hiện hành ra sao?",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 8238,
+          "score": {
+            "correct": false,
+            "missing": [
+              "05 lần",
+              "lương cơ sở"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 11
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 11
+          },
+          "retrieve_ms": 15983,
+          "agent_steps": [
+            {
+              "label": "Tìm thêm",
+              "detail": "tìm \"mức trợ cấp thất nghiệp hằng tháng tối đa luật việc làm mới nhất\" — Các đoạn văn bản đã tìm được chưa cung cấp thông tin về mức trợ cấp thất nghiệp hằng tháng tối đa theo luật hiện hành cũng như sự so sánh với Luật Việc làm 2013.",
+              "ms": 15051
+            }
+          ],
+          "answer": "Mức hưởng trợ cấp thất nghiệp hằng tháng tối đa tại thời điểm tra cứu (2026-11-10) **không quá 05 lần mức lương tối thiểu tháng theo vùng do Chính phủ công bố được áp dụng tại tháng cuối cùng đóng bảo hiểm thất nghiệp** (hoặc mức lương tối thiểu vùng đã đóng bảo hiểm thất nghiệp tại thời điểm chấm dứt hợp đồng lao động) [1, 2]. \n\nPhần so sánh với Luật Việc làm 2013 chưa có trong các tài liệu được cung cấp nên không thể đề cập.",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 9079,
+          "score": {
+            "correct": false,
+            "missing": [
+              "lương cơ sở"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_c05",
+      "pair_id": "gr_tctn_chua_co_viec",
+      "question": "Điều kiện hưởng trợ cấp thất nghiệp về khoảng thời gian sau khi nộp hồ sơ mà người lao động chưa có việc làm đã thay đổi thế nào so với quy định cũ?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              8,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              8,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 916,
+          "answer": "Tôi chưa\n tìm thấy quy định khớp với câu hỏi này. Nội dung được cung cấp không có thông tin về quy định cũ để thực hiện việc so sánh sự thay đổi về điều kiện hưởng trợ cấp thất nghiệp.\n\n**Bạn muốn hỏi cụ thể:**\n- Điều kiện về thời gian đóng bảo hiểm thất nghiệp để hưởng trợ cấp thất nghiệp là gì?\n- Các điều kiện cần đáp ứng để được hưởng trợ cấp thất nghiệp gồm những gì?",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 11500,
+          "score": {
+            "correct": false,
+            "missing": [
+              "10 ngày",
+              "15 ngày"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              8,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              8,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 2258,
+          "agent_steps": [
+            {
+              "label": "Đánh giá đủ thông tin",
+              "detail": "Các đoạn văn bản đã tìm được (đặc biệt là đoạn [1]) đã quy định rõ thời hạn người lao động chưa có việc làm phải nộp hồ sơ hưởng trợ cấp thất nghiệp là trong thời hạn 03 tháng kể từ ngày chấm dứt hợp ",
+              "ms": 1347
+            }
+          ],
+          "answer": "Tôi chưa tìm thấy quy định so sánh với quy định cũ trong các văn bản được cung cấp. Bạn muốn hỏi cụ thể về điều kiện hưởng trợ cấp thất nghiệp hiện hành tại thời điểm 2026-11-10 không?\n\n**Bạn muốn hỏi cụ thể:**\n- Điều kiện về thời gian đã đóng bảo hiểm thất nghiệp để được hưởng trợ cấp thất nghiệp là gì?\n- Thời hạn nộp hồ sơ đề nghị hưởng trợ cấp thất nghiệp là bao lâu tính từ ngày chấm dứt hợp đồng lao động?",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 10174,
+          "score": {
+            "correct": false,
+            "missing": [
+              "10 ngày",
+              "15 ngày"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_c06",
+      "pair_id": "gr_mai_tang",
+      "question": "Trợ cấp mai táng theo Luật Bảo hiểm xã hội 2024 được tính theo mức nào, khác gì so với Luật Bảo hiểm xã hội 2014?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 973,
+          "answer": "Trợ cấp mai táng tính theo **10 lần mức tham chiếu** tại tháng mà người quy định tại khoản 1 Điều 85 chết [1].\n\nCác thông tin so sánh với Luật Bảo hiểm xã hội 2014 hiện chưa có trong các tài liệu được cung cấp.",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 13270,
+          "score": {
+            "correct": false,
+            "missing": [
+              "lương cơ sở"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 12780,
+          "agent_steps": [],
+          "answer": "Hệ thống tạm thời không tóm tắt được câu trả lời (dịch vụ LLM quá tải). Dưới đây là các điều khoản liên quan nhất, trích nguyên văn:\n\n**[1] Luật Bảo hiểm xã hội** - Điều 85. Trợ cấp mai táng\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 4. CHẾ ĐỘ TỬ TUẤT Điều 85. Trợ cấp mai táng 1. Người sau đây khi chết thì tổ chức, cá nhân lo mai táng được nhận một lần trợ cấp mai táng: a) Đối tượng quy định tại khoản 1 và khoản 2 Điều 2 của Luật này có thời gian đóng bảo hiểm xã hội bắt buộc từ đủ 12 tháng trở lên; b) Chết do tai nạn lao động, bệnh nghề nghiệp theo quy định của pháp luật về an toàn, vệ sinh lao động; c) Người đang hưởng hoặc đang tạm dừng hưởng lương hưu; người đang hưởng hoặc đang tạm dừng hưởng trợ cấp tai nạn lao động, bệnh nghề nghiệp hằng tháng đã nghỉ việc. 2. Mức trợ cấp mai táng bằng 10 lần mức tham chiếu tại tháng mà người quy định tại khoản 1 Điều này chết. 3. Trường hợ...\n\n**[2] Luật Bảo hiểm xã hội** - Điều 89. Mức trợ cấp tuất một lần\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 4. CHẾ ĐỘ TỬ TUẤT Điều 89. Mức trợ cấp tuất một lần 1. Mức trợ cấp tuất một lần đối với thân nhân của đối tượng quy định tại điểm a khoản 1 Điều 88 của Luật này bằng mức trợ cấp tuất cho mỗi năm đóng bảo hiểm xã hội nhân với số năm đóng bảo hiểm xã hội nhưng không thấp hơn 03 tháng mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội. Mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội để tính trợ cấp tuất một lần thực hiện theo quy định tại Điều 72 của Luật này tính đến thời điểm dừng đóng. Mức trợ cấp tuất cho mỗi năm đóng bảo hiểm xã hội được quy định như sau: a) Bằng 1,5 tháng mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội cho n...\n\n**[3] Luật Bảo hiểm xã hội** - Điều 22. Các chế độ, trình tự, thủ tục thực hiện trợ cấp hưu trí xã hội\nChương III. TRỢ CẤP HƯU TRÍ XÃ HỘI Điều 22. Các chế độ, trình tự, thủ tục thực hiện trợ cấp hưu trí xã hội 1. Mức trợ cấp hưu trí xã hội hằng tháng do Chính phủ quy định phù hợp với điều kiện phát triển kinh tế - xã hội và khả năng của ngân sách nhà nước từng thời kỳ. Định kỳ 03 năm, Chính phủ thực hiện rà soát, xem xét việc điều chỉnh mức trợ cấp hưu trí xã hội. Tùy theo điều kiện kinh tế - xã hội, khả năng cân đối ngân sách, huy động các nguồn lực xã hội, Ủy ban nhân dân cấp tỉnh trình Hội đồng nhân dân cùng cấp quyết định hỗ trợ thêm cho người hưởng trợ cấp hưu trí xã hội. 2. Trường hợp đối tượng quy định tại Điều 21 của Luật này đồng thời thuộc đối tượng hưởng trợ cấp xã hội hằng tháng t...",
+          "used_llm": "extractive_fallback",
+          "model": "",
+          "generate_ms": 4688,
+          "score": {
+            "correct": false,
+            "missing": [
+              "lương cơ sở"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": [
+        "extractive_fallback"
+      ]
+    },
+    {
+      "id": "gr_c07",
+      "pair_id": "gr_tuat_hang_thang",
+      "question": "Mức trợ cấp tuất hằng tháng của mỗi thân nhân theo luật bảo hiểm xã hội hiện hành khác gì so với Luật Bảo hiểm xã hội 2014?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 1087,
+          "answer": "Hệ thống tạm thời không tóm tắt được câu trả lời (dịch vụ LLM quá tải). Dưới đây là các điều khoản liên quan nhất, trích nguyên văn:\n\n**[1] Luật Bảo hiểm xã hội** - Điều 87. Mức trợ cấp tuất hằng tháng\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 4. CHẾ ĐỘ TỬ TUẤT Điều 87. Mức trợ cấp tuất hằng tháng 1. Mức trợ cấp tuất hằng tháng đối với mỗi thân nhân bằng 50% mức tham chiếu; trường hợp thân nhân không có người trực tiếp nuôi dưỡng thì mức trợ cấp tuất hằng tháng bằng 70% mức tham chiếu. Bộ trưởng Bộ Lao động - Thương binh và Xã hội quy định việc xác định thân nhân không có người trực tiếp nuôi dưỡng. 2. Trường hợp một người chết hoặc bị Tòa án tuyên bố là đã chết thuộc đối tượng quy định tại khoản 1 Điều 86 của Luật này thì số thân nhân được hưởng trợ cấp tuất hằng tháng tối đa 04 người; trường hợp có từ 02 người chết hoặc bị Tòa án tuyên bố là đã chết trở lên thì thân nhân được hưởng 02 lần...\n\n**[2] Luật Bảo hiểm xã hội** - Điều 89. Mức trợ cấp tuất một lần\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 4. CHẾ ĐỘ TỬ TUẤT Điều 89. Mức trợ cấp tuất một lần 1. Mức trợ cấp tuất một lần đối với thân nhân của đối tượng quy định tại điểm a khoản 1 Điều 88 của Luật này bằng mức trợ cấp tuất cho mỗi năm đóng bảo hiểm xã hội nhân với số năm đóng bảo hiểm xã hội nhưng không thấp hơn 03 tháng mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội. Mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội để tính trợ cấp tuất một lần thực hiện theo quy định tại Điều 72 của Luật này tính đến thời điểm dừng đóng. Mức trợ cấp tuất cho mỗi năm đóng bảo hiểm xã hội được quy định như sau: a) Bằng 1,5 tháng mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội cho n...\n\n**[3] Luật Bảo hiểm xã hội** - Điều 86. Các trường hợp hưởng trợ cấp tuất hằng tháng\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 4. CHẾ ĐỘ TỬ TUẤT Điều 86. Các trường hợp hưởng trợ cấp tuất hằng tháng 1. Đối tượng quy định tại khoản 1 Điều 2 của Luật này khi chết hoặc bị Tòa án tuyên bố là đã chết thuộc một trong các trường hợp sau đây thì thân nhân quy định tại khoản 2 Điều này được hưởng tiền tuất hằng tháng: a) Có thời gian đóng bảo hiểm xã hội bắt buộc từ đủ 15 năm trở lên; b) Đang hưởng lương hưu hoặc đang tạm dừng hưởng lương hưu; c) Chết do tai nạn lao động, bệnh nghề nghiệp theo quy định của pháp luật về an toàn, vệ sinh lao động; d) Đang hưởng hoặc đang tạm dừng hưởng trợ cấp tai nạn lao động, bệnh nghề nghiệp hằng tháng với mức suy giảm khả năng lao động từ 61% trở lê...",
+          "used_llm": "extractive_fallback",
+          "model": "",
+          "generate_ms": 3,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 933,
+          "agent_steps": [],
+          "answer": "Hệ thống tạm thời không tóm tắt được câu trả lời (dịch vụ LLM quá tải). Dưới đây là các điều khoản liên quan nhất, trích nguyên văn:\n\n**[1] Luật Bảo hiểm xã hội** - Điều 87. Mức trợ cấp tuất hằng tháng\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 4. CHẾ ĐỘ TỬ TUẤT Điều 87. Mức trợ cấp tuất hằng tháng 1. Mức trợ cấp tuất hằng tháng đối với mỗi thân nhân bằng 50% mức tham chiếu; trường hợp thân nhân không có người trực tiếp nuôi dưỡng thì mức trợ cấp tuất hằng tháng bằng 70% mức tham chiếu. Bộ trưởng Bộ Lao động - Thương binh và Xã hội quy định việc xác định thân nhân không có người trực tiếp nuôi dưỡng. 2. Trường hợp một người chết hoặc bị Tòa án tuyên bố là đã chết thuộc đối tượng quy định tại khoản 1 Điều 86 của Luật này thì số thân nhân được hưởng trợ cấp tuất hằng tháng tối đa 04 người; trường hợp có từ 02 người chết hoặc bị Tòa án tuyên bố là đã chết trở lên thì thân nhân được hưởng 02 lần...\n\n**[2] Luật Bảo hiểm xã hội** - Điều 89. Mức trợ cấp tuất một lần\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 4. CHẾ ĐỘ TỬ TUẤT Điều 89. Mức trợ cấp tuất một lần 1. Mức trợ cấp tuất một lần đối với thân nhân của đối tượng quy định tại điểm a khoản 1 Điều 88 của Luật này bằng mức trợ cấp tuất cho mỗi năm đóng bảo hiểm xã hội nhân với số năm đóng bảo hiểm xã hội nhưng không thấp hơn 03 tháng mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội. Mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội để tính trợ cấp tuất một lần thực hiện theo quy định tại Điều 72 của Luật này tính đến thời điểm dừng đóng. Mức trợ cấp tuất cho mỗi năm đóng bảo hiểm xã hội được quy định như sau: a) Bằng 1,5 tháng mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội cho n...\n\n**[3] Luật Bảo hiểm xã hội** - Điều 86. Các trường hợp hưởng trợ cấp tuất hằng tháng\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 4. CHẾ ĐỘ TỬ TUẤT Điều 86. Các trường hợp hưởng trợ cấp tuất hằng tháng 1. Đối tượng quy định tại khoản 1 Điều 2 của Luật này khi chết hoặc bị Tòa án tuyên bố là đã chết thuộc một trong các trường hợp sau đây thì thân nhân quy định tại khoản 2 Điều này được hưởng tiền tuất hằng tháng: a) Có thời gian đóng bảo hiểm xã hội bắt buộc từ đủ 15 năm trở lên; b) Đang hưởng lương hưu hoặc đang tạm dừng hưởng lương hưu; c) Chết do tai nạn lao động, bệnh nghề nghiệp theo quy định của pháp luật về an toàn, vệ sinh lao động; d) Đang hưởng hoặc đang tạm dừng hưởng trợ cấp tai nạn lao động, bệnh nghề nghiệp hằng tháng với mức suy giảm khả năng lao động từ 61% trở lê...",
+          "used_llm": "extractive_fallback",
+          "model": "",
+          "generate_ms": 3,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": [
+        "extractive_fallback"
+      ]
+    },
+    {
+      "id": "gr_c08",
+      "pair_id": "gr_luong_huu_nam_15_20",
+      "question": "Lao động nam có từ đủ 15 năm đến dưới 20 năm đóng bảo hiểm xã hội thì mức lương hưu tính thế nào theo Luật Bảo hiểm xã hội 2024, và luật 2014 trước đây quy định ra sao so với luật mới?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 924,
+          "answer": "Hệ thống tạm thời không tóm tắt được câu trả lời (dịch vụ LLM quá tải). Dưới đây là các điều khoản liên quan nhất, trích nguyên văn:\n\n**[1] Luật Bảo hiểm xã hội** - Điều 66. Mức lương hưu hằng tháng\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 3. CHẾ ĐỘ HƯU TRÍ Điều 66. Mức lương hưu hằng tháng 1. Mức lương hưu hằng tháng của đối tượng đủ điều kiện quy định tại Điều 64 của Luật này được tính như sau: a) Đối với lao động nữ bằng 45% mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội quy định tại Điều 72 của Luật này tương ứng 15 năm đóng bảo hiểm xã hội, sau đó cứ thêm mỗi năm đóng thì tính thêm 2%, mức tối đa bằng 75%; b) Đối với lao động nam bằng 45% mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội quy định tại Điều 72 của Luật này tương ứng 20 năm đóng bảo hiểm xã hội, sau đó cứ thêm mỗi năm đóng thì tính thêm 2%, mức tối đa bằng 75%. Trường hợp lao động nam có thời gian đón...\n\n**[2] Luật Bảo hiểm xã hội** - Điều 70. Hưởng bảo hiểm xã hội một lần\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 3. CHẾ ĐỘ HƯU TRÍ Điều 70. Hưởng bảo hiểm xã hội một lần 1. Đối tượng quy định tại khoản 1 Điều 2 của Luật này đã chấm dứt tham gia bảo hiểm xã hội mà có đề nghị thì được hưởng bảo hiểm xã hội một lần nếu thuộc một trong các trường hợp sau đây: a) Đủ tuổi hưởng lương hưu mà chưa đủ 15 năm đóng bảo hiểm xã hội. Trường hợp người lao động không hưởng bảo hiểm xã hội một lần thì có thể lựa chọn hưởng trợ cấp hằng tháng theo quy định tại Điều 23 của Luật này; b) Ra nước ngoài để định cư; c) Người đang mắc một trong những bệnh ung thư, bại liệt, xơ gan mất bù, lao nặng, AIDS; d) Người có mức suy giảm khả năng lao động từ 81% trở lên; người khuyết tật đặc bi...\n\n**[3] Quy định chi tiết một số điều của Luật Bảo hiểm xã hội về bảo hiểm xã hội bắt buộc** - Điều 14. Tính trợ cấp một lần khi nghỉ hưu\nChương II. CHẾ ĐỘ BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 3. CHẾ ĐỘ HƯU TRÍ Điều 14. Tính trợ cấp một lần khi nghỉ hưu Trường hợp người lao động đã đủ điều kiện hưởng lương hưu theo quy định mà tiếp tục đóng bảo hiểm xã hội thì mức trợ cấp một lần khi nghỉ hưu đối với thời gian đóng bảo hiểm xã hội cao hơn 35 năm đối với nam và cao hơn 30 năm đối với nữ được tính như sau: 1. Mỗi năm đóng bảo hiểm xã hội cao hơn 35 năm đối với nam và cao hơn 30 năm đối với nữ trước thời điểm đủ tuổi nghỉ hưu theo quy định được tính bằng 0,5 lần của mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội. 2. Mỗi năm đóng bảo hiểm xã hội cao hơn 35 năm đối với nam và cao hơn 30 năm đối với nữ kể từ sau thời điểm đủ tuổ...",
+          "used_llm": "extractive_fallback",
+          "model": "",
+          "generate_ms": 8537,
+          "score": {
+            "correct": false,
+            "missing": [
+              "40%"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              1,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 905,
+          "agent_steps": [],
+          "answer": "Hệ thống tạm thời không tóm tắt được câu trả lời (dịch vụ LLM quá tải). Dưới đây là các điều khoản liên quan nhất, trích nguyên văn:\n\n**[1] Luật Bảo hiểm xã hội** - Điều 66. Mức lương hưu hằng tháng\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 3. CHẾ ĐỘ HƯU TRÍ Điều 66. Mức lương hưu hằng tháng 1. Mức lương hưu hằng tháng của đối tượng đủ điều kiện quy định tại Điều 64 của Luật này được tính như sau: a) Đối với lao động nữ bằng 45% mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội quy định tại Điều 72 của Luật này tương ứng 15 năm đóng bảo hiểm xã hội, sau đó cứ thêm mỗi năm đóng thì tính thêm 2%, mức tối đa bằng 75%; b) Đối với lao động nam bằng 45% mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội quy định tại Điều 72 của Luật này tương ứng 20 năm đóng bảo hiểm xã hội, sau đó cứ thêm mỗi năm đóng thì tính thêm 2%, mức tối đa bằng 75%. Trường hợp lao động nam có thời gian đón...\n\n**[2] Luật Bảo hiểm xã hội** - Điều 70. Hưởng bảo hiểm xã hội một lần\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 3. CHẾ ĐỘ HƯU TRÍ Điều 70. Hưởng bảo hiểm xã hội một lần 1. Đối tượng quy định tại khoản 1 Điều 2 của Luật này đã chấm dứt tham gia bảo hiểm xã hội mà có đề nghị thì được hưởng bảo hiểm xã hội một lần nếu thuộc một trong các trường hợp sau đây: a) Đủ tuổi hưởng lương hưu mà chưa đủ 15 năm đóng bảo hiểm xã hội. Trường hợp người lao động không hưởng bảo hiểm xã hội một lần thì có thể lựa chọn hưởng trợ cấp hằng tháng theo quy định tại Điều 23 của Luật này; b) Ra nước ngoài để định cư; c) Người đang mắc một trong những bệnh ung thư, bại liệt, xơ gan mất bù, lao nặng, AIDS; d) Người có mức suy giảm khả năng lao động từ 81% trở lên; người khuyết tật đặc bi...\n\n**[3] Quy định chi tiết một số điều của Luật Bảo hiểm xã hội về bảo hiểm xã hội bắt buộc** - Điều 14. Tính trợ cấp một lần khi nghỉ hưu\nChương II. CHẾ ĐỘ BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 3. CHẾ ĐỘ HƯU TRÍ Điều 14. Tính trợ cấp một lần khi nghỉ hưu Trường hợp người lao động đã đủ điều kiện hưởng lương hưu theo quy định mà tiếp tục đóng bảo hiểm xã hội thì mức trợ cấp một lần khi nghỉ hưu đối với thời gian đóng bảo hiểm xã hội cao hơn 35 năm đối với nam và cao hơn 30 năm đối với nữ được tính như sau: 1. Mỗi năm đóng bảo hiểm xã hội cao hơn 35 năm đối với nam và cao hơn 30 năm đối với nữ trước thời điểm đủ tuổi nghỉ hưu theo quy định được tính bằng 0,5 lần của mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội. 2. Mỗi năm đóng bảo hiểm xã hội cao hơn 35 năm đối với nam và cao hơn 30 năm đối với nữ kể từ sau thời điểm đủ tuổ...",
+          "used_llm": "extractive_fallback",
+          "model": "",
+          "generate_ms": 4,
+          "score": {
+            "correct": false,
+            "missing": [
+              "40%"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": [
+        "extractive_fallback"
+      ]
+    },
+    {
+      "id": "gr_c09",
+      "pair_id": "gr_om_dau_thoi_gian",
+      "question": "Thời gian tối đa hưởng chế độ ốm đau trong một năm khi làm việc trong điều kiện bình thường theo Luật Bảo hiểm xã hội 2024 có thay đổi so với Luật Bảo hiểm xã hội 2014 không?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 898,
+          "answer": "Hệ thống tạm thời không tóm tắt được câu trả lời (dịch vụ LLM quá tải). Dưới đây là các điều khoản liên quan nhất, trích nguyên văn:\n\n**[1] Quy định chi tiết một số điều của Luật Bảo hiểm xã hội về bảo hiểm xã hội bắt buộc** - Điều 4. Xác định thời gian hưởng chế độ ốm đau\nChương II. CHẾ ĐỘ BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 1. CHẾ ĐỘ ỐM ĐAU Điều 4. Xác định thời gian hưởng chế độ ốm đau Việc tính, việc xác định thời gian hưởng chế độ ốm đau theo quy định tại Điều 43 của Luật Bảo hiểm xã hội cụ thể như sau: 1. Thời gian tối đa hưởng chế độ ốm đau trong năm 2025 theo quy định tại khoản 1 Điều 43 của Luật Bảo hiểm xã hội không bao gồm thời gian đã nghỉ việc hưởng chế độ ốm đau đối với trường hợp bắt đầu nghỉ việc hưởng chế độ ốm đau do mắc bệnh thuộc danh mục bệnh cần chữa trị dài ngày trước ngày 01 tháng 7 năm 2025. 2. Thời gian tối đa hưởng chế độ ốm đau trong một năm theo quy định tại khoản 1 Điều 43 của Luật Bảo hiểm xã hội không phụ thuộc vào thời điểm bắt đầu...\n\n**[2] Luật Bảo hiểm xã hội** - Điều 43. Thời gian hưởng chế độ ốm đau\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 1. CHẾ ĐỘ ỐM ĐAU Điều 43. Thời gian hưởng chế độ ốm đau 1. Thời gian tối đa hưởng chế độ ốm đau trong một năm (từ ngày 01 tháng 01 đến ngày 31 tháng 12) đối với đối tượng quy định tại các điểm a, b, c, i, k, l, m và n khoản 1 và khoản 2 Điều 2 của Luật này tính theo ngày làm việc không kể ngày nghỉ lễ, tết, ngày nghỉ hằng tuần và được quy định như sau: a) Làm việc trong điều kiện bình thường thì được hưởng 30 ngày nếu đã đóng bảo hiểm xã hội bắt buộc dưới 15 năm; 40 ngày nếu đã đóng từ đủ 15 năm đến dưới 30 năm; 60 ngày nếu đã đóng từ đủ 30 năm trở lên; b) Làm nghề, công việc nặng nhọc, độc hại, nguy hiểm hoặc đặc biệt nặng nhọc, độc hại, nguy hiểm th...\n\n**[3] Luật Bảo hiểm xã hội** - Điều 44. Thời gian hưởng chế độ khi chăm sóc con ốm đau\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 1. CHẾ ĐỘ ỐM ĐAU Điều 44. Thời gian hưởng chế độ khi chăm sóc con ốm đau 1. Thời gian hưởng chế độ khi chăm sóc con ốm đau trong một năm (từ ngày 01 tháng 01 đến ngày 31 tháng 12) cho mỗi con tối đa là 20 ngày nếu con dưới 03 tuổi; tối đa là 15 ngày nếu con từ đủ 03 tuổi đến dưới 07 tuổi. 2. Trường hợp cả cha và mẹ cùng tham gia bảo hiểm xã hội bắt buộc thì thời gian hưởng chế độ khi chăm sóc con ốm đau của mỗi người theo quy định tại khoản 1 Điều này. 3. Thời gian nghỉ việc hưởng chế độ khi chăm sóc con ốm đau quy định tại Điều này tính theo ngày làm việc không kể ngày nghỉ lễ, tết, ngày nghỉ hằng tuần.",
+          "used_llm": "extractive_fallback",
+          "model": "",
+          "generate_ms": 4,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 882,
+          "agent_steps": [],
+          "answer": "Hệ thống tạm thời không tóm tắt được câu trả lời (dịch vụ LLM quá tải). Dưới đây là các điều khoản liên quan nhất, trích nguyên văn:\n\n**[1] Quy định chi tiết một số điều của Luật Bảo hiểm xã hội về bảo hiểm xã hội bắt buộc** - Điều 4. Xác định thời gian hưởng chế độ ốm đau\nChương II. CHẾ ĐỘ BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 1. CHẾ ĐỘ ỐM ĐAU Điều 4. Xác định thời gian hưởng chế độ ốm đau Việc tính, việc xác định thời gian hưởng chế độ ốm đau theo quy định tại Điều 43 của Luật Bảo hiểm xã hội cụ thể như sau: 1. Thời gian tối đa hưởng chế độ ốm đau trong năm 2025 theo quy định tại khoản 1 Điều 43 của Luật Bảo hiểm xã hội không bao gồm thời gian đã nghỉ việc hưởng chế độ ốm đau đối với trường hợp bắt đầu nghỉ việc hưởng chế độ ốm đau do mắc bệnh thuộc danh mục bệnh cần chữa trị dài ngày trước ngày 01 tháng 7 năm 2025. 2. Thời gian tối đa hưởng chế độ ốm đau trong một năm theo quy định tại khoản 1 Điều 43 của Luật Bảo hiểm xã hội không phụ thuộc vào thời điểm bắt đầu...\n\n**[2] Luật Bảo hiểm xã hội** - Điều 43. Thời gian hưởng chế độ ốm đau\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 1. CHẾ ĐỘ ỐM ĐAU Điều 43. Thời gian hưởng chế độ ốm đau 1. Thời gian tối đa hưởng chế độ ốm đau trong một năm (từ ngày 01 tháng 01 đến ngày 31 tháng 12) đối với đối tượng quy định tại các điểm a, b, c, i, k, l, m và n khoản 1 và khoản 2 Điều 2 của Luật này tính theo ngày làm việc không kể ngày nghỉ lễ, tết, ngày nghỉ hằng tuần và được quy định như sau: a) Làm việc trong điều kiện bình thường thì được hưởng 30 ngày nếu đã đóng bảo hiểm xã hội bắt buộc dưới 15 năm; 40 ngày nếu đã đóng từ đủ 15 năm đến dưới 30 năm; 60 ngày nếu đã đóng từ đủ 30 năm trở lên; b) Làm nghề, công việc nặng nhọc, độc hại, nguy hiểm hoặc đặc biệt nặng nhọc, độc hại, nguy hiểm th...\n\n**[3] Luật Bảo hiểm xã hội** - Điều 44. Thời gian hưởng chế độ khi chăm sóc con ốm đau\nChương V. BẢO HIỂM XÃ HỘI BẮT BUỘC — Mục 1. CHẾ ĐỘ ỐM ĐAU Điều 44. Thời gian hưởng chế độ khi chăm sóc con ốm đau 1. Thời gian hưởng chế độ khi chăm sóc con ốm đau trong một năm (từ ngày 01 tháng 01 đến ngày 31 tháng 12) cho mỗi con tối đa là 20 ngày nếu con dưới 03 tuổi; tối đa là 15 ngày nếu con từ đủ 03 tuổi đến dưới 07 tuổi. 2. Trường hợp cả cha và mẹ cùng tham gia bảo hiểm xã hội bắt buộc thì thời gian hưởng chế độ khi chăm sóc con ốm đau của mỗi người theo quy định tại khoản 1 Điều này. 3. Thời gian nghỉ việc hưởng chế độ khi chăm sóc con ốm đau quy định tại Điều này tính theo ngày làm việc không kể ngày nghỉ lễ, tết, ngày nghỉ hằng tuần.",
+          "used_llm": "extractive_fallback",
+          "model": "",
+          "generate_ms": 4,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": [
+        "extractive_fallback"
+      ]
+    },
+    {
+      "id": "gr_c10",
+      "pair_id": "gr_bhxh_mot_lan",
+      "question": "Điều kiện về số năm đóng để người đủ tuổi nghỉ hưu được hưởng bảo hiểm xã hội một lần theo Luật Bảo hiểm xã hội 2024 có gì khác so với Luật Bảo hiểm xã hội 2014?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 884,
+          "answer": "Người đủ tuổi nghỉ hưu được hưởng bảo hiểm xã hội một lần khi có thời gian đóng bảo hiểm xã hội **chưa đủ 15 năm** [2], [5].\n\nPhần so sánh điểm khác biệt cụ thể giữa Luật Bảo hiểm xã hội năm 2024 và Luật Bảo hiểm xã hội năm 2014 hiện chưa có trong văn bản được cung cấp.",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 27059,
+          "score": {
+            "correct": false,
+            "missing": [
+              "20 năm"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 11813,
+          "agent_steps": [],
+          "answer": "Tôi chưa tìm thấy quy định khớp với câu hỏi này. Bạn đang hỏi về nội dung so sánh với Luật Bảo hiểm xã hội 2014 nhưng các tài liệu được cung cấp không chứa thông tin về luật này.\n\n**Bạn muốn hỏi cụ thể:**\n- Điều kiện về số năm đóng bảo hiểm xã hội để hưởng bảo hiểm xã hội một lần khi đủ tuổi nghỉ hưu là gì?\n- Mức hưởng bảo hiểm xã hội một lần được tính như thế nào đối với người đủ tuổi nghỉ hưu?",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 20347,
+          "score": {
+            "correct": false,
+            "missing": [
+              "15 năm",
+              "20 năm"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_c11",
+      "pair_id": "gr_luong_huu_so_nam_truoc",
+      "question": "Tại thời điểm này cần bao nhiêu năm đóng bảo hiểm xã hội để được hưởng lương hưu, và Luật Bảo hiểm xã hội mới sắp có hiệu lực thay đổi điều kiện này thế nào?",
+      "as_of_date": "2025-03-01",
+      "temporal_kind": "change",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              9,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              9,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 974,
+          "answer": "Tại thời điểm 01/03/2025, người lao động làm việc trong điều kiện bình thường cần có đủ từ **20 năm đóng bảo hiểm xã hội trở lên** để được hưởng lương hưu (áp dụng chung cho cả bảo hiểm xã hội bắt buộc và bảo hiểm xã hội tự nguyện) [1].\n\nCác quy định chi tiết về điều kiện hưởng lương hưu:\n- **Trường hợp đủ tuổi theo quy định**: Người lao động nghỉ việc có từ đủ **20 năm** đóng bảo hiểm xã hội trở lên và đủ tuổi nghỉ hưu theo quy định tại khoản 2 Điều 169 của Bộ luật Lao động thì được hưởng lương hưu [1].\n- **Lao động nữ là cán bộ, công chức cấp xã hoặc người hoạt động không chuyên trách**: Trường hợp này khi nghỉ việc chỉ cần có từ đủ **15 năm đến dưới 20 năm** đóng bảo hiểm xã hội và đủ tuổi nghỉ hưu thì được hưởng lương hưu [1].\n- Riêng đối với phần câu hỏi về việc **Luật Bảo hiểm xã hội mới sắp có hiệu lực thay đổi điều kiện này thế nào**, nội dung này hiện chưa có trong văn bản tham chiếu.",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 15637,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              9,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              9,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 13647,
+          "agent_steps": [],
+          "answer": "Tại thời điểm tra cứu ngày **01/03/2025**, người lao động cần có từ đủ **20 năm đóng bảo hiểm xã hội trở lên** (kết hợp với điều kiện về độ tuổi) để được hưởng lương hưu [1]. \n\nĐối với câu hỏi về việc Luật Bảo hiểm xã hội mới sắp có hiệu lực thay đổi điều kiện này thế nào, nội dung này **chưa có** trong các đoạn văn bản được cung cấp.",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 23812,
+          "score": {
+            "correct": false,
+            "missing": [
+              "15 năm"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_g01",
+      "pair_id": "gr_thai_san_tong_quan",
+      "question": "Lao động nữ sinh con được hưởng những chế độ thai sản nào theo Luật Bảo hiểm xã hội 2024?",
+      "as_of_date": "2026-03-01",
+      "temporal_kind": "global",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null,
+              7,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              null,
+              7,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 936,
+          "answer": "Lao động nữ sinh con được hưởng chế độ thai sản theo quy định gồm thời gian nghỉ việc hưởng chế độ thai sản [1], [5], trợ cấp thai sản [7] và quyền lợi khi đi làm sớm trước khi hết thời gian nghỉ thai sản [2], [5]. Chi tiết cụ thể như sau:\n\n- **Thời gian nghỉ việc hưởng chế độ thai sản**: Thực hiện theo quy định tại khoản 1 Điều 139 của Bộ luật Lao động [2], [5].\n- **Trợ cấp thai sản**: \n  - Mức trợ cấp một tháng bằng **100% mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội bắt buộc của 06 tháng gần nhất** trước khi nghỉ việc hưởng chế độ thai sản [7].\n  - Trường hợp đóng bảo hiểm xã hội bắt buộc **chưa đủ 06 tháng**, mức trợ cấp là **mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội bắt buộc của các tháng đã đóng** [7].\n- **Trường hợp đi làm sớm**: \n  - Nếu có nhu cầu và đã nghỉ **ít nhất được 04 tháng**, lao động nữ có thể trở lại làm việc trước khi hết thời gian nghỉ thai sản khi đáp ứng điều kiện báo trước, được người sử dụng lao động đồng ý và có xác nhận của cơ sở khám bệnh, chữa bệnh có thẩm quyền về việc đi làm sớm không có hại cho sức khỏe [2], [5].\n  - Khi đi làm sớm, ngoài **tiền lương của những ngày làm việc** do người sử dụng lao động trả, người lao động **vẫn tiếp tục được hưởng trợ cấp thai sản** [2], [5].\n  - Người sử dụng lao động và người lao động có trách nhiệm **đóng bảo hiểm xã hội bắt buộc** cho thời gian người lao động trở lại làm việc [2].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 2366,
+          "score": {
+            "correct": false,
+            "missing": [
+              "trợ cấp một lần",
+              "dưỡng sức"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              11,
+              7,
+              null
+            ],
+            "gold_coverage": 0.75,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 11
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              2,
+              11,
+              7,
+              null
+            ],
+            "gold_coverage": 0.75,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 11
+          },
+          "retrieve_ms": 2307,
+          "agent_steps": [
+            {
+              "label": "Tìm thêm",
+              "detail": "Điều 54 41/2024/QH15; Điều 58 41/2024/QH15 — Cần thêm nội dung Điều 54 về chế độ thai sản khi sinh con và Điều 58 về trợ cấp một lần khi sinh con để trả lời đầy đủ các chế độ thai sản của lao động nữ sinh con.",
+              "ms": 1314
+            }
+          ],
+          "answer": "Lao động nữ sinh con được hưởng các chế\n độ thai sản bao gồm: trợ cấp thai sản [1], thời gian nghỉ việc hưởng chế độ thai sản khi sinh con [2], trợ cấp một lần khi sinh con (nếu có đủ điều kiện đóng bảo hiểm xã hội bắt buộc) [11], và chế độ khám thai trong thời gian mang thai [9].\n\nChi tiết các quy định:\n- **Trợ cấp thai sản:** Mức trợ cấp một tháng bằng **100%** mức bình quân tiền lương làm căn cứ đóng bảo hiểm xã hội bắt buộc của **06 tháng** gần nhất trước khi nghỉ việc [7].\n- **Điều kiện hưởng trợ cấp thai sản và trợ cấp một lần:** Phải đóng bảo hiểm xã hội bắt buộc từ đủ **06 tháng** trở lên trong thời gian **12 tháng** liền kề trước khi sinh con; hoặc từ đủ **12 tháng** trở lên đối với trường hợp phải nghỉ việc để dưỡng thai theo chỉ định và phải đóng từ đủ **03 tháng** trở lên trong **12 tháng** liền kề trước khi sinh; hoặc từ đủ **06 tháng** trở lên trong thời gian **24 tháng** liền kề trước khi sinh đối với trường hợp phải nghỉ việc để điều trị vô sinh [1].\n- **Trợ cấp một lần khi sinh con:** Mức trợ cấp một lần cho mỗi con bằng **02 lần** mức tham chiếu tại tháng sinh con [11].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 9053,
+          "score": {
+            "correct": false,
+            "missing": [
+              "dưỡng sức"
+            ],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_g02",
+      "pair_id": "gr_bhtn_che_do",
+      "question": "Người tham gia bảo hiểm thất nghiệp được hưởng những chế độ nào theo Luật Việc làm 2025?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "global",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              null,
+              7,
+              null,
+              null
+            ],
+            "gold_coverage": 0.25,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              null,
+              7,
+              null,
+              null
+            ],
+            "gold_coverage": 0.25,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 904,
+          "answer": "Người tham gia bảo hiểm thất nghiệp được hưởng các chế độ bao gồm **tư vấn, giới thiệu việc làm**, **hỗ trợ đào tạo, bồi dưỡng, nâng cao trình độ kỹ năng nghề để duy trì việc làm**, **trợ cấp thất nghiệp**, và **hỗ trợ người lao động tham gia đào tạo, nâng cao trình độ kỹ năng nghề** [1]. \n\nCác chế độ cụ thể được quy định chi tiết như sau:\n- **Tư vấn, giới thiệu việc làm:** Người lao động đang đóng bảo hiểm thất nghiệp bị chấm dứt hợp đồng lao động, hợp đồng làm việc hoặc chấm dứt làm việc mà có nhu cầu tìm kiếm việc làm sẽ được tư vấn và giới thiệu việc làm [7].\n- **Hỗ trợ đào tạo, bồi dưỡng, nâng cao trình độ kỹ năng nghề để duy trì việc làm:** Giải quyết các dịch vụ tiếp nhận, giải quyết hồ sơ và trả kết quả hỗ trợ đào tạo, bồi dưỡng, nâng cao trình độ kỹ năng nghề để duy trì việc làm cho người lao động [1].\n- **Trợ cấp thất nghiệp:** Bao gồm các dịch vụ tiếp nhận và giải quyết hồ sơ đề nghị hưởng trợ cấp thất nghiệp, thông báo về việc tìm kiếm việc làm, tạm dừng, tiếp tục, chấm dứt hưởng, cũng như chuyển và tiếp nhận chuyển nơi hưởng trợ cấp thất nghiệp [1].\n- **Hỗ trợ tham gia đào tạo, nâng cao trình độ kỹ năng nghề:** Tiếp nhận, giải quyết hồ sơ và trả kết quả hỗ trợ người lao động tham gia đào tạo, nâng cao trình độ kỹ năng nghề [1].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 1994,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              10,
+              7,
+              null,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 12
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              10,
+              7,
+              null,
+              null
+            ],
+            "gold_coverage": 0.5,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 12
+          },
+          "retrieve_ms": 15476,
+          "agent_steps": [
+            {
+              "label": "Tìm thêm",
+              "detail": "tìm \"chế độ bảo hiểm thất nghiệp Luật Việc làm 2025\" — Các đoạn văn bản hiện tại chưa có nội dung quy định cụ thể về các chế độ mà người tham gia bảo hiểm thất nghiệp được hưởng.",
+              "ms": 14546
+            }
+          ],
+          "answer": "Người tham gia bảo hiểm thất nghiệp được hưởng **04** chế độ bao gồm:\n\n- **Tư vấn, giới thiệu việc làm** [10].\n- **Hỗ trợ người lao động tham gia đào tạo, nâng cao trình độ kỹ năng nghề** [10].\n- **Trợ cấp thất nghiệp** [10].\n- **Hỗ trợ người sử dụng lao động đào tạo, bồi dưỡng, nâng cao trình độ kỹ năng nghề để duy trì việc làm cho người lao động** [10].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 3180,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_g03",
+      "pair_id": "gr_tu_tuat_tong_quan",
+      "question": "Khi người lao động đang tham gia bảo hiểm xã hội bắt buộc chết thì thân nhân và người lo mai táng có thể được hưởng những chế độ tử tuất nào?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "global",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": null,
+            "clause_ranks": [
+              4,
+              3,
+              null
+            ],
+            "gold_coverage": 0.6666666666666666,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": null,
+            "clause_ranks": [
+              4,
+              3,
+              null
+            ],
+            "gold_coverage": 0.6666666666666666,
+            "gold": false,
+            "distractor": false,
+            "clean": false,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 945,
+          "answer": "Khi người lao động đang tham gia bảo hiểm xã hội bắt buộc chết, thân nhân và tổ chức, cá nhân lo mai táng có thể được hưởng **trợ cấp mai táng**, **trợ cấp tuất hằng tháng** hoặc **trợ cấp tuất một lần** [1, 4]. Cụ thể các chế độ được quy\n định như sau:\n\n- **Trợ cấp mai táng**: Tổ chức, cá nhân lo mai táng được nhận một lần nếu người lao động đáp ứng một trong các điều kiện:\n  - Có thời gian đóng bảo hiểm xã hội bắt buộc từ **đủ 12 tháng** trở lên [4].\n  - Chết do **tai nạn lao động, bệnh nghề nghiệp** [4].\n  - Mức trợ cấp mai táng bằng **10 lần mức tham chiếu** tại tháng người lao động chết [4].\n\n- **Trợ cấp tuất hằng tháng**: Thân nhân đủ điều kiện được hưởng nếu người lao động chết thuộc một trong các trường hợp:\n  - Có thời gian đóng bảo hiểm xã hội bắt buộc từ **đủ 15 năm** trở lên [3].\n  - Chết do **tai nạn lao động, bệnh nghề nghiệp** [3].\n  - Các diện thân nhân được hưởng bao gồm: con (theo quy định đến đủ **18 tuổi** hoặc bị suy giảm khả năng lao động từ **81%** trở lên); vợ/chồng đủ tuổi theo quy định tại khoản 2 Điều 169 của Bộ luật Lao động (hoặc chưa đủ tuổi nhưng bị suy giảm khả năng lao động từ **81%** trở lên); cha đẻ, mẹ đẻ, cha đẻ/mẹ đẻ của vợ/chồng hoặc thành viên khác trong gia đình mà người lao động có nghĩa vụ nuôi dưỡng đủ tuổi hoặc bị suy giảm khả năng lao động từ **81%** trở lên [3].\n\n- **Trợ cấp tuất một lần**: Thân nhân được giải quyết hưởng trợ cấp tuất một lần trong các trường hợp:\n  - Người lao động chết **không thuộc** các trường hợp được hưởng trợ cấp tuất hằng tháng [1].\n  - Người lao động chết thuộc trường hợp hưởng tuất hằng tháng nhưng **không có thân nhân** đủ điều kiện hưởng [1].\n  - Thân nhân thuộc diện hưởng trợ cấp tuất hằng tháng nhưng có **nguyện vọng** hưởng trợ cấp tuất một lần [1].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 4209,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": 11,
+            "clause_ranks": [
+              4,
+              3,
+              11
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 11
+          },
+          "context_llm": {
+            "gold_rank": 11,
+            "clause_ranks": [
+              4,
+              3,
+              11
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 11
+          },
+          "retrieve_ms": 19935,
+          "agent_steps": [
+            {
+              "label": "Tìm thêm",
+              "detail": "Điều 89 41/2024/QH15; Điều 88 41/2024/QH15 — Đã có các quy định về đối tượng và trợ cấp mai táng, tuất hằng tháng nhưng cần thêm nội dung chi tiết về các trường hợp hưởng trợ cấp tuất một lần và mức trợ cấp tuất một lần (Điều 88 và Điều 89) để t",
+              "ms": 19010
+            }
+          ],
+          "answer": "Khi người lao động đang tham gia bảo hiểm xã hội bắt buộc chết, thân nhân và tổ chức, cá nhân lo mai táng có thể được hưởng các chế độ tử tuất (tính đến thời điểm tra cứu tháng 11/2026) như sau:\n\n- **Trợ cấp mai táng**: Tổ chức, cá nhân lo mai táng được nhận **một lần** trợ cấp mai táng nếu người lao động có thời gian đóng bảo hiểm xã hội bắt buộc từ **đủ 12 tháng trở lên** hoặc chết do **tai nạn lao động, bệnh nghề nghiệp** [4]. Mức trợ cấp mai táng bằng **10 lần mức tham chiếu** tại tháng người lao động chết [4].\n- **Trợ cấp tuất hằng tháng**: Thân nhân đủ điều kiện được hưởng nếu người lao động thuộc một trong các trường hợp:\n  - Có thời gian đóng bảo hiểm xã hội bắt buộc từ **đủ 15 năm trở lên** (trường hợp còn thiếu tối đa **không quá 6 tháng**, thân nhân được đóng tiếp một lần cho số tháng còn thiếu) [1].\n  - Chết do **tai nạn lao động, bệnh nghề nghiệp** [1].\n  - Mức trợ cấp tuất hằng tháng đối với mỗi thân nhân bằng **50% mức tham chiếu** (hoặc **70%** nếu thân nhân không có người trực tiếp nuôi dưỡng), tối đa **04 thân nhân** được hưởng [9].\n- **Trợ cấp tuất một lần**: Thân nhân được giải quyết hưởng trợ cấp tuất một lần trong các trường hợp:\n  - Người lao động chết không thuộc diện được hưởng trợ cấp tuất hằng tháng [1].\n  - Người lao động chết đủ điều kiện hưởng trợ cấp tuất hằng tháng nhưng **không có thân nhân** thuộc diện hưởng tuất hằng tháng [1].\n  - Thân nhân đủ điều kiện hưởng trợ cấp tuất hằng tháng nhưng có **nguyện vọng** hưởng trợ cấp tuất một lần [1].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 4360,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_g04",
+      "pair_id": "gr_tranh_chap_ca_nhan",
+      "question": "Tranh chấp lao động cá nhân được giải quyết bởi những cơ quan nào và theo những trình tự nào theo Bộ luật Lao động?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "global",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": 7,
+            "clause_ranks": [
+              1,
+              7,
+              3
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": 7,
+            "clause_ranks": [
+              1,
+              7,
+              3
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 920,
+          "answer": "Các cơ quan có thẩm quyền giải quyết tranh chấp lao động cá nhân bao gồm: hòa giải viên lao động, Hội đồng trọng tài lao động và Tòa án nhân dân [1].\n\nTrình tự giải quyết tranh chấp lao động cá nhân được quy định như sau:\n\n- **Thủ tục hòa giải của hòa giải viên lao động:** Là thủ tục bắt buộc trước khi yêu cầu Hội đồng trọng tài lao động hoặc Tòa án giải quyết, trừ các trường hợp pháp luật quy\n định không bắt buộc phải qua hòa giải [7]. Trong thời hạn **05 ngày làm việc** kể từ ngày nhận được yêu cầu, hòa giải viên phải kết thúc việc hòa giải [7]. Nếu hòa giải thành hoặc các bên chấp nhận phương án hòa giải, biên bản hòa giải thành sẽ được lập [7]. Nếu hòa giải không thành hoặc hết thời hạn mà không tiến hành hòa giải, biên bản hòa giải không thành sẽ được lập [7]. Trường hợp không bắt buộc hòa giải, hết thời hạn hòa giải, hoặc hòa giải không thành, các bên có quyền yêu cầu Hội đồng trọng tài lao động hoặc Tòa án giải quyết [7].\n- **Thủ tục giải quyết của Hội đồng trọng tài lao động:** Được thực hiện trên cơ sở đồng thuận của các bên [3]. Trong thời hạn **07 ngày làm việc** kể từ ngày nhận được yêu cầu, ban trọng tài lao động phải được thành lập [3]. Trong thời hạn **30 ngày** kể từ ngày được thành lập, ban trọng tài phải ra quyết định về việc giải quyết tranh chấp và gửi cho các bên [3]. \n- **Thủ tục yêu cầu Tòa án giải quyết:** Các bên có quyền yêu cầu Tòa án giải quyết tranh chấp lao động cá nhân trong các trường hợp như: hết thời hạn mà Hội đồng trọng tài không được thành lập hoặc không ra quyết định giải quyết [3], một bên không thi hành quyết định của Ban trọng tài [3], hoặc khi tranh chấp thuộc nhóm không bắt buộc qua thủ tục hòa giải và các bên lựa chọn phương thức Tòa án [7].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 3210,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": 7,
+            "clause_ranks": [
+              1,
+              7,
+              3
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": 7,
+            "clause_ranks": [
+              1,
+              7,
+              3
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 2134,
+          "agent_steps": [
+            {
+              "label": "Đánh giá đủ thông tin",
+              "detail": "Các đoạn văn bản đã có đủ thông tin về cơ quan giải quyết (Điều 187) và trình tự giải quyết tranh chấp lao động cá nhân qua hòa giải viên (Điều 188), Hội đồng trọng tài lao động (Điều 189) cũng như Tò",
+              "ms": 1241
+            }
+          ],
+          "answer": "Các cơ quan có thẩm quyền giải quyết tranh chấp lao động cá nhân bao gồm: hòa giải viên lao động, Hội đồng trọng tài lao động và Tòa án nhân dân [1]. \n\nTrình tự giải quyết tranh chấp lao động cá nhân được quy định cụ thể cho từng cơ quan và trường hợp như sau:\n\n- **Thủ tục hòa giải của hòa giải viên lao động**: \n  - Là thủ tục **bắt buộc phải thực hiện trước** khi yêu cầu Hội đồng trọng tài hoặc Tòa án giải quyết, trừ các trường hợp không bắt buộc qua hòa giải như tranh chấp về xử lý kỷ luật sa thải, đơn phương chấm dứt hợp đồng, bồi thường thiệt hại, trợ cấp khi chấm dứt hợp đồng, bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp, v.v. [7]\n  - Thời hạn kết thúc việc hòa giải là **05 ngày làm việc** kể từ ngày hòa giải viên nhận được yêu cầu [7].\n  - Tại phiên họp hòa giải phải có mặt hai bên tranh chấp (có thể ủy quyền) [7]. Hòa giải viên hướng dẫn, hỗ trợ các bên thương lượng hoặc đưa ra phương án hòa giải [7].\n  - Nếu thành công, lập biên bản hòa giải thành [7]. Nếu không thành công, các bên không chấp nhận phương án hoặc một bên vắng mặt hợp lệ đến lần thứ hai không có lý do, lập biên bản hòa giải không thành [7].\n  - Bản sao biên bản phải được gửi cho các bên trong thời hạn **01 ngày làm việc** kể từ ngày lập [7].\n\n- **Giải quyết bởi Hội đồng trọng tài lao động**: \n  - Được áp dụng khi các bên đồng thuận yêu cầu (trong trường hợp không bắt buộc hòa giải, hết thời hạn hòa giải mà không tiến hành, hòa giải không thành, hoặc một bên không thực hiện biên bản hòa giải thành) [3, 7].\n  - Các bên không được đồng thời yêu cầu Tòa án giải quyết khi đã yêu cầu Hội đồng trọng tài [3].\n  - Ban trọng tài lao động phải được thành lập trong thời hạn **07 ngày làm việc** kể từ ngày nhận được yêu cầu [3].\n  - Ban trọng tài phải ra quyết định giải quyết tranh chấp và gửi cho các bên trong thời hạn **30 ngày** kể từ ngày thành lập [3].\n\n- **Giải quyết bởi Tòa án nhân dân**: \n  - Được quyền yêu cầu trực tiếp đối với các tranh chấp không bắt buộc qua hòa giải, hoặc khi hết thời hạn mà Ban trọng tài không được thành lập/không ra quyết định, khi một bên không thi hành quyết định của Ban trọng tài, hoặc khi các bên lựa chọn phương thức Tòa án sau khi hòa giải không thành [3, 7].\n\n- **Thời hiệu yêu cầu giải quyết** (tính từ ngày phát hiện ra hành vi bị cho là vi phạm quyền và lợi ích hợp pháp):\n  - Yêu cầu hòa giải viên lao động: **06 tháng** [5].\n  - Yêu cầu Hội đồng trọng tài lao động: **09 tháng** [5].\n  - Yêu cầu Tòa án: **01 năm** [5].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "generate_ms": 2910,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    },
+    {
+      "id": "gr_g05",
+      "pair_id": "gr_om_dau_tong_quan",
+      "question": "Chế độ ốm đau theo Luật Bảo hiểm xã hội 2024 gồm những nội dung gì: điều kiện, thời gian, mức hưởng và dưỡng sức?",
+      "as_of_date": "2026-11-10",
+      "temporal_kind": "global",
+      "expected_behavior": "answer",
+      "has_gold": true,
+      "multi_clause": true,
+      "retrieve_ms": 0,
+      "arms": {
+        "pre_filter": {
+          "context": {
+            "gold_rank": 8,
+            "clause_ranks": [
+              7,
+              8,
+              5,
+              2
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": 8,
+            "clause_ranks": [
+              7,
+              8,
+              5,
+              2
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 964,
+          "answer": "Chế độ ốm đau theo Luật Bảo hiểm xã hội bao gồm điều kiện hưởng khi nghỉ điều trị bệnh/tai nạn hoặc chăm sóc con dưới **07 tuổi** ốm [7], thời gian hưởng từ **30 đến 70 ngày/năm** đối với bản thân [8] (hoặc **15 đến 20 ngày/năm** đối với chăm sóc con ốm [9]), mức hưởng thông thường bằng **75%** tiền lương đóng bảo hiểm xã hội [5], và chế độ dưỡng sức sau ốm đau từ **05 đến 10 ngày** với mức hưởng **30%** mức tham chiếu/ngày (áp dụng tại thời điểm tra cứu ngày **10/11/2026**) [2].\n\nChi tiết từng nội dung như sau:\n\n### 1. Điều kiện hưởng chế độ ốm đau [7]\nNgười lao động được hưởng chế độ ốm đau khi nghỉ việc trong các trường hợp:\n- Điều trị khi mắc bệnh (không phải bệnh nghề nghiệp) [7].\n- Điều trị khi bị tai nạn (không phải tai nạn lao động) hoặc bị tai nạn trên tuyến đường đi/về từ nơi ở đến nơi làm việc trong thời gian và lộ trình hợp lý [7].\n- Điều trị, phục hồi chức năng lao động khi thương tật, bệnh tật tái phát do tai nạn lao động, bệnh nghề nghiệp hoặc tai nạn trên đường đi làm/về [7].\n- Hiến, lấy, ghép mô, bộ phận cơ thể người [7].\n- Chăm sóc con dưới **07 tuổi** bị ốm đau [7].\n\n*Trường hợp không được hưởng [7]:* Tự gây thương tích/tổn hại sức khỏe; sử dụng chất ma túy (trừ thuốc có chứa tiền chất do bác sĩ chỉ định); thời gian nghỉ lần đầu điều trị tai nạn lao động, bệnh nghề nghiệp; hoặc thời gian nghỉ ốm trùng với thời gian nghỉ phép năm, nghỉ việc riêng, nghỉ thai sản, dưỡng sức... [7].\n\n### 2. Thời gian hưởng chế độ ốm đau [8], [9]\nThời gian hưởng được tính theo ngày làm việc (không kể ngày nghỉ lễ, tết, ngày nghỉ hằng tuần) [8], [9]:\n\n- **Đối với ốm đau của bản thân [8]:**\n  - *Làm việc trong điều kiện bình thường:* Hưởng **30 ngày** (nếu đóng BHXH dưới **15 năm**); **40 ngày** (đóng từ **15 năm đến dưới 30 năm**); **60 ngày** (đóng từ **30 năm trở lên**) [8].\n  - *Làm nghề/công việc nặng nhọc, độc hại, nguy hiểm (hoặc đặc biệt nặng nhọc, độc hại, nguy hiểm) hoặc ở vùng đặc biệt khó khăn:* Hưởng **40 ngày** (dưới **15 năm**); **50 ngày** (từ **15 năm đến dưới 30 năm**); **70 ngày** (từ **30 năm trở lên**) [8].\n  - *Mắc bệnh cần chữa trị dài ngày:* Hết thời hạn hưởng tối đa nêu trên mà vẫn tiếp tục điều trị thì được hưởng tiếp chế độ ốm đau với mức hưởng thấp hơn [8].\n- **Đối với chăm sóc con ốm đau (cho mỗi con trong một năm) [9]:**\n  - Tối đa **20 ngày** nếu con dưới **03 tuổi** [9].\n  - Tối đa **15 ngày** nếu con từ **đủ 03 tuổi đến dưới 07 tuổi** [9].\n\n### 3. Mức hưởng trợ cấp ốm đau [3], [5]\n- **Mức hưởng thông thường và chăm sóc con ốm:** Bằng **75%** tiền lương làm căn cứ đóng BHXH của tháng gần nhất trước khi nghỉ [5]. \n  - Công thức tính 1 ngày: `(Tiền lương đóng BHXH / 24 ngày) x 75%` [3].\n  - Trường hợp nghỉ không trọn ngày: Nghỉ dưới **nửa ngày** tính là **nửa ngày**; từ **nửa ngày đến dưới 01 ngày** tính là **01 ngày** [5].\n- **Mức hưởng đối với bệnh cần chữa trị dài ngày (khi đã hết thời hạn tối đa thông thường) [5]:**\n  - Bằng **65%** tiền lương đóng BHXH nếu đã đóng BHXH bắt buộc từ **đủ 30 năm trở lên** [5].\n  - Bằng **55%** nếu đã đóng BHXH bắt buộc từ **đủ 15 năm đến dưới 30 năm** [5].\n  - Bằng **50%** nếu đã đóng BHXH bắt buộc dưới **15 năm** [5].\n\n### 4. Dưỡng sức, phục hồi sức khỏe sau khi ốm đau [2], [4], [6]\n- **Điều kiện hưởng:** Người lao động đã nghỉ hưởng chế độ ốm đau từ **đủ 30 ngày trở lên** trong một năm, trong vòng **30 ngày** kể từ ngày hết thời gian nghỉ ốm mà sức khỏe chưa phục hồi [2], [4]. *(Lưu ý: Không áp dụng nếu người lao động đang trong thời gian nghỉ hằng năm, nghỉ việc riêng, nghỉ không hưởng lương hoặc không nghỉ việc [4]).*\n- **Thời gian nghỉ tối đa trong một năm** (tính cả ngày nghỉ lễ, tết, nghỉ hằng tuần) [2]:\n  - **10 ngày:** Đối với người chưa phục hồi sức khỏe sau ốm đau do mắc bệnh cần chữa trị dài ngày [2].\n  - **07 ngày:** Đối với người chưa phục hồi sức khỏe sau ốm đau do phải phẫu thuật [2].\n  - **05 ngày:** Đối với các trường hợp khác [2].\n- **Mức hưởng:** **30%** mức tham chiếu cho một ngày nghỉ [2].\n- **Thời hạn giải quyết:** Trong **07 ngày làm việc** kể từ ngày người lao động nghỉ dưỡng sức, người sử dụng lao động nộp danh sách cho cơ quan BHXH [6]. Cơ quan BHXH giải quyết trong thời hạn **07 ngày làm việc** kể từ ngày nhận đủ danh sách [6].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash",
+          "generate_ms": 26016,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        },
+        "agentic": {
+          "context": {
+            "gold_rank": 8,
+            "clause_ranks": [
+              7,
+              8,
+              5,
+              2
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "context_llm": {
+            "gold_rank": 8,
+            "clause_ranks": [
+              7,
+              8,
+              5,
+              2
+            ],
+            "gold_coverage": 1.0,
+            "gold": true,
+            "distractor": false,
+            "clean": true,
+            "n_chunks": 9
+          },
+          "retrieve_ms": 920,
+          "agent_steps": [],
+          "answer": "Chế độ ốm đau bao gồm quyền lợi nghỉ điều trị bản thân ốm đau/tai nạn hoặc chăm sóc con dưới **07 tuổi** bị ốm, với thời gian hưởng tối đa từ **30** đến **70 ngày** đối với bản thân (hoặc **15** đến **20 ngày** khi chăm sóc con), mức hưởng thông thường bằng **75%** tiền lương làm căn cứ đóng BHXH và chế độ dưỡng sức phục hồi sức khỏe sau ốm đau bằng **30%** mức tham chiếu cho một ngày [2, 5, 7, 8, 9].\n\nNội dung chi tiết của chế độ ốm đau được quy định như sau:\n\n### 1. Điều kiện hưởng chế độ ốm đau\nNgười lao động được hưởng chế độ ốm đau khi nghỉ việc thuộc một trong các trường hợp [7]:\n- Điều trị khi mắc bệnh (không phải bệnh nghề nghiệp) [7].\n- Điều trị khi bị tai nạn (không phải tai nạn lao động) hoặc tai nạn khi đi từ nơi ở đến nơi làm việc và ngược lại theo tuyến đường, thời gian hợp lý [7].\n- Điều trị, phục hồi chức năng lao động khi thương tật, bệnh tật tái phát do tai nạn lao động, bệnh nghề nghiệp hoặc tai nạn trên đường đi làm/về nhà hợp lý [7].\n- Hiến, lấy, ghép mô, bộ phận cơ thể người [7].\n- Chăm sóc con dưới **07 tuổi** bị ốm đau [7].\n\n*Lưu ý:* Người lao động **không được hưởng** chế độ ốm đau nếu tự gây thương tích/tổn hại sức khỏe; sử dụng ma túy, tiền chất trái quy định; trong thời gian điều trị lần đầu do tai nạn lao động, bệnh nghề nghiệp; hoặc thời gian nghỉ trùng với nghỉ phép hằng năm, nghỉ hưởng nguyên lương khác, nghỉ thai sản, dưỡng sức [7].\n\n---\n\n### 2. Thời gian hưởng chế độ ốm đau\nThời gian hưởng được tính theo **ngày làm việc** (không kể ngày nghỉ lễ, tết, ngày nghỉ hằng tuần) [3, 8, 9]:\n\n- **Đối với bản thân người lao động ốm đau** [8]:\n  - *Làm việc trong điều kiện bình thường:* Được hưởng **30 ngày** (nếu đóng BHXH dưới **15 năm**); **40 ngày** (từ đủ **15 năm** đến dưới **30 năm**); **60 ngày** (từ đủ **30 năm** trở lên) [8].\n  - *Làm nghề, công việc nặng nhọc, độc hại, nguy hiểm (hoặc đặc biệt nặng nhọc, độc hại, nguy hiểm hoặc ở vùng đặc biệt khó khăn):* Được hưởng **40 ngày** (nếu đóng BHXH dưới **15 năm**); **50 ngày** (từ đủ **15 năm** đến dưới **30 năm**); **70 ngày** (từ đủ **30 năm** trở lên) [8].\n  - *Trường hợp mắc bệnh cần chữa trị dài ngày:* Hết thời hạn hưởng tối đa nêu trên mà vẫn tiếp tục điều trị thì được hưởng tiếp chế độ ốm đau với mức hưởng thấp hơn [8].\n- **Đối với trường hợp chăm sóc con ốm đau** [9]:\n  - Tối đa **20 ngày/năm** cho mỗi con đối với con dưới **03 tuổi** [9].\n  - Tối đa **15 ngày/năm** cho mỗi con đối với con từ đủ **03 tuổi** đến dưới **07 tuổi** [9].\n\n---\n\n### 3. Mức hưởng trợ cấp ốm đau\n- **Mức hưởng thông thường (ốm ngắn ngày, chăm sóc con ốm):** Bằng **75%** tiền lương làm căn cứ đóng BHXH của tháng gần nhất trước khi nghỉ [5].\n- **Mức hưởng khi điều trị bệnh cần chữa trị dài ngày (sau khi đã hết thời hạn tối đa):**\n  - **65%** tiền lương đóng BHXH nếu đã đóng BHXH bắt buộc từ đủ **30 năm** trở lên [3, 5].\n  - **55%** tiền lương đóng BHXH nếu đã đóng BHXH bắt buộc từ đủ **15 năm** đến dưới **30 năm** [3, 5].\n  - **50%** tiền lương đóng BHXH nếu đã đóng BHXH bắt buộc dưới **15 năm** [3, 5].\n- **Quy tắc tính ngày:** Mức hưởng **01 ngày** = (Tiền lương đóng BHXH / **24 ngày**) x Tỷ lệ hưởng (%) [3, 5]. Trường hợp nghỉ việc dưới nửa ngày tính là **nửa ngày**; từ nửa ngày đến dưới một ngày tính là **01 ngày** [5].\n\n---\n\n### 4. Dưỡng sức, phục hồi sức khỏe sau khi ốm đau\n- **Điều kiện hưởng:** Người lao động đã nghỉ việc hưởng chế độ ốm đau từ đủ **30 ngày** trở lên trong một năm, trong khoảng thời gian **30 ngày** kể từ ngày hết thời gian nghỉ ốm đau mà sức khỏe chưa phục hồi [2, 4].\n- **Thời gian nghỉ tối đa trong một năm (từ 01/01 đến 31/12):**\n  - **10 ngày** đối với sức khỏe chưa phục hồi sau thời gian ốm đau do mắc bệnh cần chữa trị dài ngày [2].\n  - **07 ngày** đối với sức khỏe chưa phục hồi sau thời gian ốm đau do phải phẫu thuật [2].\n  - **05 ngày** đối với các trường hợp khác [2].\n  *(Thời gian nghỉ dưỡng sức tính liên tục, bao gồm cả ngày nghỉ lễ, tết, ngày nghỉ hằng tuần)* [2].\n- **Mức hưởng:** Bằng **30%** mức tham chiếu cho **01 ngày** nghỉ [2].\n- **Thời hạn giải quyết:** NSDLĐ lập danh sách nộp cho cơ quan BHXH trong **07 ngày làm việc** kể từ ngày NLĐ nghỉ dưỡng sức; cơ quan BHXH có trách nhiệm giải quyết trong **07 ngày làm việc** kể từ ngày nhận danh sách [6].",
+          "used_llm": "gemini",
+          "model": "gemini-3.5-flash",
+          "generate_ms": 23375,
+          "score": {
+            "correct": true,
+            "missing": [],
+            "forbidden_present": [],
+            "wrong_verdict": false
+          }
+        }
+      },
+      "degraded": []
+    }
+  ],
+  "summary": {
+    "overall": {
+      "pre_filter": {
+        "n": 16,
+        "context_gold": 0.125,
+        "context_gold_coverage": 0.5572916666666667,
+        "context_distractor": 0.0,
+        "context_clean": 0.125,
+        "avg_chunks": 9.0,
+        "llm_context_gold": 0.125,
+        "llm_context_gold_coverage": 0.5572916666666667,
+        "recall_at_1": 0.0,
+        "recall_at_3": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_8": 0.125,
+        "mrr": 0.016741071428571428,
+        "multi_coverage_at_3": 0.3125,
+        "multi_coverage_at_5": 0.34895833333333337,
+        "multi_coverage_at_8": 0.4947916666666667,
+        "n_multi": 16,
+        "retrieve_ms_p50": 926.0,
+        "retrieve_ms_p95": 1087.0,
+        "answer_accuracy": 0.4375,
+        "e2e_ms_p50": 9164.0,
+        "e2e_ms_p95": 27943.0
+      },
+      "agentic": {
+        "n": 16,
+        "context_gold": 0.1875,
+        "context_gold_coverage": 0.609375,
+        "context_distractor": 0.0,
+        "context_clean": 0.1875,
+        "avg_chunks": 9.6875,
+        "llm_context_gold": 0.1875,
+        "llm_context_gold_coverage": 0.609375,
+        "recall_at_1": 0.0,
+        "recall_at_3": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_8": 0.125,
+        "mrr": 0.02242288961038961,
+        "multi_coverage_at_3": 0.3125,
+        "multi_coverage_at_5": 0.34895833333333337,
+        "multi_coverage_at_8": 0.4947916666666667,
+        "n_multi": 16,
+        "retrieve_ms_p50": 2307.0,
+        "retrieve_ms_p95": 19935.0,
+        "answer_accuracy": 0.375,
+        "e2e_ms_p50": 11360.0,
+        "e2e_ms_p95": 37459.0
+      }
+    },
+    "by_kind": {
+      "change": {
+        "pre_filter": {
+          "n": 11,
+          "context_gold": 0.0,
+          "context_gold_coverage": 0.5,
+          "context_distractor": 0.0,
+          "context_clean": 0.0,
+          "avg_chunks": 9.0,
+          "llm_context_gold": 0.0,
+          "llm_context_gold_coverage": 0.5,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "recall_at_8": 0.0,
+          "mrr": 0.0,
+          "multi_coverage_at_3": 0.3181818181818182,
+          "multi_coverage_at_5": 0.3181818181818182,
+          "multi_coverage_at_8": 0.4090909090909091,
+          "n_multi": 11,
+          "retrieve_ms_p50": 926.0,
+          "retrieve_ms_p95": 1087.0,
+          "answer_accuracy": 0.2727272727272727,
+          "e2e_ms_p50": 10609.0,
+          "e2e_ms_p95": 27943.0
+        },
+        "agentic": {
+          "n": 11,
+          "context_gold": 0.0,
+          "context_gold_coverage": 0.5,
+          "context_distractor": 0.0,
+          "context_clean": 0.0,
+          "avg_chunks": 9.363636363636363,
+          "llm_context_gold": 0.0,
+          "llm_context_gold_coverage": 0.5,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "recall_at_8": 0.0,
+          "mrr": 0.0,
+          "multi_coverage_at_3": 0.3181818181818182,
+          "multi_coverage_at_5": 0.3181818181818182,
+          "multi_coverage_at_8": 0.4090909090909091,
+          "n_multi": 11,
+          "retrieve_ms_p50": 3410.0,
+          "retrieve_ms_p95": 15983.0,
+          "answer_accuracy": 0.18181818181818182,
+          "e2e_ms_p50": 8633.0,
+          "e2e_ms_p95": 37459.0
+        }
+      },
+      "global": {
+        "pre_filter": {
+          "n": 5,
+          "context_gold": 0.4,
+          "context_gold_coverage": 0.6833333333333333,
+          "context_distractor": 0.0,
+          "context_clean": 0.4,
+          "avg_chunks": 9.0,
+          "llm_context_gold": 0.4,
+          "llm_context_gold_coverage": 0.6833333333333333,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "recall_at_8": 0.4,
+          "mrr": 0.05357142857142857,
+          "multi_coverage_at_3": 0.3,
+          "multi_coverage_at_5": 0.41666666666666663,
+          "multi_coverage_at_8": 0.6833333333333333,
+          "n_multi": 5,
+          "retrieve_ms_p50": 936.0,
+          "retrieve_ms_p95": 964.0,
+          "answer_accuracy": 0.8,
+          "e2e_ms_p50": 4130.0,
+          "e2e_ms_p95": 26980.0
+        },
+        "agentic": {
+          "n": 5,
+          "context_gold": 0.6,
+          "context_gold_coverage": 0.85,
+          "context_distractor": 0.0,
+          "context_clean": 0.6,
+          "avg_chunks": 10.4,
+          "llm_context_gold": 0.6,
+          "llm_context_gold_coverage": 0.85,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "recall_at_8": 0.4,
+          "mrr": 0.07175324675324675,
+          "multi_coverage_at_3": 0.3,
+          "multi_coverage_at_5": 0.41666666666666663,
+          "multi_coverage_at_8": 0.6833333333333333,
+          "n_multi": 5,
+          "retrieve_ms_p50": 2307.0,
+          "retrieve_ms_p95": 19935.0,
+          "answer_accuracy": 0.8,
+          "e2e_ms_p50": 18656.0,
+          "e2e_ms_p95": 24295.0
+        }
+      }
+    }
+  }
+}

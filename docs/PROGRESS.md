@@ -2,6 +2,9 @@
 
 Chi tiết đầy đủ: `CLAUDE.md` / `AGENTS.md` mục "Trạng thái hiện tại", và `AGENTS.md` của thư mục chung `01-ai-engineering`.
 
+## Trạng thái (2026-11-13)
+- Cổng phạm vi: LLM quyết (`_normalize_query`), cosine là lớp dự phòng ở generator. Trên câu LLM trả lời được: 0 chặn nhầm, 0 lọt (55 câu bẫy + 208 gold). 45/263 lượt gọi Gemini lỗi 429/503 — khi đó chỉ còn prompt trả lời + cosine. Hết mọi LLM ⇒ báo "không có LLM", không trích nguyên văn nữa. Chưa commit, chưa đo đầu cuối (accuracy legal_qa_200) sau thay đổi.
+
 ## Trạng thái (2026-11-11)
 - Nhánh đang mở: `fix/oos-fallback-model-verdict-gold` (đồng bộ origin) với 52 file thay đổi chưa commit (session khác).
 - **Local dùng Gemini** từ 09/11 (FPT key 401): flash-lite, `gemini-embedding-001`, collection `documind_legal_gemini001` (1249 đoạn, fingerprint `5ce81d96ccb9`), reranker tắt.

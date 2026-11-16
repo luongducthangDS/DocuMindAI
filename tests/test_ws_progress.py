@@ -6,13 +6,14 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 
-def _run_turn(payload: dict) -> list:
+def _run_turn(payload: dict, scope: str | None = "in_scope") -> list:
+    """`scope`: nhãn LLM giả của bước chuẩn hoá (None = LLM hỏng). Không gọi LLM thật."""
     from src.api.routes import query as query_route
 
     async def noop():
         return None
 
-    async def fake_stream(query, chunks, as_of_date=None):
+    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None):
         for tok in ("Mức lương ", "5.310.000 đồng [1]"):
             yield tok
 
@@ -20,6 +21,7 @@ def _run_turn(payload: dict) -> list:
     app.include_router(query_route.router)
     frames = []
     with patch("src.api.main.ensure_rag_initialized", noop), \
+         patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, scope)), \
          patch("src.rag.retriever.retrieve_with_context", return_value=["c1", "c2"]), \
          patch.object(query_route, "stream_answer", fake_stream), \
          patch.object(query_route, "_cited_sources", return_value=[{"index": 1}]):
@@ -51,6 +53,33 @@ def test_progress_steps_are_sent_in_order_when_requested():
     assert json.loads(frames[-1]) == {"done": True, "sources": [{"index": 1}], "degraded": []}
 
 
+def test_cue_answer_mode_reaches_the_websocket_stream():
+    """WS không chạy router: nhãn khuôn trả lời (table_lookup/calculate) phải truyền vào stream_answer."""
+    from src.api.routes import query as query_route
+
+    seen = {}
+
+    async def noop():
+        return None
+
+    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None):
+        seen["answer_mode"] = answer_mode
+        yield "4.730.000 đồng [1]"
+
+    app = FastAPI()
+    app.include_router(query_route.router)
+    with patch("src.api.main.ensure_rag_initialized", noop), \
+         patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, "in_scope")), \
+         patch("src.rag.retriever.retrieve_with_context", return_value=["c1"]), \
+         patch.object(query_route, "stream_answer", fake_stream), \
+         patch.object(query_route, "_cited_sources", return_value=[{"index": 1}]):
+        with TestClient(app).websocket_connect(f"/api/v1/ws/t-{uuid.uuid4().hex[:12]}") as ws:
+            ws.send_json({"query": "Mức lương tối thiểu vùng II là bao nhiêu?"})
+            while '"done"' not in (ws.receive().get("text") or ""):
+                pass
+    assert seen["answer_mode"] == "table_lookup"
+
+
 def test_agent_research_steps_and_passages_reach_the_stream():
     """Agentic RAG trên WS: bước "Tìm thêm" nằm giữa lọc hiệu lực và tổng hợp; đoạn agent tìm thêm vào stream_answer."""
     import json
@@ -59,7 +88,7 @@ def test_agent_research_steps_and_passages_reach_the_stream():
 
     seen = {}
 
-    async def fake_stream(query, chunks, as_of_date=None):
+    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None):
         seen["chunks"] = chunks
         yield "ok [1]"
 
@@ -75,6 +104,7 @@ def test_agent_research_steps_and_passages_reach_the_stream():
 
     frames = []
     with patch("src.api.main.ensure_rag_initialized", noop), \
+         patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, "in_scope")), \
          patch("src.rag.retriever.retrieve_with_context", return_value=["c1"]), \
          patch("src.agent.research.research", fake_research), \
          patch.object(query_route, "stream_answer", fake_stream), \
@@ -112,18 +142,32 @@ def test_ws_smalltalk_greeting():
     # Toàn bộ nội dung trả lời ghép lại
     text_content = "".join(f for f in frames if not f.startswith("{"))
     assert "DocuMind AI" in text_content
-    assert json.loads(frames[-1]) == {"done": True, "sources": [], "degraded": []}
+    assert json.loads(frames[-1]) == {"done": True, "sources": [], "degraded": [], "kind": "smalltalk"}
 
 
 def test_ws_smalltalk_chat_first():
-    """Người dùng nói muốn nói chuyện trước: phản hồi ấm áp, không bị ép vào khuôn 'chưa tìm thấy quy định'."""
+    """LLM gán nhãn chat_first: phản hồi ấm áp, không truy hồi, không gắn cờ "không tìm thấy"."""
     import json
 
-    frames = _run_turn({"query": "tôi chưa hỏi về công việc, tôi muốn nói chuyện trước", "progress": True})
+    frames = _run_turn({"query": "tôi chưa hỏi về công việc, tôi muốn nói chuyện trước", "progress": True},
+                       scope="chat_first")
     steps = [json.loads(f)["step"] for f in frames if f.startswith('{"step"')]
-    assert len(steps) == 1
-    assert steps[0]["label"] == "Phân loại câu hỏi"
+    assert [s["label"] for s in steps] == ["Phân tích câu hỏi", "Phân loại câu hỏi"]
     text_content = "".join(f for f in frames if not f.startswith("{"))
     assert "trò chuyện" in text_content.lower() or "thư thả" in text_content.lower()
-    assert json.loads(frames[-1]) == {"done": True, "sources": [], "degraded": []}
+    assert json.loads(frames[-1]) == {"done": True, "sources": [], "degraded": [], "kind": "smalltalk"}
 
+
+def test_ws_out_of_scope_refuses_without_retrieval():
+    """Ca 2026-11-13: "vấn đề tình cảm" từng chạy truy hồi rồi trích nguyên văn 3 biểu mẫu BHTN."""
+    import json
+
+    from src.agent.graph import _OUT_OF_SCOPE_ANSWER
+
+    frames = _run_turn({"query": "tôi có 1 số vấn đề về tình cảm, bạn hãy giúp tôi", "progress": True},
+                       scope="out_of_scope")
+    steps = [json.loads(f)["step"] for f in frames if f.startswith('{"step"')]
+    # Không có bước "Tìm kiếm tài liệu": dừng trước truy hồi.
+    assert [(s["label"], s["detail"]) for s in steps][1:] == [("Phân loại câu hỏi", "Ngoài phạm vi")]
+    assert "".join(f for f in frames if not f.startswith("{")) == _OUT_OF_SCOPE_ANSWER
+    assert json.loads(frames[-1]) == {"done": True, "sources": [], "degraded": [], "kind": "refused"}

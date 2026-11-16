@@ -20,6 +20,55 @@ chọn sai lần hai.
 
 ## Chọn công nghệ / kiến trúc
 
+### Cue intent `calculate`/`table_lookup` dựa trên dấu hiệu hình thức, chưa đo trên gold trước khi nối vào prompt (2026-11-16)
+- **Đã quyết:** `cue_intent` gắn nhãn `calculate` khi câu hỏi CÓ CHỮ SỐ (+ regex tên khoản trợ cấp), và `table_lookup` khi
+  câu hỏi chứa "tuổi nghỉ hưu" (hoặc "nghỉ hưu" + giới + năm). Nhãn này chèn khối "Phép tính/Bảng đã xác minh" kèm chỉ dẫn
+  BẮT BUỘC vào prompt, và `calculate` tốn thêm một lời gọi LLM trích dữ kiện.
+- **Sai ở đâu:** cả hai dấu hiệu đều không phải là "câu hỏi cần tính / cần tra một ô". Chữ số xuất hiện trong hầu hết câu
+  hỏi luật (số năm đóng, %, năm hiệu lực). "Tuổi nghỉ hưu" xuất hiện trong câu hỏi về trợ cấp hằng tháng, về điều kiện
+  hưởng lương hưu, về nghỉ hưu sớm/muộn. Đo trên gold sau khi đã nối xong: `calculate` bắt **16 câu** (legal_qa_200 +
+  multihop + graphrag), chỉ **1** là bài tính thật (`lh_m01`); 13 câu còn lại là hỏi thời hạn/điều kiện/danh mục chế độ.
+  `table_lookup` bắt 24 câu, **2 câu nhận số SAI** (`lh_t01` nghỉ hưu sớm do nặng nhọc, `mh_20` tuổi cao hơn cho chuyên
+  môn cao — bảng chỉ có dòng điều kiện bình thường), 9 câu chèn tuổi hưu vào câu không hỏi tuổi.
+- **Cái giá:** nếu không đo, mỗi câu sai nhận một khối số liệu "đã xác minh" trả lời một câu KHÁC — đúng loại lỗi "câu trả
+  lời sai có thẩm quyền" mà corpus/registry sinh ra để chặn; cộng thêm 13 lời gọi LLM vô ích mỗi lượt.
+- **Bài học:** cue nào dẫn tới khối số liệu bắt buộc/chi phí LLM thì phải đo precision trên toàn bộ gold TRƯỚC khi nối vào
+  prompt — cùng chuẩn với một intent mới. Dấu hiệu hình thức (có chữ số, có từ khoá) chỉ là ứng viên; dấu hiệu thật là
+  "câu hỏi đang hỏi đúng đại lượng mà khối chứa" (số tiền cụ thể → bài tính; một con số tuổi + năm/giới → ô bảng).
+- **Giờ làm thế nào:** `calculator.cue()` thêm cổng SỐ TIỀN (`\d … triệu|đồng|tr`) trước `detect` (detect giữ nguyên — router
+  LLM vẫn được gắn nhãn calculate và khối chỉ có công thức + dữ kiện thiếu). `tables.parse_query` chỉ tra tuổi khi câu HỎI
+  tuổi (`bao nhiêu tuổi`, `tuổi nào`, `ở/đến tuổi`, hoặc chủ đề "tuổi nghỉ hưu" + năm/giới) và loại hẳn câu nghỉ hưu
+  sớm/muộn; năm phải gắn với "nghỉ hưu" (năm của văn bản không tính). Đo lại: calculate 1/1 đúng, table_lookup 20 câu
+  toàn câu lương/đúng tuổi (còn `g2_b034` hỏi % nhưng có kèm tuổi — chấp nhận), multihop/graphrag 0 nhãn.
+
+### Phân xử phạm vi bằng regex, và để đường "hết LLM" trả lời mà không qua cổng nào (→ 2026-11-13)
+- **Đã quyết:** câu giao tiếp/ngoài phạm vi nhận diện bằng regex (`_CONV_PATTERNS`; bản sửa mục ngay dưới thêm mẫu
+  mở "tâm sự", "chia tay", "buồn chán"...); việc từ chối thật nằm ở prompt trả lời (rule 4). Đường WS không gọi
+  grader; reranker tắt nên ngưỡng điểm = 0; `_build_extractive_answer` trích top-3 khi LLM sập.
+- **Sai ở đâu:** phạm vi là bài toán ngữ nghĩa mở, regex sai cả hai chiều. Đo trên `data/eval/scope_questions.json`
+  (55 câu, `reports/scope_eval_scopeset.json`): regex bắt **2/25** câu ngoài phạm vi và chặn nhầm **4/20** câu hỏi
+  luật lẫn chuyện riêng ("chia tay xong nghỉ việc có trợ cấp thất nghiệp không", "bị trầm cảm… có hưởng chế độ ốm
+  đau không", "tâm sự: công ty nợ lương"). Còn khi LLM sập thì không còn gì phán đoán: mọi lớp chặn đều nằm trong LLM.
+- **Cái giá:** "tôi có 1 số vấn đề về tình cảm" → 40 s ở bước diễn giải (timeout 20 s × 3 cặp), rồi 3 biểu mẫu BHTN
+  trích nguyên văn như một câu trả lời có thẩm quyền; "hi" mang nhãn "Không tìm thấy trong dữ liệu".
+- **Bài học:** regex chỉ cho dạng đóng (PII, số hiệu, `[N]`, lời chào nguyên câu). Phán đoán ngữ nghĩa giao LLM; mọi
+  đường trả lời — kể cả đường suy giảm — phải qua một cổng tất định không phụ thuộc LLM.
+- **Giờ làm thế nào:** `graph._normalize_query` = một lời gọi trả `{query, scope}` (gộp thêm dấu + diễn giải); regex
+  chỉ còn lời chào nguyên câu; `scope` ngoài phạm vi/giao tiếp ⇒ trả lời soạn sẵn, không truy hồi (REST lẫn WS).
+  Generator chặn cosine < HOPELESS trước LLM trên mọi đường. Hết mọi LLM thì hệ thống KHÔNG trả lời: báo "không kết nối
+  được LLM" (`llm_unavailable`) — bỏ hẳn trích nguyên văn (user quyết 13/11: không LLM thì không có ai đọc đoạn trích).
+  LLM trên cùng 55 câu: 54/55, 0 lọt, 0 chặn nhầm (1 `llm_failed` → vẫn đi tra cứu).
+  Trên 208 câu gold: 164 câu LLM trả lời được đều đúng nhãn (regex: 0/9 câu ngoài phạm vi); 44 câu `llm_failed`
+  thành chuỗi vì 429/503 — cổng LLM chỉ mạnh khi nhà cung cấp còn sống, nên lớp cosine vẫn phải có.
+
+### Đặt timeout 6 s cho lời gọi phân loại theo con số "flash-lite ~0.7 s" thay vì đo (2026-11-13)
+- **Đã làm:** Claude đặt `_NORMALIZE_TIMEOUT_S = 6` dựa trên độ trễ ghi trong CLAUDE.md, một model duy nhất.
+- **Sai ở đâu:** timeout là lỗi "cả model" ⇒ cooldown 120 s trên mọi key (`generator._error_kind`). Lượt gọi nguội
+  của flash-lite đo được 8–10 s ⇒ lượt eval đầu: 2 câu đúng rồi 53 câu `llm_failed` ở 0 s.
+- **Cái giá:** một lượt eval bỏ; suýt đọc thành "LLM không phân loại được".
+- **Bài học:** timeout trên critical path đặt theo phân phối độ trễ đo được, và phải biết timeout kéo theo cơ chế gì.
+- **Giờ làm thế nào:** 12 s + model dự phòng (judge rồi generation models). Đo cùng lượt: p50 2,6 s, p95 7,4 s.
+
 ### WebSocket chat endpoint bỏ qua router, ép lời chào và câu giao tiếp vào pipeline RAG 4 bước (2026-11-13)
 - **Đã quyết:** Thêm `websocket_stream` để stream token trực tiếp cho UI web mà không đi qua `run_agent` (tránh overhead LangGraph).
 - **Sai ở đâu:** `run_agent` (REST) có `router_node` và kiểm tra `_SMALLTALK_RE`, nhưng `websocket_stream` lại đâm thẳng vào `_normalize_query` (Gemini) -> `retrieve_with_context` -> `research` -> `stream_answer`. Mặt khác, router chỉ có regex cụt ngủn cho từ < 12 ký tự, câu như "tôi chưa hỏi về công việc, tôi muốn nói chuyện trước" bị trượt regex, gán thành `simple_qa` (fast-path <= 6 từ) rồi chạy RAG.

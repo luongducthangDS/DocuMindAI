@@ -258,6 +258,18 @@ def main() -> None:
         logger.warning("Nothing to ingest from {}", args.source_dir)
         return
 
+    # Bảng có cấu trúc (lương tối thiểu theo vùng, lộ trình tuổi nghỉ hưu) sinh NGAY Ở ĐÂY từ
+    # chính các chunk vừa dựng — runtime chỉ đọc data/tables/tables.json, không parse lại.
+    # File này phải commit (Docker COPY) giống data/graph/.
+    if clause_mode and per_doc:
+        from src.rag import tables
+
+        registry = tables.build(per_doc)
+        if args.dry_run:
+            logger.info("tables (dry-run): {} bảng — chưa ghi", len(registry["tables"]))
+        else:
+            logger.info("tables: {} bảng → {}", len(registry["tables"]), tables.write(registry))
+
     if args.dry_run:
         stored = []
         for doc_id, chunks in per_doc:

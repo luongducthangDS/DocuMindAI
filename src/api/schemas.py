@@ -96,7 +96,8 @@ class QueryResponse(BaseModel):
     grade_reason: str = ""
     compliance: ComplianceVerdict | None = None
     # Rỗng = đường đầy đủ. "dense_skipped": hết quota embed, chỉ BM25;
-    # "extractive_fallback": mọi cặp Gemini hỏng, trả lời là trích nguyên văn;
+    # "llm_unavailable": mọi LLM hỏng, câu trả lời là thông báo hệ thống không có LLM
+    #   (trước 2026-11-13: "extractive_fallback", trích nguyên văn);
     # "retriever_error": hybrid retriever ném lỗi, rơi về truy vấn vector trực tiếp.
     degraded: list[str] = []
 

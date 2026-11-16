@@ -1,0 +1,235 @@
+{
+ "version": 1,
+ "tables": [
+  {
+   "table_id": "muc_luong_toi_thieu",
+   "title": "Mức lương tối thiểu theo vùng",
+   "doc_id": "74-2024-ND-CP",
+   "so_hieu": "74/2024/NĐ-CP",
+   "dieu_khoan": "Điều 3 khoản 1",
+   "effective_from": "2024-07-01",
+   "effective_to": "2026-01-01",
+   "columns": [
+    "vung",
+    "thang_dong",
+    "gio_dong"
+   ],
+   "rows": [
+    {
+     "vung": "I",
+     "thang_dong": 4960000,
+     "gio_dong": 23800
+    },
+    {
+     "vung": "II",
+     "thang_dong": 4410000,
+     "gio_dong": 21200
+    },
+    {
+     "vung": "III",
+     "thang_dong": 3860000,
+     "gio_dong": 18600
+    },
+    {
+     "vung": "IV",
+     "thang_dong": 3450000,
+     "gio_dong": 16600
+    }
+   ],
+   "source_snippet": "Vùng I: mức lương tối thiểu tháng 4.960.000 đồng/tháng; mức lương tối thiểu giờ 23.800 đồng/giờ.\nVùng II: mức lương tối thiểu tháng 4.410.000 đồng/tháng; mức lương tối thiểu giờ 21.200 đồng/giờ.\nVùng III: mức lương tối thiểu tháng 3.860.000 đồng/tháng; mức lương tối thiểu giờ 18.600 đồng/giờ.\nVùng IV: mức lương tối thiểu tháng 3.450.000 đồng/tháng; mức lương tối thiểu giờ 16.600 đồng/giờ."
+  },
+  {
+   "table_id": "muc_luong_toi_thieu",
+   "title": "Mức lương tối thiểu theo vùng",
+   "doc_id": "293-2025-ND-CP",
+   "so_hieu": "293/2025/NĐ-CP",
+   "dieu_khoan": "Điều 3 khoản 1",
+   "effective_from": "2026-01-01",
+   "effective_to": "9999-12-31",
+   "columns": [
+    "vung",
+    "thang_dong",
+    "gio_dong"
+   ],
+   "rows": [
+    {
+     "vung": "I",
+     "thang_dong": 5310000,
+     "gio_dong": 25500
+    },
+    {
+     "vung": "II",
+     "thang_dong": 4730000,
+     "gio_dong": 22700
+    },
+    {
+     "vung": "III",
+     "thang_dong": 4140000,
+     "gio_dong": 20000
+    },
+    {
+     "vung": "IV",
+     "thang_dong": 3700000,
+     "gio_dong": 17800
+    }
+   ],
+   "source_snippet": "Vùng I: mức lương tối thiểu tháng 5.310.000 đồng/tháng; mức lương tối thiểu giờ 25.500 đồng/giờ.\nVùng II: mức lương tối thiểu tháng 4.730.000 đồng/tháng; mức lương tối thiểu giờ 22.700 đồng/giờ.\nVùng III: mức lương tối thiểu tháng 4.140.000 đồng/tháng; mức lương tối thiểu giờ 20.000 đồng/giờ.\nVùng IV: mức lương tối thiểu tháng 3.700.000 đồng/tháng; mức lương tối thiểu giờ 17.800 đồng/giờ."
+  },
+  {
+   "table_id": "tuoi_nghi_huu",
+   "title": "Lộ trình tuổi nghỉ hưu",
+   "doc_id": "135-2020-ND-CP",
+   "so_hieu": "135/2020/NĐ-CP",
+   "dieu_khoan": "Điều 4 khoản 2",
+   "effective_from": "2021-01-01",
+   "effective_to": "9999-12-31",
+   "columns": [
+    "gioi_tinh",
+    "nam",
+    "tuoi",
+    "thang"
+   ],
+   "rows": [
+    {
+     "gioi_tinh": "nam",
+     "nam": 2021,
+     "tuoi": 60,
+     "thang": 3
+    },
+    {
+     "gioi_tinh": "nam",
+     "nam": 2022,
+     "tuoi": 60,
+     "thang": 6
+    },
+    {
+     "gioi_tinh": "nam",
+     "nam": 2023,
+     "tuoi": 60,
+     "thang": 9
+    },
+    {
+     "gioi_tinh": "nam",
+     "nam": 2024,
+     "tuoi": 61,
+     "thang": 0
+    },
+    {
+     "gioi_tinh": "nam",
+     "nam": 2025,
+     "tuoi": 61,
+     "thang": 3
+    },
+    {
+     "gioi_tinh": "nam",
+     "nam": 2026,
+     "tuoi": 61,
+     "thang": 6
+    },
+    {
+     "gioi_tinh": "nam",
+     "nam": 2027,
+     "tuoi": 61,
+     "thang": 9
+    },
+    {
+     "gioi_tinh": "nam",
+     "tu_nam": 2028,
+     "tuoi": 62,
+     "thang": 0
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2021,
+     "tuoi": 55,
+     "thang": 4
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2022,
+     "tuoi": 55,
+     "thang": 8
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2023,
+     "tuoi": 56,
+     "thang": 0
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2024,
+     "tuoi": 56,
+     "thang": 4
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2025,
+     "tuoi": 56,
+     "thang": 8
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2026,
+     "tuoi": 57,
+     "thang": 0
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2027,
+     "tuoi": 57,
+     "thang": 4
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2028,
+     "tuoi": 57,
+     "thang": 8
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2029,
+     "tuoi": 58,
+     "thang": 0
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2030,
+     "tuoi": 58,
+     "thang": 4
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2031,
+     "tuoi": 58,
+     "thang": 8
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2032,
+     "tuoi": 59,
+     "thang": 0
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2033,
+     "tuoi": 59,
+     "thang": 4
+    },
+    {
+     "gioi_tinh": "nữ",
+     "nam": 2034,
+     "tuoi": 59,
+     "thang": 8
+    },
+    {
+     "gioi_tinh": "nữ",
+     "tu_nam": 2035,
+     "tuoi": 60,
+     "thang": 0
+    }
+   ],
+   "source_snippet": "Lao động nam — năm nghỉ hưu và tuổi nghỉ hưu: 2021: 60 tuổi 3 tháng; 2022: 60 tuổi 6 tháng; 2023: 60 tuổi 9 tháng; 2024: 61 tuổi; 2025: 61 tuổi 3 tháng; 2026: 61 tuổi 6 tháng; 2027: 61 tuổi 9 tháng; Từ năm 2028 trở đi: 62 tuổi.\nLao động nữ — năm nghỉ hưu và tuổi nghỉ hưu: 2021: 55 tuổi 4 tháng; 2022: 55 tuổi 8 tháng; 2023: 56 tuổi; 2024: 56 tuổi 4 tháng; 2025: 56 tuổi 8 tháng; 2026: 57 tuổi; 2027: 57 tuổi 4 tháng; 2028: 57 tuổi 8 tháng; 2029: 58 tuổi; 2030: 58 tuổi 4 tháng; 2031: 58 tuổi 8 tháng; 2032: 59 tuổi; 2033: 59 tuổi 4 tháng; 2034: 59 tuổi 8 tháng; Từ năm 2035 trở đi: 60 tuổi."
+  }
+ ]
+}
