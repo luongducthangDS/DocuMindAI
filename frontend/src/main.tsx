@@ -10,6 +10,7 @@ interface Source {
   source_url: string;
   score: number;
   source?: string; // "user_upload" = tài liệu người dùng tải lên, không phải văn bản chính thức
+  verified?: boolean; // thẻ của khối bảng/phép tính đã xác minh — index âm, không có [N] trỏ tới
 }
 
 interface ThinkingStep {
@@ -550,7 +551,12 @@ function SourceCard({ src, msgIndex, idPrefix = "" }: { src: Source; msgIndex: n
   return (
     <div className="source-card" id={idPrefix + sourceDomId(msgIndex, src.index)}>
       <div className="source-header">
-        <span className="source-index">[{src.index}]</span>
+        {src.index > 0 && <span className="source-index">[{src.index}]</span>}
+        {src.verified && (
+          <span className="source-badge-verified" title="Số liệu trích từ registry lúc ingest, không qua LLM">
+            Số liệu đã xác minh
+          </span>
+        )}
         {isUpload && (
           <span className="source-badge-upload" title="Không phải văn bản pháp luật chính thức">
             Tài liệu người dùng

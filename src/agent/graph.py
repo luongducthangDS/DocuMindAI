@@ -34,7 +34,10 @@ from src.langfuse_otel import (
     start_trace,
     tracing_active,
 )
-from src.rag.generator import _cited_sources, generate_answer, stream_answer, trace_answer
+from src.rag.generator import (
+    _cited_sources, _merge_verified, generate_answer, recorded_verified_sources,
+    reset_verified_sources, start_verified_sources, stream_answer, trace_answer,
+)
 from src.rag.grader import grade_chunks
 from src.ingestion.manifest import corpus_earliest_point_in_time
 from src.rag.context import (
@@ -820,6 +823,9 @@ def answer_node(state: AgentState) -> dict:
         as_of_date=state.get("as_of_date") or "",
         time_out_of_range=bool(state.get("time_out_of_range")),
         earliest_covered=corpus_earliest_point_in_time(),
+        # Khối bảng/phép tính dựng từ câu GỐC: truy vấn đã bị reformulate mất dữ kiện
+        # ("đóng BHTN 5 năm" → "Cách tính tiền trợ cấp theo Điều 46").
+        block_query=state.get("original_query") or state["query"],
         **({"answer_mode": mode} if mode else {}),
     )
     latency = int((time.time() - t0) * 1000)
@@ -854,17 +860,23 @@ async def answer_node_async(state: AgentState) -> dict:
     chunks = state.get("retrieved_chunks", [])
     mode = _answer_mode(state)
     parts = []
-    async for token in stream_answer(
-        state["query"], chunks, as_of_date=state.get("as_of_date") or "",
-        **({"answer_mode": mode} if mode else {}),
-    ):
-        parts.append(token)
+    verified_token = start_verified_sources()
+    try:
+        async for token in stream_answer(
+            state["query"], chunks, as_of_date=state.get("as_of_date") or "",
+            block_query=state.get("original_query") or state["query"],
+            **({"answer_mode": mode} if mode else {}),
+        ):
+            parts.append(token)
+    finally:
+        verified = recorded_verified_sources()
+        reset_verified_sources(verified_token)
     answer = "".join(parts)
     latency = int((time.time() - t0) * 1000)
 
     return {
         "answer": answer,
-        "sources": _cited_sources(answer, chunks),
+        "sources": _merge_verified(_cited_sources(answer, chunks), verified),
         "latency_ms": latency,
         "messages": [AIMessage(content=answer)],
     }

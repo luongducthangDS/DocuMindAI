@@ -69,6 +69,9 @@ class SourceItem(BaseModel):
     score: float = 0.0
     # "user_upload" → UI gắn nhãn "Tài liệu người dùng"; rỗng/khác = corpus chính thức.
     source: str = ""
+    # Thẻ của khối bảng/phép tính đã xác minh (số lấy từ registry lúc ingest, không từ
+    # đoạn truy hồi). index = 0 vì không có [N] nào trỏ tới thẻ này.
+    verified: bool = False
 
 
 class ThinkingStep(BaseModel):

@@ -171,3 +171,39 @@ def test_ws_out_of_scope_refuses_without_retrieval():
     assert [(s["label"], s["detail"]) for s in steps][1:] == [("Phân loại câu hỏi", "Ngoài phạm vi")]
     assert "".join(f for f in frames if not f.startswith("{")) == _OUT_OF_SCOPE_ANSWER
     assert json.loads(frames[-1]) == {"done": True, "sources": [], "degraded": [], "kind": "refused"}
+
+
+def test_ws_done_sources_carry_the_verified_block_card():
+    """Số của khối đã xác minh đến từ registry, model có thể không trích [N]: thẻ nguồn vẫn phải ra."""
+    import json
+    import uuid
+
+    from src.api.routes import query as query_route
+
+    async def noop():
+        return None
+
+    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None):
+        yield "Vùng II là 4.730.000 đồng/tháng."
+
+    verified = [{"index": -1, "title": "Mức lương tối thiểu theo vùng",
+                 "dieu_header": "Điều 3 khoản 1", "verified": True}]
+
+    app = FastAPI()
+    app.include_router(query_route.router)
+    frames = []
+    with patch("src.api.main.ensure_rag_initialized", noop), \
+         patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, "in_scope")), \
+         patch("src.rag.retriever.retrieve_with_context", return_value=["c1"]), \
+         patch.object(query_route, "stream_answer", fake_stream), \
+         patch.object(query_route, "recorded_verified_sources", return_value=verified):
+        with TestClient(app).websocket_connect(f"/api/v1/ws/t-{uuid.uuid4().hex[:12]}") as ws:
+            ws.send_json({"query": "Mức lương tối thiểu vùng II là bao nhiêu?",
+                          "as_of_date": "2026-11-16"})
+            while True:
+                text = ws.receive().get("text")
+                frames.append(text)
+                if text and '"done"' in text:
+                    break
+    done = json.loads(frames[-1])
+    assert done["sources"] == verified

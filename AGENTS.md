@@ -132,7 +132,14 @@ từ chối khi câu hỏi ngoài phạm vi tài liệu đã nạp, và tra cứ
   Đo cue trên gold (2026-11-16): trước khi siết, `calculate` bắt 16 câu chỉ 1 đúng, `table_lookup` chèn số sai vào 2 câu + tuổi
   hưu vào 9 câu không hỏi tuổi (LESSONS 2026-11-16); sau siết `calculate` 1/1, `table_lookup` 20 câu toàn lương/đúng tuổi
   (1 câu `g2_b034` hỏi % nhưng có kèm tuổi), multihop/graphrag 0 nhãn. Khối bảng chèn theo `parse_query` chứ không theo nhãn.
-- Test suite: 848 passed (đo 2026-11-16; conftest ghim cả `fpt_models` về default). Test không gửi trace ra Langfuse/LangSmith
+  (3) **Nguồn của khối** (đo app local 2026-11-16): số của khối đến từ registry, Gemini có lượt trả lời đúng mà không trích [N]
+  (có lượt chép nguyên tiêu đề khối vào ngoặc) ⇒ `sources=[]`. Hai lần siết prompt không chặn được ở temperature 0 → sửa bằng
+  code: `generator._rewrite_verified_brackets`/`_rewrite_verified_stream` đổi ngoặc chứa số hiệu đoạn đã truy hồi thành `[N]`
+  (không khớp thì bỏ ngoặc giữ chữ), `_merge_verified` nối thẻ `verified` (index âm, từ `tables.source`/`calculator.sources`)
+  sau `_cited_sources`, khử trùng theo số hiệu; WS/answer_node_async ghi nhận qua contextvar (`start/recorded/reset_verified_sources`),
+  UI gắn nhãn "Số liệu đã xác minh". (4) Khối dựng từ câu GỐC (`block_query`, graph truyền `original_query`): sau
+  "Tìm lại với truy vấn khác", truy vấn mất dữ kiện ("đóng BHTN 5 năm") ⇒ khối ra "thiếu dữ kiện" dù người dùng đã nêu.
+- Test suite: 859 passed (đo 2026-11-16; conftest ghim cả `fpt_models` về default). Test không gửi trace ra Langfuse/LangSmith
   (`conftest.py::patch_settings` xoá key).
 
 **Stack:**

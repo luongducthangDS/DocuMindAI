@@ -448,7 +448,7 @@ class TestFallbackToRetrievalAnswer:
         }
         seen_chunks = []
 
-        async def fake_stream_answer(query, chunks, as_of_date=None):
+        async def fake_stream_answer(query, chunks, as_of_date=None, answer_mode=None, block_query=None):
             seen_chunks.append(chunks)
             yield "Trả lời [1]"
 
@@ -476,7 +476,7 @@ class TestFallbackToRetrievalAnswer:
         state = {"messages": [], "query": "câu hỏi", "retrieved_chunks": [], "steps": []}
         seen_chunks = []
 
-        async def fake_stream_answer(query, chunks, as_of_date=None):
+        async def fake_stream_answer(query, chunks, as_of_date=None, answer_mode=None, block_query=None):
             seen_chunks.append(chunks)
             yield "Trả lời [1]"
 

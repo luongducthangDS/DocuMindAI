@@ -267,6 +267,30 @@ def _version(formula_id: str, as_of: str) -> dict | None:
     return max(live, key=lambda f: f["effective_from"]) if live else None
 
 
+def sources(query: str, as_of: str) -> list[dict]:
+    """Thẻ nguồn cho công thức đã chọn — tất định, KHÔNG gọi lại LLM trích dữ kiện.
+
+    Căn cứ là `refs` viết tay trong FORMULAS (đã đối chiếu nguyên văn ở test_calculator);
+    thẻ này đảm bảo câu trả lời có nguồn bấm được kể cả khi khối tính chỉ còn phần công
+    thức (thiếu dữ kiện) và model không trích [N] nào.
+    """
+    as_of = as_of or date.today().isoformat()
+    out: list[dict] = []
+    for formula_id in detect(query or ""):
+        formula = _version(formula_id, as_of)
+        if not formula:
+            continue
+        out.append({
+            "index": 0,
+            "title": formula["title"],
+            "dieu_header": formula["refs"],
+            "doc_ids": list(formula["docs"]),
+            "score": 1.0,
+            "verified": True,
+        })
+    return out
+
+
 # ── Trích dữ kiện bằng LLM (chỉ chép số, không tính) ──────────────────────────
 
 _EXTRACT_PROMPT = """Trích xuất dữ kiện cho bài tính trợ cấp lao động từ câu hỏi dưới đây. \

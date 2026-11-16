@@ -20,6 +20,27 @@ chọn sai lần hai.
 
 ## Chọn công nghệ / kiến trúc
 
+### Khối "đã xác minh": định dạng trích dẫn cố sửa bằng prompt, và khối dựng từ truy vấn đã viết lại (2026-11-16)
+- **Đã quyết:** (a) model chép nguyên tiêu đề khối vào ngoặc (`[Bảng đã xác minh (nguồn: 293/2025/NĐ-CP, …)]`) →
+  `_cited_sources` không thấy `[N]` nên `sources=[]`; sửa bằng cách siết chỉ dẫn trong `_ANSWER_MODE_BLOCKS`. (b) Khối bảng/phép
+  tính dựng bên trong `generate_answer` từ tham số `query` — chính là truy vấn của state, đã có thể bị node reformulate ghi
+  đè sau khi grader chấm "không đủ".
+- **Sai ở đâu:** (a) temperature 0, hai lần siết prompt (thêm câu "chỉ dùng [N]" rồi bỏ ví dụ phản diện) đều không đổi hành
+  vi — model vẫn chép tiêu đề khối; đây là dạng trả lời không kiểm soát được bằng lời, thuộc về code. (b) Reformulate viết
+  lại câu cho truy hồi và làm rơi dữ kiện: "đã đóng BHTN 5 năm" → "Cách tính tiền trợ cấp … khi chấm dứt hợp đồng đúng
+  pháp luật"; bước trích dữ kiện nhận câu đó, trả về thiếu `thang_dong_bhtn`.
+- **Cái giá:** (a) câu trả lời đúng số 4.730.000 đồng nhưng UI không có thẻ nguồn nào — người dùng không bấm được vào căn cứ;
+  (b) cùng câu hỏi, lượt có reformulate trả lời "chưa cung cấp số tháng BHTN" và bày ra hai "trường hợp" thay vì 30.000.000
+  đồng — sai vì mất dữ kiện người dùng đã nêu, dễ bị đọc thành "hệ thống không tính được". Đo lại sau sửa: 30.000.000 đồng,
+  p50 4.5 s.
+- **Bài học:** (a) định dạng của thứ máy đọc (`[N]` đi vào `sources`) phải do code bảo đảm, prompt chỉ nên mô tả nội dung;
+  (b) khối "đã xác minh" là chứng từ về CÂU HỎI CỦA NGƯỜI DÙNG, nên mọi bước trích dữ kiện phải chạy trên câu gốc — truy vấn
+  truy hồi là biến thể do hệ thống viết, không thay thế được.
+- **Giờ làm thế nào:** `generator._rewrite_verified_brackets`/`_rewrite_verified_stream` (ngoặc chứa số hiệu đoạn đã truy hồi
+  → `[N]`, không khớp thì bỏ ngoặc giữ chữ), thẻ nguồn `verified` tất định nối sau `_cited_sources` (index âm, khử trùng theo
+  số hiệu) cho mọi đường (REST, `answer_node_async`, WS qua contextvar), UI gắn nhãn "Số liệu đã xác minh";
+  `generate_answer`/`stream_answer` nhận `block_query`, graph truyền `original_query`.
+
 ### Cue intent `calculate`/`table_lookup` dựa trên dấu hiệu hình thức, chưa đo trên gold trước khi nối vào prompt (2026-11-16)
 - **Đã quyết:** `cue_intent` gắn nhãn `calculate` khi câu hỏi CÓ CHỮ SỐ (+ regex tên khoản trợ cấp), và `table_lookup` khi
   câu hỏi chứa "tuổi nghỉ hưu" (hoặc "nghỉ hưu" + giới + năm). Nhãn này chèn khối "Phép tính/Bảng đã xác minh" kèm chỉ dẫn

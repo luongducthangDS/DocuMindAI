@@ -13,6 +13,7 @@ import re
 import secrets
 import threading
 import time
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from typing import AsyncIterator
@@ -199,6 +200,160 @@ def _cited_sources(answer: str, chunks: list[RetrievedChunk]) -> list[dict]:
     ]
 
 
+# ── Ngoặc chép tiêu đề khối đã xác minh → chỉ số đoạn ─────────────────────────
+
+# Model hay chép nguyên tiêu đề khối vào ngoặc vuông ("[Bảng đã xác minh (nguồn:
+# 293/2025/NĐ-CP, Điều 3 khoản 1, hiệu lực 01/01/2026)]"). _cited_sources chỉ đọc
+# [N] nên câu trả lời ĐÚNG số nhưng không có thẻ nguồn nào — đo trên app local
+# 2026-11-16, và hai lần siết prompt đều không chặn được ở temperature 0.
+# Sửa bằng code: ngoặc không phải chỉ số mà chứa số hiệu văn bản của một đoạn đã
+# truy hồi → thay bằng [N] của đoạn đó; chứa "đã xác minh" mà không khớp đoạn nào
+# → bỏ ngoặc, giữ chữ (căn cứ vẫn đọc được, chỉ không bấm vào đâu được).
+_BRACKET_SPAN_RE = re.compile(r"\[([^\[\]\n]{1,300})\]")
+_INDEX_SPAN_RE = re.compile(r"^\s*\d{1,2}(?:\s*,\s*\d{1,2})*\s*$")
+
+
+def _bracket_rewrite(span: str, chunks: list[RetrievedChunk]) -> str | None:
+    """None = giữ nguyên ngoặc."""
+    inner = span[1:-1]
+    if _INDEX_SPAN_RE.match(inner):
+        return None
+    for i, chunk in enumerate(chunks):
+        so_hieu = str(chunk.metadata.get("so_hieu") or "")
+        if so_hieu and so_hieu in inner:
+            return f"[{i + 1}]"
+    return inner if "đã xác minh" in inner else None
+
+
+def _tidy_after_bracket_removal(text: str) -> str:
+    text = re.sub(r" +([.,;:!?])", r"\1", text)
+    return re.sub(r"(?<=\S)[ \t]{2,}(?=\S)", " ", text)
+
+
+def _rewrite_verified_brackets(answer: str, chunks: list[RetrievedChunk]) -> str:
+    if not answer:
+        return answer
+    out = _BRACKET_SPAN_RE.sub(
+        lambda m: m.group(0) if (new := _bracket_rewrite(m.group(0), chunks)) is None else new,
+        answer,
+    )
+    return _tidy_after_bracket_removal(out)
+
+
+async def _rewrite_verified_stream(
+    tokens: AsyncIterator[str], chunks: list[RetrievedChunk]
+) -> AsyncIterator[str]:
+    """Bản streaming của `_rewrite_verified_brackets`: giữ một ngoặc tới khi thấy
+    `]` rồi mới quyết định — token đã gửi thì không rút lại được. Ngoặc dài quá
+    300 ký tự chưa đóng (không phải trích dẫn) thì nhả nguyên văn."""
+    buf = ""
+    async for token in tokens:
+        buf += token
+        while True:
+            i = buf.find("[")
+            if i < 0:
+                if buf:
+                    yield buf
+                    buf = ""
+                break
+            if i:
+                yield buf[:i]
+                buf = buf[i:]
+            j = buf.find("]")
+            if j < 0:
+                if len(buf) > 300:
+                    yield buf
+                    buf = ""
+                break
+            span = buf[: j + 1]
+            buf = buf[j + 1:]
+            new = _bracket_rewrite(span, chunks)
+            yield span if new is None else new
+    if buf:
+        yield buf
+
+
+# ── Nguồn cho khối đã xác minh ────────────────────────────────────────────────
+# Số trong khối bảng/phép tính đến từ registry chứ không từ đoạn được truy hồi, nên model
+# trả lời ĐÚNG mà có thể không trích [N] nào — đo trên app local 2026-11-16: câu lương
+# tối thiểu vùng II ra "4.730.000 đồng" với sources=[] vì Gemini không nêu chỉ số đoạn.
+# Thẻ nguồn của khối được ghi nhận tất định ở đây, không phụ thuộc model.
+
+_DOC_TOKEN_RE = re.compile(r"\b(\d{1,3})[-/]((?:19|20)\d{2})\b")
+
+
+def _doc_tokens(*values) -> set[str]:
+    """{'293/2025'} từ "293/2025/NĐ-CP", "74-2024-ND-CP", "45/2019/QH14" — để khử thẻ trùng."""
+    tokens: set[str] = set()
+    for value in values:
+        for number, year in _DOC_TOKEN_RE.findall(str(value or "")):
+            tokens.add(f"{number}/{year}")
+    return tokens
+
+
+def _table_source(query: str, as_of_date: str | None) -> list[dict]:
+    try:
+        from src.rag import tables
+
+        entry = tables.source(query, as_of_date or "")
+    except Exception as exc:  # thiếu thẻ nguồn không được làm hỏng câu trả lời
+        logger.warning("verified table source failed: {}", exc)
+        return []
+    return [entry] if entry else []
+
+
+def _calc_sources(query: str, as_of_date: str | None) -> list[dict]:
+    try:
+        from src.rag import calculator
+
+        return calculator.sources(query, as_of_date or "")
+    except Exception as exc:
+        logger.warning("verified calc sources failed: {}", exc)
+        return []
+
+
+def _merge_verified(sources: list[dict], extra: list[dict]) -> list[dict]:
+    """Nối thẻ nguồn của khối đã xác minh, bỏ thẻ trùng văn bản với nguồn đã được trích.
+
+    Thẻ verified đánh số âm (-1, -2…) vì không [N] nào trỏ tới chúng — số dương giữ
+    nguyên nghĩa "chỉ số đoạn trong prompt"."""
+    cited: set[str] = set()
+    for source in sources:
+        cited |= _doc_tokens(source.get("so_hieu"), source.get("title"))
+    kept = [
+        entry for entry in extra
+        if not (_doc_tokens(entry.get("so_hieu"), *(entry.get("doc_ids") or [])) & cited)
+    ]
+    return sources + [{**entry, "index": -(i + 1)} for i, entry in enumerate(kept)]
+
+
+# Đường streaming không trả nguồn theo token: route/answer_node ghi nhận thẻ của khối qua
+# contextvar, cùng cách degraded flags đi qua thread — set() bên trong generator chạy trên
+# context của người gọi nên `async for` đọc lại được sau khi luồng kết thúc.
+_verified_sources: ContextVar[list[dict] | None] = ContextVar(
+    "documind_verified_sources", default=None
+)
+
+
+def start_verified_sources():
+    """Mở danh sách thẻ cho một lượt; trả token — reset trong finally."""
+    return _verified_sources.set([])
+
+
+def recorded_verified_sources() -> list[dict]:
+    return list(_verified_sources.get() or [])
+
+
+def reset_verified_sources(token) -> None:
+    _verified_sources.reset(token)
+
+
+def _record_verified_sources(entries: list[dict]) -> None:
+    bucket = _verified_sources.get()
+    if bucket is not None:
+        bucket.extend(entries)
+
+
 # Mở đầu của mọi kiểu không trả lời: khuôn hỏi lại / ngoài phạm vi của _SYSTEM_PROMPT
 # (rule 4) và các câu từ chối viết sẵn trong generate_answer/stream_answer.
 # tests/test_trace_decisions.py giữ danh sách này khớp với các câu viết sẵn đó.
@@ -334,7 +489,9 @@ _ANSWER_MODE_BLOCKS = {
         "hiệu văn bản và ngày hiệu lực ghi trong khối — không thay bằng số nhớ được, không tự đổi "
         "đơn vị (đồng/tháng, đồng/giờ, tuổi + tháng). Khối chỉ trả lời đúng ô số liệu nó chứa; phần "
         "khác của câu hỏi vẫn trả lời theo văn bản tham chiếu kèm [N]. Nếu khối không có dòng cho "
-        "đúng đối tượng được hỏi, nói rõ bảng không có mức đó thay vì suy ra từ vùng/năm khác."
+        "đúng đối tượng được hỏi, nói rõ bảng không có mức đó thay vì suy ra từ vùng/năm khác. "
+        "Căn cứ của con số ghi trong câu (số hiệu văn bản + điều khoản); nguồn bấm được chỉ dùng "
+        "chỉ số đoạn dạng [1], không chép tiêu đề khối vào ngoặc vuông."
     ),
     "calculate": (
         '**Phép tính đã xác minh (bắt buộc):** Khối "Phép tính đã xác minh" là kết quả tính tất định '
@@ -905,10 +1062,16 @@ def generate_answer(
     time_out_of_range: bool = False,
     earliest_covered: str = "",
     answer_mode: str | None = None,
+    block_query: str | None = None,
 ) -> dict:
     """
     Generate answer with citations.
     Returns: {answer, sources, used_llm, chunk_count}
+
+    `block_query`: câu hỏi GỐC của người dùng để dựng khối bảng/phép tính — sau khi graph
+    viết lại truy vấn để truy hồi, `query` có thể mất dữ kiện ("đóng BHTN 5 năm" biến thành
+    "Cách tính tiền trợ cấp theo Điều 46"), và khối tính ra "thiếu dữ kiện" dù người dùng
+    đã nêu (đo app local 2026-11-16).
 
     Decorated with @traceable: each call appears in LangSmith as a child span
     of the parent 'documind-agent' run, showing the prompt, LLM response, and
@@ -960,9 +1123,14 @@ def generate_answer(
 
     complex_query = _is_complex_query(query, history)
 
-    verified = _table_block(query, as_of_date)
+    verified_query = block_query or query
+    verified = _table_block(verified_query, as_of_date)
+    verified_sources = _table_source(verified_query, as_of_date) if verified else []
     if answer_mode == "calculate":
-        verified += _calc_block(query, as_of_date)
+        calc_block = _calc_block(verified_query, as_of_date)
+        if calc_block:
+            verified += calc_block
+            verified_sources += _calc_sources(verified_query, as_of_date)
     if answer_mode in ("table_lookup", "calculate") and not verified:
         answer_mode = None  # không có khối thì khuôn chỉ dẫn model tới chỗ trống
     context, citation_list = _build_context(chunks)
@@ -974,8 +1142,10 @@ def generate_answer(
     # hết mọi cặp thì báo hệ thống không có LLM.
     info: dict = {}
     try:
-        answer = _drop_empty_followup(
-            _call_gemini(query, context, history=history, models=_select_models(complex_query), info=info))
+        answer = _rewrite_verified_brackets(
+            _drop_empty_followup(
+                _call_gemini(query, context, history=history, models=_select_models(complex_query), info=info)),
+            chunks)
         used_llm = info.get("provider", "gemini")
         logger.info("{} answered query ({} chars)", used_llm, len(answer or ""))
     except Exception as exc:
@@ -985,7 +1155,7 @@ def generate_answer(
 
     return {
         "answer": answer,
-        "sources": _cited_sources(answer, chunks),
+        "sources": _merge_verified(_cited_sources(answer, chunks), verified_sources),
         "used_llm": used_llm,
         # Model cụ thể đã trả lời: Qwen hỏng/cooldown thì DeepSeek gánh, và hai model không ngang
         # nhau (lh_o02: DeepSeek nêu "1,5%" BHYT theo trí nhớ 4/12, Qwen 0/12) — "fpt" không đủ.
@@ -1062,9 +1232,13 @@ async def stream_answer(
     chunks: list[RetrievedChunk],
     as_of_date: str | None = None,
     answer_mode: str | None = None,
+    block_query: str | None = None,
 ) -> AsyncIterator[str]:
-    async for token in _hold_empty_followup(
-        _stream_answer_raw(query, chunks, as_of_date, answer_mode)
+    async for token in _rewrite_verified_stream(
+        _hold_empty_followup(
+            _stream_answer_raw(query, chunks, as_of_date, answer_mode, block_query)
+        ),
+        chunks,
     ):
         yield token
 
@@ -1074,6 +1248,7 @@ async def _stream_answer_raw(
     chunks: list[RetrievedChunk],
     as_of_date: str | None = None,
     answer_mode: str | None = None,
+    block_query: str | None = None,
 ) -> AsyncIterator[str]:
     """
     Stream tokens from Gemini, rotating over (key, model) pairs like the
@@ -1101,12 +1276,18 @@ async def _stream_answer_raw(
 
     complex_query = _is_complex_query(query)
 
-    verified = _table_block(query, as_of_date)
+    verified_query = block_query or query
+    verified = _table_block(verified_query, as_of_date)
+    verified_sources = _table_source(verified_query, as_of_date) if verified else []
     if answer_mode == "calculate":
         # Trích dữ kiện là lời gọi HTTP đồng bộ — chạy trong thread, đừng đứng cả event loop.
-        verified += await asyncio.to_thread(_calc_block, query, as_of_date)
+        calc_block = await asyncio.to_thread(_calc_block, verified_query, as_of_date)
+        if calc_block:
+            verified += calc_block
+            verified_sources += _calc_sources(verified_query, as_of_date)
     if answer_mode in ("table_lookup", "calculate") and not verified:
         answer_mode = None  # như generate_answer: không có khối thì bỏ khuôn
+    _record_verified_sources(verified_sources)
     context, citation_list = _build_context(chunks)
     context = _as_of_block(as_of_date) + verified + context
 

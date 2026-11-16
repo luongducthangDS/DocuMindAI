@@ -273,3 +273,31 @@ def block_for(query: str, as_of: str) -> str:
 
         as_of = date.today().isoformat()
     return render(parse_query(query), as_of)
+
+
+def source(query: str, as_of: str) -> dict | None:
+    """Thẻ nguồn của khối đã xác minh — cùng điều kiện với `block_for`.
+
+    Số trong khối đến từ registry chứ không từ đoạn được truy hồi, nên model có thể trả lời
+    đúng mà không có [N] nào (đo trên app local 2026-11-16). Thẻ này cho số liệu đó một nguồn
+    bấm được, độc lập với việc model có trích hay không.
+    """
+    if _DOC_REF_RE.search(query or ""):
+        return None
+    if not as_of:
+        from datetime import date
+
+        as_of = date.today().isoformat()
+    parsed = parse_query(query)
+    found = lookup(parsed, as_of) if parsed else None
+    if not found or not found["rows"]:
+        return None
+    table = found["table"]
+    return {
+        "index": 0,
+        "title": table["title"],
+        "dieu_header": table["dieu_khoan"],
+        "so_hieu": table["so_hieu"],
+        "score": 1.0,
+        "verified": True,
+    }

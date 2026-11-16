@@ -33,7 +33,10 @@ from src.rag.context import (
     set_current_context,
     start_degraded,
 )
-from src.rag.generator import _cited_sources, stream_answer, trace_answer
+from src.rag.generator import (
+    _cited_sources, _merge_verified, recorded_verified_sources, reset_verified_sources,
+    start_verified_sources, stream_answer, trace_answer,
+)
 from src.rag.temporal import today_iso
 
 _CHAT_LOG: Path | None = None
@@ -261,6 +264,7 @@ async def query_endpoint(request: Request, body: QueryRequest) -> QueryResponse:
             source_url=s.get("source_url", ""),
             score=float(s.get("score", 0)),
             source=str(s.get("source", "")),
+            verified=bool(s.get("verified", False)),
         )
         for i, s in enumerate(result.get("sources", []))
     ]
@@ -507,6 +511,8 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
             # fall back to the public default.
             ws_ctx_token = set_current_context(turn_ctx)
             degraded_token = start_degraded()
+            verified_sources: list[dict] = []
+            verified_token = start_verified_sources()
             try:
                 t_step = time.perf_counter()
                 t_retrieve = datetime.now(timezone.utc)
@@ -560,11 +566,13 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
                 # raised mid-stream would otherwise leave its context set for
                 # whatever runs next on this connection.
                 degraded = degraded_flags()
+                verified_sources = recorded_verified_sources()
                 reset_degraded(degraded_token)
+                reset_verified_sources(verified_token)
                 reset_current_context(ws_ctx_token)
 
             full_answer = "".join(answer_parts)
-            sources = _cited_sources(full_answer, chunks)
+            sources = _merge_verified(_cited_sources(full_answer, chunks), verified_sources)
             await _send_step(websocket, progress, "Tổng hợp câu trả lời", f"{len(sources)} trích dẫn", t_step)
             audit_flags = trace_answer(full_answer, sources, {"chunks": len(chunks)}) or []
             end_trace(ctx, lf_token, "documind-ws-query", raw_query, full_answer,
