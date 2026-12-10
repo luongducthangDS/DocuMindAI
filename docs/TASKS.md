@@ -12,5 +12,5 @@
 - [ ] Có FPT key mới (401 từ 09/11) hoặc chuyển production sang Gemini: production (Render + Qdrant `documind_legal_fpt`) đang hỏng
 - [ ] Thay secret `FPT_API_KEY` trong GitHub Actions để job eval của PR #13 chạy lại
 - [ ] Hoàn tất và commit WIP hiện tại trên `fix/oos-fallback-model-verdict-gold` (52 file, của session khác)
-- [ ] Gom quy tắc từ `CLAUDE.md`/`AGENTS.md` về `docs/RULES.md`, rút `AGENTS.md` thành điểm vào ngắn và `CLAUDE.md` thành `@AGENTS.md` (làm sau khi WIP xong để không đè session khác)
+- [x] Gom quy tắc từ `AGENTS.md` về `docs/RULES.md`; `CLAUDE.md` = `@AGENTS.md` (10/12; AGENTS.md 487→345 dòng, phần trạng thái dài chưa rút)
 - [ ] Tách phần kém ~5 điểm của Gemini so với FPT: flash-lite hay thiếu reranker

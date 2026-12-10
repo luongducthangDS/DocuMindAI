@@ -6,7 +6,7 @@ LLM chỉ được NHÁP. Không test case nào rời hàng đợi khi chưa có
   review_case(id, ...)   → approve / reject kèm tên người duyệt + ghi chú
   approved_cases()       → chỉ case đã duyệt (đầu vào cho TestRail/pytest)
 
-Kiểm hallucination không dùng LLM-judge (judge cho 1.0 cả câu sai — xem CLAUDE.md):
+Kiểm hallucination không dùng LLM-judge (judge cho 1.0 cả câu sai — xem docs/RULES.md):
 mỗi case phải trích NGUYÊN VĂN câu yêu cầu nó kiểm (`source_quote`), và mọi con số trong
 `expected` phải có trong yêu cầu. Case vi phạm vẫn vào hàng đợi nhưng mang `issues`.
 """

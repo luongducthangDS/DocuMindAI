@@ -43,7 +43,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 # Phải set trước khi bất cứ thứ gì import sentence_transformers: HF_HOME hệ thống
-# trỏ vào G:\ (Google Drive, thường offline) — xem CLAUDE.md.
+# trỏ vào G:\ (Google Drive, thường offline) — xem docs/RULES.md.
 _LOCAL_HF = _REPO_ROOT / "data" / "hf_cache"
 for _k in ("HF_HOME", "HF_HUB_CACHE", "TRANSFORMERS_CACHE", "SENTENCE_TRANSFORMERS_HOME"):
     os.environ[_k] = str(_LOCAL_HF)

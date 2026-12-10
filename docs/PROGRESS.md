@@ -14,3 +14,6 @@ Chi tiết đầy đủ: `CLAUDE.md` / `AGENTS.md` mục "Trạng thái hiện t
 
 ## Bước tiếp theo
 Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định của user).
+
+## 2026-12-10 (đêm, nhánh night/2026-12-10)
+- Gom quy tắc: mục Corpus & Compliance, Config .env, Lưu ý kỹ thuật chuyển nguyên văn sang `docs/RULES.md`; `CLAUDE.md` còn `@AGENTS.md` (bản cũ lệch, thiếu mục table_lookup/calculate). Không đổi code hành vi. Chưa rút phần "Trạng thái hiện tại" của AGENTS.md.
