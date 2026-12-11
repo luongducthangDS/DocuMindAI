@@ -1,5 +1,25 @@
 # QA agents & MCP server
 
+## Kết nối qa-agent-mcp (2026-11-18)
+
+Người dùng chọn DocuMindAI làm repo đích của dự án `../qa-agent-mcp`. Đã có workflow cục bộ
+qua MCP stdio đọc scope và phân tích báo cáo eval bằng chính các module `src/qa/` bên dưới.
+Tại thư mục `qa-agent-mcp`, chạy:
+
+```powershell
+.venv312/Scripts/python -m qa_agents.cli documind --files src/rag/calculator.py --out reports/documind-scope.md
+.venv312/Scripts/python -m qa_agents.cli documind --report reports/eval_e2e_deepseek_first.json --baseline reports/eval_e2e.json --out reports/documind-history.md
+```
+
+Các đường dẫn đầu vào thuộc DocuMind; đầu ra thuộc thư mục chạy CLI. Lệnh thứ hai phân tích báo cáo
+lịch sử và dự kiến exit 2 vì thiếu pytest/SHA hiện tại; không chạy lại model, không xác nhận bug mới.
+Full pytest vẫn bắt buộc; scope chỉ tham khảo. Tích hợp bổ sung yêu cầu e2e khi đổi RAG/calculator/tables/compliance.
+Không thay gate RAG bằng ngưỡng pass 98% của demo-shop. Chi tiết:
+[`qa-agent-mcp/docs/DOCUMIND.md`](../../qa-agent-mcp/docs/DOCUMIND.md).
+
+Đã kiểm tra luồng MCP trên artifact thật; chưa đưa workflow kết nối này vào CI, chưa chạy pytest/eval mới
+của DocuMind, chưa gọi tracker/production. Hai repo dùng venv riêng để tránh xung đột MCP 1.x/2.x.
+
 Bộ tool kiểm thử và quản trị phát hành cho chính hệ thống AI này, mở ra cho agent khác qua MCP
 (`src/mcp_server.py`). Code: `src/qa/`. Test: `tests/test_qa_tools.py`.
 
