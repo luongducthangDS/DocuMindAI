@@ -17,3 +17,8 @@ Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định củ
 
 ## 2026-12-10 (đêm, nhánh night/2026-12-10)
 - Gom quy tắc: mục Corpus & Compliance, Config .env, Lưu ý kỹ thuật chuyển nguyên văn sang `docs/RULES.md`; `CLAUDE.md` còn `@AGENTS.md` (bản cũ lệch, thiếu mục table_lookup/calculate). Không đổi code hành vi. Chưa rút phần "Trạng thái hiện tại" của AGENTS.md.
+
+## 2026-12-11 (đêm, nhánh night/2026-12-10)
+- Thêm `tests/test_rest_ws_parity.py` (offline, LLM + truy hồi giả; đồ thị và `stream_answer` chạy thật): REST và WS cho cùng câu trả lời + `sources` ở ca có trích dẫn và ca không trích dẫn.
+- Phát hiện lệch thật: WS không qua `temporal_filter_node`, chunk hết hiệu lực do vector store trả về vẫn vào prompt/sources (REST lọc). Thực tế vector store đã lọc theo `RetrievalContext` nên chỉ là lớp thứ hai; ghi bằng test xfail strict, gỡ khi gộp WS vào LangGraph. WS cũng không chạy grade/reformulate (chưa có test).
+- pytest toàn bộ: 858 passed, 3 skipped, 1 xfailed (venv dùng: `agentic/DocuMindAI/.venv`).
