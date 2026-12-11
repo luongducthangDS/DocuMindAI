@@ -81,8 +81,6 @@ def test_same_empty_sources_when_answer_cites_nothing():
     assert rest["sources"] == ws["sources"] == []
 
 
-@pytest.mark.xfail(strict=True, reason="WS không chạy temporal_filter_node: chunk hết hiệu lực lọt vào prompt/sources "
-                   "nếu vector store trả về (REST lọc lần hai). Gỡ xfail khi gộp WS vào LangGraph.")
 def test_expired_chunk_is_dropped_on_both_paths():
     expired = _chunk("74/2024/NĐ-CP", "Điều 3", "2024-07-01", "2026-01-01")
     current = _chunk("293/2025/NĐ-CP", "Điều 3", "2026-01-01")

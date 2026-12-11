@@ -533,8 +533,14 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
                     retrieval_path = f"error_fallback:{type(exc).__name__}"
                 trace_retrieval(search_query, chunks, retrieval_path, turn_ctx, t_retrieve)
                 await _send_step(websocket, progress, "Tìm kiếm tài liệu", f"{len(chunks)} đoạn liên quan", t_step)
-                # Lọc hiệu lực đã đẩy xuống vector store cùng lượt truy hồi ở trên
-                # (RetrievalContext) — bước này chỉ báo mốc đã dùng, không tốn thêm thời gian.
+                # Lọc hiệu lực lần hai: dùng đúng node của REST (temporal_filter_node), không tự viết lại —
+                # vector store đã lọc theo RetrievalContext, nhưng REST vẫn lọc thêm nên WS phải khớp.
+                from src.agent.graph import temporal_filter_node
+
+                tf = await asyncio.to_thread(temporal_filter_node, {
+                    "retrieved_chunks": chunks, "as_of_date": turn_ctx.effective_as_of,
+                })
+                chunks = tf["retrieved_chunks"]
                 as_of = turn_ctx.as_of_date
                 await _send_step(
                     websocket, progress, "Lọc theo hiệu lực",

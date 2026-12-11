@@ -8,7 +8,7 @@
 
 ## Tiếp theo (lần lượt từ trên xuống)
 - [ ] Người duyệt `data/eval/scope_questions.json` (Claude soạn, `reviewed: false`)
-- [ ] Gộp đường WS vào LangGraph (`run_agent` streaming) để REST và UI chạy một pipeline
+- [ ] Gộp đường WS vào LangGraph (`run_agent` streaming) để REST và UI chạy một pipeline (đã xong 12/12: WS dùng chung `temporal_filter_node`; còn grade/reformulate + intent compare/summarize/compliance)
 - [ ] Có FPT key mới (401 từ 09/11) hoặc chuyển production sang Gemini: production (Render + Qdrant `documind_legal_fpt`) đang hỏng
 - [ ] Thay secret `FPT_API_KEY` trong GitHub Actions để job eval của PR #13 chạy lại
 - [ ] Hoàn tất và commit WIP hiện tại trên `fix/oos-fallback-model-verdict-gold` (52 file, của session khác)
@@ -16,7 +16,7 @@
 - [ ] Tách phần kém ~5 điểm của Gemini so với FPT: flash-lite hay thiếu reranker
 
 ## Duyệt 11/12 (user duyệt đề xuất của bộ chạy đêm, làm lần lượt)
-- [x] Test parity REST vs WS (`tests/test_rest_ws_parity.py`, LLM giả, offline; 11/12): `sources`/câu trả lời khớp ở 2 ca; ca chunk hết hiệu lực là xfail strict vì WS không chạy `temporal_filter_node` — gỡ xfail khi gộp WS vào LangGraph
+- [x] Test parity REST vs WS (`tests/test_rest_ws_parity.py`, LLM giả, offline; 11/12): `sources`/câu trả lời khớp ở 2 ca; ca chunk hết hiệu lực từng xfail, đã pass từ 12/12 khi WS gọi `temporal_filter_node`
 - [x] (11/12) Rút phần "Trạng thái hiện tại" của `AGENTS.md` sang `docs/PROGRESS.md`; AGENTS.md chỉ giữ link docs/, trạng thái 3–5 dòng, gotcha. Bỏ ghi chú "venv không khả dụng" nếu đã lỗi thời. Không mất thông tin
 - [x] (11/12 đêm; còn thiếu: người duyệt nhãn + chạy đo) Script tải bộ câu hỏi pháp luật Việt Nam mở (HuggingFace) làm gold set độc lập; chỉ dùng dataset có licence rõ, ghi nguồn + licence vào docs, data để ngoài repo. Nhãn vẫn cần user duyệt trước khi dùng làm số chính thức
 - [ ] Người duyệt `open_legal_qa.json` (32 ứng viên answer + 402 out_of_scope, xem `docs/corpus/open_legal_qa.md`), rồi chạy cổng phạm vi/accuracy trên đó khi có LLM + index

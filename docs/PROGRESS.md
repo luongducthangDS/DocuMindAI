@@ -29,6 +29,10 @@ Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định củ
 ## 2026-12-11 (đêm 2) — gold mở
 - Thêm `scripts/fetch_open_legal_qa.py` + `tests/test_fetch_open_legal_qa.py` (2 test, offline) + `docs/corpus/open_legal_qa.md` (nguồn, licence MIT/Apache-2.0, giới hạn). Chạy thật: tải 300 + 420 dòng → 32 ứng viên answer, 402 out_of_scope, ghi ngoài repo. Chưa đo hệ thống trên chúng (không LLM/index); nhãn chưa duyệt.
 
+## 2026-12-12 (đêm) — WS lọc hiệu lực lần hai
+- Đường WS (`query.py::websocket_stream`) giờ gọi `temporal_filter_node` của REST sau truy hồi, trước research: chunk hết hiệu lực không còn lọt vào prompt/sources. Gỡ xfail ở `test_expired_chunk_is_dropped_on_both_paths` (giờ pass thật). Chữ bước UI "Áp dụng tại ..." giữ nguyên. Chưa gộp hẳn WS vào LangGraph (grade/reformulate, intent khác vẫn REST-only).
+- pytest toàn bộ: 861 passed, 3 skipped (venv `agentic/DocuMindAI/.venv`).
+
 ## Trạng thái chi tiết (chuyển nguyên văn từ AGENTS.md, 2026-12-11)
 (Một số mục là ảnh chụp tại ngày ghi trong từng mục, có thể đã cũ.)
 
