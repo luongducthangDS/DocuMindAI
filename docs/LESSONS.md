@@ -377,7 +377,7 @@ chọn sai lần hai.
 - **Bài học:** đổi nhà cung cấp = liệt kê mọi chỗ dùng key đó (grep `fpt_api_key`), không chỉ chỗ đang báo lỗi.
   Model embedding đi theo dữ liệu đã lưu ⇒ đổi model = collection mới (`documind_legal_gemini001`), so fingerprint
   với index cũ để chắc cùng nội dung.
-- **Giờ làm thế nào:** xem mục đầu "Trạng thái hiện tại" trong AGENTS.md. Eval sau khi đổi provider: chạy một lượt
+- **Giờ làm thế nào:** xem mục "Trạng thái chi tiết" trong docs/PROGRESS.md. Eval sau khi đổi provider: chạy một lượt
   KHÔNG cache embedding, hoặc kiểm `n_degraded` của report.
 
 ### Agent đi tìm thứ đã có vì chỉ được xem phần đầu đoạn (Claude, 2026-11-09)

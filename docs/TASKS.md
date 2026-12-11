@@ -17,5 +17,5 @@
 
 ## Duyệt 11/12 (user duyệt đề xuất của bộ chạy đêm, làm lần lượt)
 - [x] Test parity REST vs WS (`tests/test_rest_ws_parity.py`, LLM giả, offline; 11/12): `sources`/câu trả lời khớp ở 2 ca; ca chunk hết hiệu lực là xfail strict vì WS không chạy `temporal_filter_node` — gỡ xfail khi gộp WS vào LangGraph
-- [ ] Rút phần "Trạng thái hiện tại" của `AGENTS.md` sang `docs/PROGRESS.md`; AGENTS.md chỉ giữ link docs/, trạng thái 3–5 dòng, gotcha. Bỏ ghi chú "venv không khả dụng" nếu đã lỗi thời. Không mất thông tin
+- [x] (11/12) Rút phần "Trạng thái hiện tại" của `AGENTS.md` sang `docs/PROGRESS.md`; AGENTS.md chỉ giữ link docs/, trạng thái 3–5 dòng, gotcha. Bỏ ghi chú "venv không khả dụng" nếu đã lỗi thời. Không mất thông tin
 - [ ] Script tải bộ câu hỏi pháp luật Việt Nam mở (HuggingFace) làm gold set độc lập; chỉ dùng dataset có licence rõ, ghi nguồn + licence vào docs, data để ngoài repo. Nhãn vẫn cần user duyệt trước khi dùng làm số chính thức
