@@ -4,6 +4,14 @@ from unittest.mock import patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _grade_relevant():
+    """Chunk giả là chuỗi; cô lập bước chấm (LLM/score) — vòng retry có test riêng ở test_rest_ws_parity."""
+    with patch("src.agent.graph.grade_chunks", return_value={"relevant": True, "reason": "test"}):
+        yield
 
 
 def _run_turn(payload: dict, scope: str | None = "in_scope") -> list:
@@ -13,7 +21,7 @@ def _run_turn(payload: dict, scope: str | None = "in_scope") -> list:
     async def noop():
         return None
 
-    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None):
+    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None, block_query=None):
         for tok in ("Mức lương ", "5.310.000 đồng [1]"):
             yield tok
 
@@ -62,7 +70,7 @@ def test_cue_answer_mode_reaches_the_websocket_stream():
     async def noop():
         return None
 
-    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None):
+    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None, block_query=None):
         seen["answer_mode"] = answer_mode
         yield "4.730.000 đồng [1]"
 
@@ -88,7 +96,7 @@ def test_agent_research_steps_and_passages_reach_the_stream():
 
     seen = {}
 
-    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None):
+    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None, block_query=None):
         seen["chunks"] = chunks
         yield "ok [1]"
 
@@ -183,7 +191,7 @@ def test_ws_done_sources_carry_the_verified_block_card():
     async def noop():
         return None
 
-    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None):
+    async def fake_stream(query, chunks, as_of_date=None, answer_mode=None, block_query=None):
         yield "Vùng II là 4.730.000 đồng/tháng."
 
     verified = [{"index": -1, "title": "Mức lương tối thiểu theo vùng",

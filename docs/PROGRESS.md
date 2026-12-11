@@ -29,6 +29,10 @@ Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định củ
 ## 2026-12-11 (đêm 2) — gold mở
 - Thêm `scripts/fetch_open_legal_qa.py` + `tests/test_fetch_open_legal_qa.py` (2 test, offline) + `docs/corpus/open_legal_qa.md` (nguồn, licence MIT/Apache-2.0, giới hạn). Chạy thật: tải 300 + 420 dòng → 32 ứng viên answer, 402 out_of_scope, ghi ngoài repo. Chưa đo hệ thống trên chúng (không LLM/index); nhãn chưa duyệt.
 
+## 2026-12-13 (đêm) — WS chạy vòng grade → reformulate
+- `websocket_stream` giờ lặp truy hồi → `temporal_filter_node` → research (chỉ lượt đầu) → `grade_node`; không liên quan thì `reformulate_node` rồi tìm lại, tối đa `MAX_RETRIES` (=1), dùng chính các node của REST. Câu hỏi sau reformulate đi vào `stream_answer`, `block_query` giữ câu gốc (như `answer_node`). Hệ quả: WS thêm 1 lời gọi LLM (grade) mỗi câu, như REST. Test: `test_irrelevant_grade_triggers_one_reformulate_retry_on_ws`. Còn lại: intent compare/summarize/report/compliance chưa chạy ở WS. Bước UI "Đánh giá độ liên quan" chỉ phát khi chấm không liên quan (lượt thường giữ chuỗi bước cũ).
+- Lỗi gốc của lệnh kiểm tra quá 1200s: stub `stream_answer` trong test thiếu kwarg `block_query` + chunk giả thiếu `.text`/`score` → handler WS lỗi, không gửi `done`, vòng `receive()` của test chờ vô hạn. Sửa stub/chunk (`test_degraded_flags.py`, `test_ws_progress.py`: giả `grade_chunks`); không đổi assert. Gotcha: test WS dùng `while True: receive()` sẽ treo nếu handler lỗi — chạy với `-o faulthandler_timeout=60`. pytest toàn bộ pass.
+
 ## 2026-12-12 (đêm) — WS lọc hiệu lực lần hai
 - Đường WS (`query.py::websocket_stream`) giờ gọi `temporal_filter_node` của REST sau truy hồi, trước research: chunk hết hiệu lực không còn lọt vào prompt/sources. Gỡ xfail ở `test_expired_chunk_is_dropped_on_both_paths` (giờ pass thật). Chữ bước UI "Áp dụng tại ..." giữ nguyên. Chưa gộp hẳn WS vào LangGraph (grade/reformulate, intent khác vẫn REST-only).
 - pytest toàn bộ: 861 passed, 3 skipped (venv `agentic/DocuMindAI/.venv`).

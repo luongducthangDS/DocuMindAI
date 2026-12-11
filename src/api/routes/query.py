@@ -514,55 +514,71 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
             verified_sources: list[dict] = []
             verified_token = start_verified_sources()
             try:
-                t_step = time.perf_counter()
-                t_retrieve = datetime.now(timezone.utc)
-                # Câu mở rộng thuật ngữ chỉ dùng để truy hồi; LLM vẫn nhận câu gốc.
-                search_query = _expand_legal_terms(query)
+                from src.agent.graph import MAX_RETRIES, grade_node, reformulate_node, temporal_filter_node
+                from src.agent.research import research
                 from src.rag.retriever import retrieve_direct_chroma, retrieve_with_context, trace_retrieval
 
-                retrieval_path = "hybrid"
-                try:
-                    chunks = await asyncio.to_thread(retrieve_with_context, search_query, turn_ctx)
-                    if not chunks:
-                        chunks = await asyncio.to_thread(retrieve_direct_chroma, search_query, ctx=turn_ctx)
-                        retrieval_path = "direct"
-                except Exception as exc:
-                    logger.warning("Retrieval failed in WS handler: {}", exc)
-                    mark_degraded("retriever_error")
-                    chunks = await asyncio.to_thread(retrieve_direct_chroma, search_query, ctx=turn_ctx)
-                    retrieval_path = f"error_fallback:{type(exc).__name__}"
-                trace_retrieval(search_query, chunks, retrieval_path, turn_ctx, t_retrieve)
-                await _send_step(websocket, progress, "Tìm kiếm tài liệu", f"{len(chunks)} đoạn liên quan", t_step)
-                # Lọc hiệu lực lần hai: dùng đúng node của REST (temporal_filter_node), không tự viết lại —
-                # vector store đã lọc theo RetrievalContext, nhưng REST vẫn lọc thêm nên WS phải khớp.
-                from src.agent.graph import temporal_filter_node
-
-                tf = await asyncio.to_thread(temporal_filter_node, {
-                    "retrieved_chunks": chunks, "as_of_date": turn_ctx.effective_as_of,
-                })
-                chunks = tf["retrieved_chunks"]
+                # Cùng vòng với REST: truy hồi → lọc hiệu lực → research (chỉ lượt đầu) → grade;
+                # không liên quan thì reformulate rồi tìm lại, tối đa MAX_RETRIES lần.
+                gstate: dict = {"query": query, "tried_queries": [], "retry_count": 0}
                 as_of = turn_ctx.as_of_date
-                await _send_step(
-                    websocket, progress, "Lọc theo hiệu lực",
-                    f"Áp dụng tại {'/'.join(reversed(as_of.split('-')))}" if as_of else "Quy định hiện hành",
-                    time.perf_counter(),
-                )
+                while True:
+                    t_step = time.perf_counter()
+                    t_retrieve = datetime.now(timezone.utc)
+                    # Câu mở rộng thuật ngữ chỉ dùng để truy hồi; LLM vẫn nhận câu gốc.
+                    search_query = _expand_legal_terms(gstate["query"])
+                    retrieval_path = "hybrid"
+                    try:
+                        chunks = await asyncio.to_thread(retrieve_with_context, search_query, turn_ctx)
+                        if not chunks:
+                            chunks = await asyncio.to_thread(retrieve_direct_chroma, search_query, ctx=turn_ctx)
+                            retrieval_path = "direct"
+                    except Exception as exc:
+                        logger.warning("Retrieval failed in WS handler: {}", exc)
+                        mark_degraded("retriever_error")
+                        chunks = await asyncio.to_thread(retrieve_direct_chroma, search_query, ctx=turn_ctx)
+                        retrieval_path = f"error_fallback:{type(exc).__name__}"
+                    trace_retrieval(search_query, chunks, retrieval_path, turn_ctx, t_retrieve)
+                    await _send_step(websocket, progress, "Tìm kiếm tài liệu", f"{len(chunks)} đoạn liên quan", t_step)
+                    # Lọc hiệu lực lần hai: dùng đúng node của REST (temporal_filter_node), không tự viết lại —
+                    # vector store đã lọc theo RetrievalContext, nhưng REST vẫn lọc thêm nên WS phải khớp.
+                    tf = await asyncio.to_thread(temporal_filter_node, {
+                        "retrieved_chunks": chunks, "as_of_date": turn_ctx.effective_as_of,
+                    })
+                    chunks = tf["retrieved_chunks"]
+                    await _send_step(
+                        websocket, progress, "Lọc theo hiệu lực",
+                        f"Áp dụng tại {'/'.join(reversed(as_of.split('-')))}" if as_of else "Quy định hiện hành",
+                        time.perf_counter(),
+                    )
 
-                # Agentic RAG — cùng vòng với REST (graph.research_node). Gửi bước lên UI sau khi xong.
-                from src.agent.research import research
+                    # Agentic RAG — cùng vòng với REST (graph.research_node), chỉ ở lượt truy hồi đầu.
+                    if gstate["retry_count"] == 0 and not tf.get("time_out_of_range"):
+                        chunks, agent_steps = await asyncio.to_thread(
+                            research, query, chunks, turn_ctx,
+                            **({"force_versions": True} if answer_mode == "version_compare" else {}),
+                        )
+                        for st in agent_steps:
+                            await _send_step(websocket, progress, st["label"], st["detail"],
+                                             time.perf_counter() - st["ms"] / 1000)
 
-                chunks, agent_steps = await asyncio.to_thread(
-                    research, query, chunks, turn_ctx,
-                    **({"force_versions": True} if answer_mode == "version_compare" else {}),
-                )
-                for st in agent_steps:
-                    await _send_step(websocket, progress, st["label"], st["detail"],
-                                     time.perf_counter() - st["ms"] / 1000)
+                    gstate["retrieved_chunks"] = chunks
+                    g = await asyncio.to_thread(grade_node, gstate)
+                    gstate.update(g)
+                    if g["grade"] == "relevant" or gstate["retry_count"] >= MAX_RETRIES:
+                        break
+                    # Chỉ báo bước chấm khi nó dẫn tới tìm lại — lượt thường giữ nguyên chuỗi bước cũ.
+                    await _send_step(websocket, progress, "Đánh giá độ liên quan",
+                                     g["steps"][-1]["detail"], time.perf_counter())
+                    r = await asyncio.to_thread(reformulate_node, gstate)
+                    gstate.update(r)
+                    await _send_step(websocket, progress, "Tìm lại với truy vấn khác",
+                                     r["query"], time.perf_counter())
 
                 t_step = time.perf_counter()
                 answer_parts = []
                 async for token in stream_answer(
-                    query, chunks, as_of_date=turn_ctx.effective_as_of,
+                    gstate["query"], chunks, as_of_date=turn_ctx.effective_as_of, block_query=query,
                     **({"answer_mode": answer_mode} if answer_mode else {}),
                 ):
                     await websocket.send_text(token)

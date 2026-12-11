@@ -86,3 +86,42 @@ def test_expired_chunk_is_dropped_on_both_paths():
     current = _chunk("293/2025/NĐ-CP", "Điều 3", "2026-01-01")
     rest, ws = _run_both([expired, current], "Vùng I: 5.310.000 đồng [1].")
     assert [s["title"] for s in rest["sources"]] == [s["title"] for s in ws["sources"]] == ["Văn bản 293/2025/NĐ-CP"]
+
+
+def test_irrelevant_grade_triggers_one_reformulate_retry_on_ws():
+    """WS phải có vòng grade→reformulate như REST: grade 'không liên quan' → tìm lại đúng 1 lần (MAX_RETRIES)."""
+    from src.api.routes import query as query_route
+    from src.rag import generator
+
+    async def noop():
+        return None
+
+    seen_queries: list[str] = []
+
+    def fake_retrieve(q, ctx):
+        seen_queries.append(q)
+        return [_chunk("293/2025/NĐ-CP", "Điều 3", "2026-01-01")]
+
+    async def fake_raw(q, ch, as_of_date=None, answer_mode=None, block_query=None):
+        yield "Trả lời [1]."
+
+    grades = iter([{"relevant": False, "reason": "lệch"}, {"relevant": False, "reason": "vẫn lệch"}])
+    app = FastAPI()
+    app.include_router(query_route.router)
+    with patch("src.api.main.ensure_rag_initialized", noop), \
+         patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, "in_scope")), \
+         patch("src.rag.retriever.retrieve_with_context", side_effect=fake_retrieve), \
+         patch("src.agent.research.research", lambda q, ch, ctx, **kw: (ch, [])), \
+         patch("src.agent.graph.grade_chunks", side_effect=lambda q, c: next(grades)), \
+         patch("src.agent.graph.reformulate_node", lambda s: {
+             "query": "truy vấn viết lại", "retry_count": s["retry_count"] + 1,
+             "tried_queries": ["truy vấn viết lại"], "steps": []}), \
+         patch.object(generator, "_stream_answer_raw", fake_raw):
+        client = TestClient(app)
+        with client.websocket_connect(f"/api/v1/ws/t-{uuid.uuid4().hex[:12]}") as ws:
+            ws.send_json({"query": "Mức lương tối thiểu vùng I?", "as_of_date": "2026-03-01"})
+            while True:
+                text = ws.receive().get("text")
+                if text and text.startswith('{"done"'):
+                    break
+    assert len(seen_queries) == 2 and "truy vấn viết lại" in seen_queries[1]
