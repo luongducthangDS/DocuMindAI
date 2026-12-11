@@ -14,3 +14,8 @@
 - [ ] Hoàn tất và commit WIP hiện tại trên `fix/oos-fallback-model-verdict-gold` (52 file, của session khác)
 - [x] Gom quy tắc từ `AGENTS.md` về `docs/RULES.md`; `CLAUDE.md` = `@AGENTS.md` (10/12; AGENTS.md 487→345 dòng, phần trạng thái dài chưa rút)
 - [ ] Tách phần kém ~5 điểm của Gemini so với FPT: flash-lite hay thiếu reranker
+
+## Duyệt 11/12 (user duyệt đề xuất của bộ chạy đêm, làm lần lượt)
+- [ ] Test parity REST vs WS: cùng câu hỏi qua hai đường cho cùng `sources` (LLM giả, offline). Bước đệm trước khi gộp WS vào LangGraph
+- [ ] Rút phần "Trạng thái hiện tại" của `AGENTS.md` sang `docs/PROGRESS.md`; AGENTS.md chỉ giữ link docs/, trạng thái 3–5 dòng, gotcha. Bỏ ghi chú "venv không khả dụng" nếu đã lỗi thời. Không mất thông tin
+- [ ] Script tải bộ câu hỏi pháp luật Việt Nam mở (HuggingFace) làm gold set độc lập; chỉ dùng dataset có licence rõ, ghi nguồn + licence vào docs, data để ngoài repo. Nhãn vẫn cần user duyệt trước khi dùng làm số chính thức
