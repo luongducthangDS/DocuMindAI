@@ -125,3 +125,44 @@ def test_irrelevant_grade_triggers_one_reformulate_retry_on_ws():
                 if text and text.startswith('{"done"'):
                     break
     assert len(seen_queries) == 2 and "truy vấn viết lại" in seen_queries[1]
+
+
+def test_compliance_verdict_same_on_rest_and_ws_without_llm(tmp_path):
+    """compliance_check (từ khoá + số) ra cùng ✅/❌ + nguồn trên WS và REST; không gọi truy hồi/LLM sinh."""
+    import shutil
+    from pathlib import Path
+
+    from src.api.routes import query as query_route
+    from src.rag import compliance
+
+    dest = tmp_path / "data" / "compliance"  # conftest trỏ DATA_DIR vào tmp_path/data
+    dest.mkdir(parents=True, exist_ok=True)
+    shutil.copy(Path(__file__).resolve().parents[1] / "data" / "compliance" / "criteria.json", dest)
+    compliance.load_criteria.cache_clear()
+
+    async def noop():
+        return None
+
+    q = "Công ty trả lương 4.000.000 đồng một tháng cho người làm vùng I có được không?"
+    app = FastAPI()
+    app.include_router(query_route.router)
+    with patch("src.api.main.ensure_rag_initialized", noop), \
+         patch("src.agent.graph._normalize_query", side_effect=lambda qq, _h: (qq, "in_scope")), \
+         patch("src.rag.retriever.retrieve_with_context", side_effect=AssertionError("không được truy hồi")):
+        client = TestClient(app)
+        sid = f"t-{uuid.uuid4().hex[:12]}"
+        rest = client.post("/api/v1/query", json={"query": q, "session_id": sid}).json()
+        tokens = []
+        with client.websocket_connect(f"/api/v1/ws/{sid}x") as ws:
+            ws.send_json({"query": q})
+            while True:
+                text = ws.receive().get("text")
+                if text and text.startswith('{"done"'):
+                    done = json.loads(text)
+                    break
+                tokens.append(text)
+    assert "".join(tokens) == rest["answer"] and rest["answer"].startswith("❌")
+    keys = ("index", "title", "dieu_header", "source_url")  # REST thêm field mặc định của schema
+    assert [{k: x[k] for k in keys} for x in done["sources"]] == [{k: x[k] for k in keys} for x in rest["sources"]]
+    assert len(done["sources"]) == 1
+    compliance.load_criteria.cache_clear()

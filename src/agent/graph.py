@@ -986,6 +986,21 @@ def _render_compliance_answer(result: dict) -> str:
     return ""
 
 
+def compliance_sources(result: dict) -> list[dict]:
+    """Nguồn của phán quyết tuân thủ (1 điều khoản tiêu chí). Dùng chung REST và WS."""
+    citation = result.get("citation") or {}
+    if not (result.get("matched") and citation):
+        return []
+    return [{
+        "index": 1,
+        "title": citation.get("title", ""),
+        "so_hieu": citation.get("so_hieu", ""),
+        "dieu_header": citation.get("dieu_khoan", ""),
+        "source_url": citation.get("source_url", ""),
+        "score": 1.0,
+    }]
+
+
 async def compliance_check_node(state: AgentState) -> dict:
     """Match the situation against the hand-curated criteria table
     (data/compliance/criteria.json) and return a pass/fail verdict with
@@ -1028,19 +1043,7 @@ async def compliance_check_node(state: AgentState) -> dict:
     answer = _render_compliance_answer(result)
     ms = int((time.time() - t0) * 1000)
     steps = state.get("steps") or []
-    citation = result.get("citation") or {}
-    sources = (
-        [{
-            "index": 1,
-            "title": citation.get("title", ""),
-            "so_hieu": citation.get("so_hieu", ""),
-            "dieu_header": citation.get("dieu_khoan", ""),
-            "source_url": citation.get("source_url", ""),
-            "score": 1.0,
-        }]
-        if result["matched"] and citation
-        else []
-    )
+    sources = compliance_sources(result)
     return {
         "answer": answer,
         "sources": sources,

@@ -502,6 +502,31 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
             # checklist điều kiện). Không thêm lời gọi LLM — cùng định nghĩa với router REST.
             answer_mode = cue_intent(query)
 
+            # Intent compliance_check (từ khoá, tất định, không LLM) — cùng engine với REST
+            # `compliance_check_node`. Chỉ ✅/❌ mới trả thẳng; no_match/insufficient_info rơi xuống RAG.
+            if answer_mode is None:
+                from src.agent.graph import _keyword_classify, _render_compliance_answer, compliance_sources
+                if _keyword_classify(query) == "compliance_check":
+                    from src.rag.compliance import check_compliance
+                    t_step = time.perf_counter()
+                    try:
+                        cres = await asyncio.to_thread(
+                            check_compliance, query, as_of_date=(data.get("as_of_date") or "").strip() or None)
+                    except Exception as exc:
+                        logger.error("WS compliance check failed: {}", exc)
+                        cres = {"verdict": "no_match"}
+                    if cres.get("verdict") in ("pass", "fail"):
+                        text = _render_compliance_answer(cres)
+                        sources = compliance_sources(cres)
+                        await _send_step(websocket, progress, "Kiểm định tuân thủ", cres["verdict"], t_step)
+                        await websocket.send_text(text)
+                        session.add("user", raw_query)
+                        session.add("assistant", text)
+                        await websocket.send_json({"done": True, "sources": sources, "degraded": []})
+                        end_trace(ctx, lf_token, "documind-ws-query", raw_query, text,
+                                  extra_tags=["feature:compliance-check", f"scope:{scope or 'llm_failed'}"])
+                        continue
+
             # Import retriever to get chunks
             # Per-message as_of so a client can ask the same question at two
             # points in time on one socket; falls back to the connection default.
