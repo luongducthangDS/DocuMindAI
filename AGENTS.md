@@ -1,5 +1,10 @@
 # DocuMind AI — AGENTS.md
 
+## Tích hợp QA agent bên ngoài (2026-11-18)
+- User chọn DocuMindAI làm repo đích cho `../qa-agent-mcp` vì DocuMind nằm trong CV. Đã kết nối cục bộ qua CLI `documind` → MCP stdio → tool chỉ đọc → các module QA stdlib của DocuMind; không thay code app/gate, không cài MCP 2.x vào venv DocuMind. Xem `docs/qa-agents.md` và `../qa-agent-mcp/docs/DOCUMIND.md`.
+- Đã smoke với `reports/eval_e2e_deepseek_first.json`/`reports/eval_e2e.json`: 4 câu thoái lui/4 câu sửa theo bộ chấm trên artifact lịch sử; chưa chạy eval mới, chưa xác nhận bug hiện tại. Report thiếu pytest/SHA sạch hiện tại bị chặn GO; mode e2e không được so như retrieval-only. Scope giữ full pytest; thêm yêu cầu e2e khi đổi RAG/calculator/tables/compliance. 42 test offline ở repo qa-agent-mcp qua; không phải số test DocuMind chạy lại.
+- Còn lại: venv DocuMind trỏ Python 3.11 gốc không còn khả dụng; cần khôi phục trước khi chạy pytest/eval mới. Chưa nối workflow bên ngoài vào CI, chưa gửi tracker hay đổi production. Bộ QA tích hợp sẵn `src/qa/` và CI hiện có vẫn là nguồn domain logic.
+
 Project hướng dẫn cho Codex. Đọc file này trước khi làm bất cứ gì.
 
 **Sai lầm & bài học:** khi phát hiện một **quyết định kỹ thuật sai** (chọn công nghệ, kiến
