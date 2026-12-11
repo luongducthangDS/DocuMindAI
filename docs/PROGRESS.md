@@ -26,6 +26,9 @@ Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định củ
 ## 2026-12-11 (đêm) — rút AGENTS.md
 - Phần "Trạng thái hiện tại" / Stack / Deploy / tích hợp QA agent chuyển nguyên văn xuống mục dưới; AGENTS.md còn điểm vào 350 → ~60 dòng. Không đổi code. Ghi chú "venv DocuMind không khả dụng" cũ: pytest chạy được bằng venv `D:\github\01-ai-engineering\agentic\DocuMindAI\.venv` (858 passed, xem trên); venv trong repo chưa kiểm lại.
 
+## 2026-12-11 (đêm 2) — gold mở
+- Thêm `scripts/fetch_open_legal_qa.py` + `tests/test_fetch_open_legal_qa.py` (2 test, offline) + `docs/corpus/open_legal_qa.md` (nguồn, licence MIT/Apache-2.0, giới hạn). Chạy thật: tải 300 + 420 dòng → 32 ứng viên answer, 402 out_of_scope, ghi ngoài repo. Chưa đo hệ thống trên chúng (không LLM/index); nhãn chưa duyệt.
+
 ## Trạng thái chi tiết (chuyển nguyên văn từ AGENTS.md, 2026-12-11)
 (Một số mục là ảnh chụp tại ngày ghi trong từng mục, có thể đã cũ.)
 
