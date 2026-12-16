@@ -310,3 +310,8 @@ Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định củ
 
 ## 2026-12-17 (đêm, 3) — dọn TASKS
 - Tick mục "xem lại từ khoá compliance_check / cue false_premise": D1 đã sửa. Chạy lại `route_eval.py`: accuracy 0,979, compliance_check P/R 1,0 (support 3), false_premise P/R 1,0 (support 7). Chỉ sửa docs; nhãn vẫn của agent, chưa duyệt.
+
+## 2026-12-17 (đêm, 4) — router LLM trên WS
+- `src/api/routes/query.py`: WS gọi `fast_route` (như REST); khi nó không chắc thì gọi `router_node` (LLM `route-intent`, dự phòng từ khoá khi không key/lỗi). Intent quyết khuôn trả lời (`ANSWER_MODES`), compliance và compare/summarize/report. Phụ: câu `table_lookup` kèm cụm vi phạm + số nay ra `compliance_check` như REST (trước đó WS bỏ qua).
+- Test: `test_ws_asks_router_llm_when_fast_route_unsure` (LLM giả). Pytest 877 pass, 3 skip. Chưa chạy với Gemini thật.
+- Còn: LLM trả `smalltalk`/`unknown` trên WS vẫn đi RAG (REST trả lời chào).

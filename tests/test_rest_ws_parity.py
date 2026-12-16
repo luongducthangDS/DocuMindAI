@@ -206,3 +206,44 @@ def test_tool_intents_run_graph_node_on_ws_with_turn_context(query, intent_node)
                 tokens.append(text)
     assert "".join(tokens) == "Kết quả từ công cụ." and done["sources"] == []
     assert seen == {"query": query, "as_of": "2026-03-01"}
+
+
+def test_ws_asks_router_llm_when_fast_route_unsure():
+    """Câu không có cue/từ khoá/thuật ngữ → fast_route bỏ trống → WS gọi router LLM như REST;
+    LLM nói 'compare' thì WS chạy compare_node. Có fast path thì KHÔNG gọi LLM."""
+    from src.api.routes import query as query_route
+    from src.config import get_settings
+
+    async def noop():
+        return None
+
+    calls: list[str] = []
+
+    async def fake_node(state):
+        return {"answer": "Kết quả so sánh.", "sources": []}
+
+    fake_node.__name__ = "compare_node"
+
+    def fake_llm(prompt, **kw):
+        calls.append(kw.get("name", ""))
+        return "compare"
+
+    q = "Hai chế độ nghỉ này đối chiếu với nhau thì ra sao hả bạn ơi"  # >6 từ, không cue/thuật ngữ
+    app = FastAPI()
+    app.include_router(query_route.router)
+    with patch("src.api.main.ensure_rag_initialized", noop), \
+         patch.object(get_settings(), "google_api_key", "fake", create=True), \
+         patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, "in_scope")), \
+         patch("src.rag.generator.gemini_generate", fake_llm), \
+         patch("src.agent.graph.compare_node", fake_node), \
+         patch("src.rag.retriever.retrieve_with_context", side_effect=AssertionError("không được truy hồi")):
+        client = TestClient(app)
+        with client.websocket_connect(f"/api/v1/ws/t-{uuid.uuid4().hex[:12]}") as ws:
+            ws.send_json({"query": q})
+            tokens = []
+            while True:
+                text = ws.receive().get("text")
+                if text and text.startswith('{"done"'):
+                    break
+                tokens.append(text)
+    assert calls == ["route-intent"] and "".join(tokens) == "Kết quả so sánh."

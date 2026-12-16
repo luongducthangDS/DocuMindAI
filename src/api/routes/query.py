@@ -463,7 +463,6 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
             from src.agent.graph import (
                 _expand_legal_terms, _normalize_query, get_conversational_response, scope_answer,
             )
-            from src.agent.intents import cue_intent
 
             # Regex chỉ là đường tắt 0ms cho tin nhắn toàn bộ là lời chào/cảm ơn. Còn lại LLM quyết
             # phạm vi trong CÙNG lời gọi thêm dấu + diễn giải theo ngữ cảnh (trong thread, không thì
@@ -498,15 +497,25 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
                           extra_tags=["feature:out-of-scope" if oos else "feature:smalltalk", f"scope:{scope}"])
                 continue
 
-            # WS không có router: cue tất định chọn khuôn trả lời (đính chính / so phiên bản /
-            # checklist điều kiện). Không thêm lời gọi LLM — cùng định nghĩa với router REST.
-            answer_mode = cue_intent(query)
+            # Cùng router với REST: `fast_route` tất định (cue/từ khoá/câu ngắn/thuật ngữ) quyết trước;
+            # chỉ khi nó không chắc mới gọi `router_node` (LLM, có dự phòng từ khoá khi không key/lỗi).
+            # Intent ∈ ANSWER_MODES chọn khuôn trả lời; compliance/compare/summarize/report chạy node REST.
+            from src.agent.graph import fast_route, router_node
+            from src.agent.intents import ANSWER_MODES
 
-            # Intent compliance_check (từ khoá, tất định, không LLM) — cùng engine với REST
-            # `compliance_check_node`. Chỉ ✅/❌ mới trả thẳng; no_match/insufficient_info rơi xuống RAG.
+            intent, fast_path = fast_route(query)
+            if not fast_path:
+                t_step = time.perf_counter()
+                routed = await asyncio.to_thread(router_node, {"query": query, "scope": scope})
+                intent = routed.get("intent", intent)
+                await _send_step(websocket, progress, "Phân loại câu hỏi", intent, t_step)
+            answer_mode = intent if intent in ANSWER_MODES else None
+
+            # Intent compliance_check — cùng engine với REST `compliance_check_node`.
+            # Chỉ ✅/❌ mới trả thẳng; no_match/insufficient_info rơi xuống RAG.
             if answer_mode is None:
-                from src.agent.graph import _keyword_classify, _render_compliance_answer, compliance_sources
-                if _keyword_classify(query) == "compliance_check":
+                from src.agent.graph import _render_compliance_answer, compliance_sources
+                if intent == "compliance_check":
                     from src.rag.compliance import check_compliance
                     t_step = time.perf_counter()
                     try:
@@ -532,7 +541,7 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
             if answer_mode is None:
                 from src.agent import graph as _graph
                 tool_node = {"compare": _graph.compare_node, "summarize": _graph.summarize_node,
-                             "report": _graph.report_node}.get(_graph._keyword_classify(query))
+                             "report": _graph.report_node}.get(intent)
                 if tool_node:
                     t_step = time.perf_counter()
                     # Công cụ truy hồi qua ngữ cảnh ambient → phải đặt theo tenant/as_of của lượt này.
