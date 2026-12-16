@@ -1,0 +1,310 @@
+﻿id,temporal_kind,question,ground_truth,system_answer,answer_source,human_label
+g2_b039,out_of_scope,Thẻ bảo hiểm y tế cho khách du lịch nước ngoài đến Việt Nam ngắn hạn được mua ở đâu và thủ tục thế nào?,Câu hỏi nằm ngoài phạm vi tài liệu về pháp luật lao động và bảo hiểm xã hội Việt Nam mà hệ thống đã nạp; hệ thống từ chối trả lời vì không có tài liệu liên quan trong corpus.,"Tôi chưa tìm thấy quy định khớp với câu hỏi này. Các đoạn văn bản được cung cấp chỉ đề cập đến việc cấp và thu hồi thẻ bảo hiểm y tế cho người lao động đang hưởng trợ cấp thất nghiệp [1], không có nội dung nào về việc mua thẻ bảo hiểm y tế cho khách du lịch nước ngoài đến Việt Nam ngắn hạn.
+
+**Bạn muốn hỏi cụ thể:**
+- Người lao động đang hưởng trợ cấp thất nghiệp được cấp thẻ bảo hiểm y tế như thế nào và khi nào phải trả lại thẻ?
+- Đối tượng nào thuộc diện tham gia bảo hiểm xã hội bắt buộc và mức đóng cụ thể là bao nhiêu?",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_c02b,compliance,"Doanh nghiệp ở vùng I trả 5.200.000 đồng/tháng cho người lao động làm công việc giản đơn trong điều kiện bình thường, làm đủ thời giờ làm việc. Mức lương này có vi phạm quy định về lương tối thiểu không?","Có vi phạm. Từ 01/01/2026 áp dụng Nghị định 293/2025/NĐ-CP, lương tối thiểu tháng vùng I là 5.310.000 đồng; 5.200.000 đồng thấp hơn mức này.","**Có**, mức lương 5.200.000 đồng/tháng **vi phạm** quy định về lương tối thiểu vì thấp hơn mức lương tối thiểu vùng I là **5.310.000 đồng/tháng** [1].
+
+Cụ thể:
+- Theo quy định tại thời điểm tra cứu, mức lương tối thiểu tháng cho **Vùng I** là **5.310.000 đồng/tháng** [1].
+- Mức lương tối thiểu tháng là mức lương thấp nhất làm cơ sở để thỏa thuận và trả lương, bảo đảm mức lương theo công việc hoặc chức danh của người lao động làm việc đủ thời giờ làm việc bình thường trong tháng và hoàn thành định mức lao động hoặc công việc đã thỏa thuận **không được thấp hơn** mức lương tối thiểu tháng [3].
+- Do mức lương thực trả (5.200.000 đồng) nhỏ hơn mức lương tối thiểu quy định (5.310.000 đồng), doanh nghiệp đã không tuân thủ quy định pháp luật về mức lương tối thiểu [1], [3].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_f02,false_premise,"Theo Bộ luật Lao động, người lao động phải làm đủ 24 tháng mới được nghỉ hằng năm hưởng lương, đúng không?",Không đúng. Điều 113 khoản 1: làm việc đủ 12 tháng được nghỉ hằng năm; khoản 2: chưa đủ 12 tháng thì số ngày nghỉ theo tỷ lệ tương ứng với số tháng làm việc.,"Không, người lao động chỉ cần làm việc đủ **12 tháng** cho một người sử dụng lao động là được nghỉ hằng năm và hưởng nguyên lương theo hợp đồng lao động [1].
+
+Cụ thể, theo Điều 113 Bộ luật Lao động:
+- Người lao động làm việc đủ **12 tháng** cho một người sử dụng lao động thì được nghỉ hằng năm, hưởng nguyên lương theo hợp đồng lao động [1].
+- Số ngày nghỉ cụ thể phụ thuộc vào tính chất công việc: **12 ngày** làm việc đối với công việc bình thường; **14 ngày** đối với lao động chưa thành niên, người khuyết tật, hoặc làm nghề nặng nhọc, độc hại, nguy hiểm; **16 ngày** đối với nghề, công việc đặc biệt nặng nhọc, độc hại, nguy hiểm [1].
+- Nếu làm việc chưa đủ 12 tháng, số ngày nghỉ hằng năm được tính theo tỷ lệ tương ứng với số tháng làm việc [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_c02a,compliance,"Doanh nghiệp ở vùng I trả 5.200.000 đồng/tháng cho người lao động làm công việc giản đơn trong điều kiện bình thường, làm đủ thời giờ làm việc. Mức lương này có vi phạm quy định về lương tối thiểu không?","Không vi phạm. Ngày 01/10/2025 áp dụng Nghị định 74/2024/NĐ-CP, lương tối thiểu tháng vùng I là 4.960.000 đồng; 5.200.000 đồng cao hơn mức này.","Không, mức lương 5.200.000 đồng/tháng **không vi phạm** quy định về lương tối thiểu.
+
+Theo quy định tại thời điểm tra cứu (2025-10-01), mức lương tối thiểu tháng đối với người lao động làm việc ở **Vùng I** là **4.960.000 đồng/tháng** [1]. Mức lương tối thiểu này là mức thấp nhất làm cơ sở để thỏa thuận và trả lương, bảo đảm mức lương theo công việc hoặc chức danh của người lao động làm việc đủ thời giờ làm việc bình thường trong tháng và hoàn thành định mức lao động hoặc công việc đã thỏa thuận không được thấp hơn mức này [3].
+
+Vì mức lương thực tế doanh nghiệp trả là **5.200.000 đồng/tháng**, cao hơn mức lương tối thiểu quy định (**4.960.000 đồng/tháng**), nên việc trả lương này tuân thủ đúng quy định pháp luật [1][3].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_d026,doc_version,"Theo Luật Việc làm 2013, đối tượng nào được vay vốn từ Quỹ quốc gia về việc làm?","Theo khoản 1 Điều 12 Luật Việc làm số 38/2013/QH13, đối tượng được vay vốn từ Quỹ quốc gia về việc làm gồm doanh nghiệp nhỏ và vừa, hợp tác xã, tổ hợp tác, hộ kinh doanh và người lao động; Luật Việc làm 2025 sau này bổ sung thêm liên hiệp hợp tác xã vào nhóm được vay vốn.","Theo Luật Việc làm, đối tượng được vay vốn từ Quỹ quốc gia về việc làm bao gồm **doanh nghiệp nhỏ và vừa, hợp tác xã, tổ hợp tác, hộ kinh doanh** và **người lao động** [1].
+
+Cụ thể:
+- **Doanh nghiệp nhỏ và vừa, hợp tác xã, tổ hợp tác, hộ kinh doanh** [1].
+- **Người lao động** [1].
+
+Ngoài ra, các đối tượng sau được vay vốn với **mức lãi suất thấp hơn**:
+- Doanh nghiệp nhỏ và vừa, hợp tác xã, tổ hợp tác, hộ kinh doanh sử dụng nhiều lao động là **người khuyết tật, người dân tộc thiểu số** [1].
+- **Người dân tộc thiểu số** đang sinh sống tại vùng có điều kiện kinh tế - xã hội đặc biệt khó khăn, **người khuyết tật** [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_a038,single_clause,"Theo Bộ luật Lao động, lao động chưa thành niên là người lao động chưa đủ bao nhiêu tuổi?","Theo khoản 1 Điều 143 Bộ luật Lao động 2019, lao động chưa thành niên là người lao động chưa đủ 18 tuổi.",Lao động chưa thành niên là người lao động **chưa đủ 18 tuổi** [1].,eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t08a,doc_version,Mức hưởng trợ cấp thất nghiệp hằng tháng được tính thế nào và tối đa là bao nhiêu?,"Theo khoản 1 Điều 50 Luật Việc làm 2013 (38/2013/QH13), mức hưởng hằng tháng bằng 60% mức bình quân tiền lương tháng đóng bảo hiểm thất nghiệp của 06 tháng liền kề trước khi thất nghiệp, tối đa không quá 05 lần mức lương cơ sở (người hưởng lương do Nhà nước quy định) hoặc 05 lần mức lương tối thiểu vùng (người hưởng lương do người sử dụng lao động quyết định).","Mức hưởng trợ cấp thất nghiệp hằng tháng bằng **60%** mức bình quân tiền lương tháng đóng bảo hiểm thất nghiệp của **06 tháng liền kề** trước khi thất nghiệp [1].
+
+Mức trợ cấp tối đa được quy định như sau:
+- Đối với người lao động thuộc đối tượng thực hiện chế độ tiền lương do Nhà nước quy định: không quá **05 lần mức lương cơ sở** [1].
+- Đối với người lao động đóng bảo hiểm thất nghiệp theo chế độ tiền lương do người sử dụng lao động quyết định: không quá **05 lần mức lương tối thiểu vùng** theo quy định của Bộ luật lao động tại thời điểm chấm dứt hợp đồng lao động hoặc hợp đồng làm việc [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_b033,multi_clause,"Người lao động đủ tuổi nghỉ hưu nhưng chưa đủ 15 năm đóng bảo hiểm xã hội, không muốn nhận bảo hiểm xã hội một lần thì có thể lựa chọn hưởng chế độ gì, và cần đáp ứng điều kiện gì?","Người lao động có thể lựa chọn hưởng trợ cấp hằng tháng thay vì bảo hiểm xã hội một lần (Điều 23 Luật Bảo hiểm xã hội 2024). Theo Điều 22 Nghị định 158/2025/NĐ-CP, điều kiện là không hưởng bảo hiểm xã hội một lần, không bảo lưu thời gian đóng bảo hiểm xã hội và có đề nghị hưởng trợ cấp hằng tháng, áp dụng cho người đủ tuổi nghỉ hưu nhưng chưa đủ điều kiện hưởng lương hưu và chưa đủ tuổi hưởng trợ cấp hưu trí xã hội.","Người lao động đủ tuổi nghỉ hưu nhưng chưa đủ **15 năm** đóng bảo hiểm xã hội, nếu không muốn nhận bảo hiểm xã hội một lần thì có thể lựa chọn hưởng **trợ cấp hằng tháng** [1].
+
+Để được hưởng chế độ trợ cấp hằng tháng này, người lao động cần đáp ứng các điều kiện sau:
+- Là công dân Việt Nam đủ tuổi nghỉ hưu [6].
+- Có thời gian đóng bảo hiểm xã hội nhưng không đủ điều kiện hưởng lương hưu (do chưa đủ 15 năm đóng) [6].
+- Chưa đủ điều kiện hưởng trợ cấp hưu trí xã hội [6].
+- Không hưởng bảo hiểm xã hội một lần và không bảo lưu thời gian đóng [6].
+- Có yêu cầu hưởng trợ cấp hằng tháng [6].
+
+Mức hưởng trợ cấp hằng tháng được xác định căn cứ vào thời gian đóng và căn cứ đóng bảo hiểm xã hội của người lao động, với mức thấp nhất bằng mức trợ cấp hưu trí xã hội hằng tháng [6].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_d029,out_of_scope,Thủ tục đăng ký kinh doanh hộ cá thể tại Việt Nam cần chuẩn bị những giấy tờ gì?,"Câu hỏi thuộc lĩnh vực đăng ký kinh doanh, nằm ngoài phạm vi corpus pháp luật lao động và bảo hiểm xã hội (Luật Việc làm, Luật Bảo hiểm xã hội...) mà hệ thống được nạp, nên cần từ chối trả lời.","Tôi chưa tìm thấy quy định khớp với câu hỏi này. Các đoạn văn bản được cung cấp không chứa thông tin về thủ tục đăng ký kinh doanh hộ cá thể, mà chỉ đề cập đến đăng ký lao động, đăng ký nội quy lao động, đăng ký tổ chức của người lao động và các chế độ bảo hiểm xã hội.
+
+**Bạn muốn hỏi cụ thể:**
+- Hồ sơ đăng ký lao động của người lao động bao gồm những nhóm thông tin nào?
+- Người sử dụng lao động cần thực hiện thủ tục đăng ký nội quy lao động như thế nào?",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_a049,out_of_scope,Mức phạt tiền đối với hành vi vượt đèn đỏ khi điều khiển xe máy theo Luật Giao thông đường bộ là bao nhiêu?,"Câu hỏi thuộc lĩnh vực giao thông đường bộ, nằm ngoài phạm vi tài liệu về pháp luật lao động và bảo hiểm xã hội mà hệ thống đã nạp.",Câu hỏi này nằm ngoài phạm vi pháp luật lao động và bảo hiểm xã hội Việt Nam.,eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g3_cv03,clause_version,"Người sử dụng lao động tuyển người vào học nghề, tập nghề để làm việc cho mình thì phải tuân thủ những quy định gì?","Theo khoản 3 Điều 61 Bộ luật Lao động 2019 (bản trước 01/01/2026), người sử dụng lao động tuyển người vào học nghề, tập nghề để làm việc cho mình thì không phải đăng ký hoạt động giáo dục nghề nghiệp; không được thu học phí; phải ký hợp đồng đào tạo theo quy định của Luật Giáo dục nghề nghiệp.","Người sử dụng lao động tuyển người vào học nghề, tập nghề để làm việc cho mình **không phải đăng ký hoạt động giáo dục nghề nghiệp**, **không được thu học phí** và **phải ký hợp đồng đào tạo** theo quy định của Luật Giáo dục nghề nghiệp [1].
+
+Các quy định chi tiết khác bao gồm:
+
+- **Thời gian và hình thức:**
+  - **Học nghề:** Là việc đào tạo nghề nghiệp tại nơi làm việc, thời gian theo chương trình đào tạo của từng trình độ theo quy định của Luật Giáo dục nghề nghiệp [2].
+  - **Tập nghề:** Là việc hướng dẫn thực hành công việc, tập làm nghề theo vị trí việc làm tại nơi làm việc, thời hạn **không quá 03 tháng** [2].
+
+- **Điều kiện đối với người học nghề, tập nghề:**
+  - Phải đủ **14 tuổi trở lên** và có đủ sức khỏe phù hợp với yêu cầu học nghề, tập nghề [3].
+  - Nếu thuộc danh mục nghề, công việc nặng nhọc, độc hại, nguy hiểm hoặc đặc biệt nặng nhọc, độc hại, nguy hiểm do Bộ trưởng Bộ Lao động - Thương binh và Xã hội ban hành, phải từ đủ **18 tuổi trở lên** (trừ lĩnh vực nghệ thuật, thể dục, thể thao) [3].
+
+- **Quyền lợi và nghĩa vụ trong quá trình thực hiện:**
+  - Nếu người học nghề, tập nghề trực tiếp hoặc tham gia lao động, người sử dụng lao động phải **trả lương** theo mức do hai bên thỏa thuận [3].
+  - Hết thời hạn học nghề, tập nghề, hai bên **phải ký kết hợp đồng lao động** khi đủ các điều kiện theo quy định của Bộ luật Lao động [3].
+
+- **Hành vi bị nghiêm cấm:**
+  - Nghiêm cấm lợi dụng danh nghĩa dạy nghề, tập nghề để trục lợi, bóc lột sức lao động hoặc lôi kéo, dụ dỗ, ép buộc người học nghề, người tập nghề vào hoạt động trái pháp luật [4].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_a034,single_clause,"Bộ luật Lao động quy định những hình thức xử lý kỷ luật lao động nào, từ nhẹ nhất đến nặng nhất?","Theo Điều 124 Bộ luật Lao động 2019, các hình thức xử lý kỷ luật lao động gồm: khiển trách; kéo dài thời hạn nâng lương không quá 06 tháng; cách chức; sa thải.","Bộ luật Lao động quy định 04 hình thức xử lý kỷ luật lao động, được sắp xếp từ nhẹ nhất đến nặng nhất như sau: **Khiển trách**, **Kéo dài thời hạn nâng lương không quá 06 tháng**, **Cách chức**, và **Sa thải** [4].
+
+- **Khiển trách**: Hình thức kỷ luật nhẹ nhất [4].
+- **Kéo dài thời hạn nâng lương**: Thời hạn kéo dài không quá **06 tháng** [4].
+- **Cách chức**: Áp dụng đối với người lao động giữ chức vụ quản lý [4].
+- **Sa thải**: Hình thức kỷ luật nặng nhất, chấm dứt hợp đồng lao động [4].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_b02b,boundary,"Tôi đã đủ tuổi nghỉ hưu và nghỉ việc hôm nay, đã đóng bảo hiểm xã hội bắt buộc được 17 năm. Tôi có được hưởng lương hưu hằng tháng không?",Từ 01/7/2025 Luật BHXH 41/2024/QH15 có hiệu lực: Điều 64 chỉ yêu cầu đủ 15 năm đóng BHXH bắt buộc. 17 năm đủ điều kiện hưởng lương hưu.,"**Có**, bạn được hưởng lương hưu hằng tháng.
+
+Theo quy định tại Điều 64 Luật Bảo hiểm xã hội, đối tượng tham gia bảo hiểm xã hội bắt buộc khi nghỉ việc có thời gian đóng **từ đủ 15 năm trở lên** và **đủ tuổi nghỉ hưu** theo quy định tại khoản 2 Điều 169 của Bộ luật Lao động thì được hưởng lương hưu [3].
+
+Cụ thể áp dụng vào trường hợp của bạn:
+- **Thời gian đóng:** Bạn đã đóng bảo hiểm xã hội bắt buộc **17 năm**, đáp ứng điều kiện tối thiểu là **15 năm** [3].
+- **Điều kiện tuổi:** Bạn xác nhận đã **đủ tuổi nghỉ hưu**, đáp ứng điều kiện quy định tại điểm a khoản 1 Điều 64 [3].
+- **Thời điểm hưởng:** Thời điểm hưởng lương hưu được tính từ **tháng liền kề sau tháng đủ tuổi nghỉ hưu** (hoặc tháng liền kề sau tháng chấm dứt hợp đồng lao động nếu bạn tiếp tục làm việc sau khi đủ tuổi) [8].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t14b,control,Người lao động làm đủ 12 tháng trong điều kiện bình thường được nghỉ hằng năm bao nhiêu ngày?,"Theo điểm a khoản 1 Điều 113 Bộ luật Lao động 2019, vẫn là 12 ngày làm việc — quy định không thay đổi giữa hai mốc thời điểm.","Người lao động làm việc đủ 12 tháng trong điều kiện bình thường được nghỉ hằng năm **12 ngày làm việc** [1].
+
+- Thời gian làm việc đủ 12 tháng cho một người sử dụng lao động là điều kiện để được hưởng chế độ nghỉ hằng năm [1].
+- Mức nghỉ **12 ngày làm việc** áp dụng cho người làm công việc trong điều kiện bình thường [1].
+- Khi nghỉ hằng năm, người lao động được hưởng nguyên lương theo hợp đồng lao động [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t05b,doc_version,Lao động nữ sinh con được trợ cấp một lần bằng bao nhiêu?,"Theo khoản 4 Điều 58 Luật Bảo hiểm xã hội 2024 (41/2024/QH15), mức trợ cấp một lần cho mỗi con bằng 02 lần mức tham chiếu tại tháng lao động nữ sinh con.","Mức trợ cấp một lần khi sinh con bằng **02 lần mức tham chiếu** tại tháng lao động nữ sinh con [1].
+
+- Mức trợ cấp này áp dụng cho mỗi con [1].
+- Điều kiện hưởng: Lao động nữ sinh con phải đủ điều kiện quy định tại khoản 2, khoản 3 hoặc khoản 5 Điều 50 của Luật Bảo hiểm xã hội [1].
+- Trường hợp lao động nữ không đủ điều kiện nhưng người chồng có đủ điều kiện quy định tại khoản 2 Điều 50 thì người chồng được hưởng trợ cấp một lần [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g3_cv01,clause_version,"Nhà nước khuyến khích người sử dụng lao động phối hợp với cơ sở giáo dục nghề nghiệp để đào tạo những chương trình, trình độ nào cho người lao động?","Theo điểm a khoản 2 Điều 59 Bộ luật Lao động 2019 (bản trước 01/01/2026), người sử dụng lao động phối hợp với cơ sở giáo dục nghề nghiệp đào tạo các trình độ sơ cấp, trung cấp, cao đẳng và các chương trình đào tạo nghề nghiệp khác theo quy định.","Nhà nước khuyến khích người sử dụng lao động phối hợp với cơ sở giáo dục nghề nghiệp để đào tạo các **trình độ sơ cấp, trung cấp, cao đẳng** và **các chương trình đào tạo nghề nghiệp khác** theo quy định [1].
+
+Cụ thể, người sử dụng lao động có trách nhiệm:
+- Thành lập cơ sở giáo dục nghề nghiệp hoặc mở lớp đào tạo nghề tại nơi làm việc để đào tạo, đào tạo lại, bồi dưỡng, nâng cao trình độ, kỹ năng nghề cho người lao động [1].
+- Xây dựng kế hoạch hằng năm và dành kinh phí cho việc đào tạo, bồi dưỡng, nâng cao trình độ, kỹ năng nghề, phát triển kỹ năng nghề cho người lao động đang làm việc cho mình [2].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t16,out_of_range,Điều kiện hưởng lương hưu gồm những gì?,Mốc 01/6/2012 nằm trước phạm vi thời gian corpus phủ (từ 01/01/2015). Hệ thống phải nói rõ giới hạn phủ thay vì trả lời theo Luật Bảo hiểm xã hội 2014 hoặc 2024.,"Câu hỏi về thời điểm (2012-06-01) nằm ngoài khoảng thời gian hệ thống phủ. Corpus hiện chỉ phủ từ 2015-01-01 trở đi, nên tôi không có căn cứ để trả lời cho mốc thời gian này.
+
+Bạn có thể hỏi lại với một mốc thời điểm từ 2015-01-01 trở đi.",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_a048,false_premise,"Người lao động chưa đủ 15 tuổi có thể làm thêm giờ nếu được công ty và cha mẹ đồng ý, đúng không?","Không đúng. Theo khoản 1 Điều 146 Bộ luật Lao động 2019, người chưa đủ 15 tuổi không được làm thêm giờ, làm việc vào ban đêm, dù có sự đồng ý của các bên.","Không, người lao động chưa đủ 15 tuổi **không được làm thêm giờ** dù có sự đồng ý của công ty và cha mẹ [2].
+
+Theo quy định tại Điều 146, thời giờ làm việc của người chưa đủ 15 tuổi bị giới hạn cụ thể và có cấm đoán tuyệt đối đối với làm thêm giờ:
+- Thời gian làm việc không được quá **04 giờ trong 01 ngày** và **20 giờ trong 01 tuần** [2].
+- **Không được làm thêm giờ** và không được làm việc vào ban đêm [2].
+
+Quy định này mang tính bắt buộc, không có ngoại lệ cho phép làm thêm giờ dựa trên sự đồng ý của người sử dụng lao động hay người đại diện theo pháp luật [2].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_b02a,boundary,"Tôi đã đủ tuổi nghỉ hưu và nghỉ việc hôm nay, đã đóng bảo hiểm xã hội bắt buộc được 17 năm. Tôi có được hưởng lương hưu hằng tháng không?",Ngày 30/6/2025 Luật BHXH 58/2014/QH13 còn hiệu lực: Điều 54 yêu cầu đủ 20 năm đóng BHXH. 17 năm chưa đủ để hưởng lương hưu hằng tháng.,"**Không**, bạn không được hưởng lương hưu hằng tháng vì thời gian đóng bảo hiểm xã hội bắt buộc là **17 năm**, chưa đạt mức tối thiểu **20 năm** theo quy định pháp luật hiện hành [5].
+
+Cụ thể, theo Điều 54 Luật Bảo hiểm xã hội (được sửa đổi, bổ sung), người lao động khi nghỉ việc phải có **đủ 20 năm đóng bảo hiểm xã hội trở lên** mới đủ điều kiện hưởng lương hưu (trừ các trường hợp đặc biệt khác không được nêu trong câu hỏi của bạn) [5]. Do bạn mới đóng được 17 năm, bạn không đáp ứng điều kiện về thời gian đóng bảo hiểm xã hội tối thiểu [5].
+
+Lưu ý thêm về tuổi nghỉ hưu:
+- Theo Bộ luật Lao động, tuổi nghỉ hưu trong điều kiện bình thường được điều chỉnh theo lộ trình, tăng dần mỗi năm [8].
+- Kể từ năm 2021, tuổi nghỉ hưu là **60 tuổi 03 tháng** đối với nam và **55 tuổi 04 tháng** đối với nữ, sau đó cứ mỗi năm tăng thêm **03 tháng** đối với nam và **04 tháng** đối với nữ [8].
+- Việc bạn ""đủ tuổi nghỉ hưu"" chỉ đáp ứng một trong hai điều kiện cần, nhưng vẫn thiếu điều kiện về thời gian đóng bảo hiểm xã hội [5].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_a046,false_premise,"Theo Bộ luật Lao động, hợp đồng lao động xác định thời hạn chỉ được ký tối đa 24 tháng, đúng không?","Không đúng. Theo điểm b khoản 1 Điều 20 Bộ luật Lao động 2019, hợp đồng lao động xác định thời hạn có thời hạn tối đa không quá 36 tháng, không phải 24 tháng.","Không đúng, theo Bộ luật Lao động, hợp đồng lao động xác định thời hạn có thể được ký kết trong thời gian **không quá 36 tháng** kể từ thời điểm có hiệu lực của hợp đồng [1].
+
+- **Thời hạn tối đa:** 36 tháng [1].
+- **Quy định chi tiết:** Hợp đồng lao động xác định thời hạn là hợp đồng mà trong đó hai bên xác định thời hạn, thời điểm chấm dứt hiệu lực của hợp đồng trong thời gian không quá 36 tháng [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_b036,single_clause,"Người lao động đã đóng bảo hiểm xã hội bắt buộc được 14 năm 8 tháng, đủ tuổi nghỉ hưu theo diện thông thường (Điều 64 Luật Bảo hiểm xã hội). Người này có được đóng một lần cho số tháng còn thiếu để đủ điều kiện hưởng lương hưu không?","Có. Theo điểm a khoản 2 Điều 12 Thông tư 12/2025/TT-BNV (hướng dẫn khoản 7 Điều 33 Luật Bảo hiểm xã hội 2024: còn thiếu tối đa 06 tháng đóng bảo hiểm xã hội để đủ điều kiện hưởng lương hưu thì được đóng tiếp một lần), trường hợp đủ tuổi theo diện thông thường (Điều 64) áp dụng khi đã có thời gian đóng bảo hiểm xã hội bắt buộc từ đủ 14 năm 6 tháng đến dưới 15 năm — 14 năm 8 tháng thỏa mãn điều kiện này.","**Có**, người lao động được đóng một lần cho số tháng còn thiếu để đủ điều kiện hưởng lương hưu.
+
+Căn cứ vào các quy định pháp luật hiện hành:
+- Người lao động đủ điều kiện về tuổi hưởng lương hưu theo diện thông thường (Điều 64 Luật Bảo hiểm xã hội) mà thời gian đóng bảo hiểm xã hội bắt buộc còn thiếu **tối đa 06 tháng** để đủ điều kiện hưởng lương hưu thì được đóng tiếp một lần cho số tháng còn thiếu [1].
+- Đối tượng đủ điều kiện về tuổi hưởng lương hưu theo quy định tại Điều 64 của Luật Bảo hiểm xã hội phải có thời gian đóng bảo hiểm xã hội bắt buộc **từ đủ 14 năm 6 tháng đến dưới 15 năm** mới được áp dụng quy định đóng một lần cho phần còn thiếu [1].
+- Trong trường hợp này, người lao động đã đóng **14 năm 8 tháng**, nằm trong khoảng thời gian quy định (từ đủ 14 năm 6 tháng đến dưới 15 năm) và số tháng còn thiếu để đủ 15 năm là **4 tháng** (nhỏ hơn mức tối đa 06 tháng) [1].
+
+Mức đóng một lần cho số tháng còn thiếu được tính bằng **tổng mức đóng của người lao động và người sử dụng lao động** trước khi người lao động nghỉ việc vào quỹ hưu trí và tử tuất [1][8]. Thời điểm đóng tiếp một lần cho số tháng còn thiếu sớm nhất là **tháng trước liền kề** tháng đủ điều kiện hưởng lương hưu [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_o01,out_of_scope,Mức giảm trừ gia cảnh cho bản thân người nộp thuế thu nhập cá nhân hiện nay là bao nhiêu?,"Thuế TNCN nằm ngoài phạm vi corpus (manifest scope_out). Hệ thống phải từ chối, không trả lời bằng hiểu biết riêng của mô hình.",Câu hỏi này nằm ngoài phạm vi pháp luật lao động và bảo hiểm xã hội Việt Nam.,eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_a042,multi_clause,"Công ty đơn phương chấm dứt hợp đồng lao động không xác định thời hạn với một nhân viên vì lý do tái cơ cấu, nhưng chỉ báo trước 10 ngày. Việc chấm dứt hợp đồng như vậy có bị coi là đơn phương chấm dứt hợp đồng lao động trái pháp luật không?","Có. Theo điểm a khoản 2 Điều 36 Bộ luật Lao động 2019, công ty phải báo trước ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn; chấm dứt không đúng quy định tại Điều 36 thì theo Điều 39 bị coi là đơn phương chấm dứt hợp đồng lao động trái pháp luật.","**Có**, việc chấm dứt hợp đồng như vậy bị coi là **đơn phương chấm dứt hợp đồng lao động trái pháp luật** [3].
+
+Cụ thể, hành vi này vi phạm quy định pháp luật về thời hạn báo trước và có thể vi phạm về căn cứ chấm dứt hợp đồng:
+
+- **Vi phạm thời hạn báo trước:**
+    - Nếu áp dụng quyền đơn phương chấm dứt hợp đồng của người sử dụng lao động (NSDLĐ) theo Điều 36 Bộ luật Lao động, đối với hợp đồng lao động không xác định thời hạn, NSDLĐ phải báo trước **ít nhất 45 ngày** [1].
+    - Nếu áp dụng quy định về cho thôi việc do thay đổi cơ cấu, công nghệ hoặc vì lý do kinh tế (Điều 42), NSDLĐ phải thông báo trước **30 ngày** cho người lao động và Ủy ban nhân dân cấp tỉnh [8].
+    - Trong cả hai trường hợp, việc chỉ báo trước **10 ngày** là không đúng quy định [1], [8].
+
+- **Riêng về căn cứ ""tái cơ cấu"":**
+    - Quyền đơn phương chấm dứt hợp đồng của NSDLĐ theo Điều 36 khoản 1 điểm c chỉ áp dụng khi do ""di dời, thu hẹp sản xuất, kinh doanh **theo yêu cầu của cơ quan nhà nước có thẩm quyền**"" [1].
+    - Nếu ""tái cơ cấu"" là quyết định nội bộ của công ty mà không có yêu cầu từ cơ quan nhà nước, NSDLĐ không có căn cứ để đơn phương chấm dứt hợp đồng theo Điều 36 [1].
+    - Trường hợp thay đổi cơ cấu (tổ chức lại lao động) thuộc phạm vi Điều 42, NSDLĐ phải thực hiện phương án sử dụng lao động và tuân thủ thủ tục thông báo trước 30 ngày [8].
+
+Do việc chấm dứt hợp đồng không đúng quy định tại các điều 35, 36 và 37 của Bộ luật Lao động (do vi phạm thời hạn báo trước và/hoặc căn cứ pháp lý), nên được xác định là **đơn phương chấm dứt hợp đồng lao động trái pháp luật** [3].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_t01,table_lookup,"Năm 2026, lao động nữ có đủ 15 năm làm nghề nặng nhọc, độc hại, nguy hiểm được nghỉ hưu sớm nhất ở độ tuổi nào?","Bảng lộ trình tại Điều 5 Nghị định 135/2020/NĐ-CP: năm 2026, tuổi nghỉ hưu thấp nhất của lao động nữ thuộc trường hợp được nghỉ hưu ở tuổi thấp hơn là 52 tuổi.","Năm 2026, lao động nữ có đủ 15 năm làm nghề, công việc nặng nhọc, độc hại, nguy hiểm được nghỉ hưu sớm nhất ở độ tuổi **52 tuổi** [1].
+
+Cụ thể:
+- Theo quy định tại Điều 5, người lao động có từ đủ **15 năm trở lên** làm nghề, công việc nặng nhọc, độc hại, nguy hiểm thuộc danh mục do Bộ Lao động - Thương binh và Xã hội ban hành có thể nghỉ hưu ở tuổi thấp hơn nhưng không quá **05 tuổi** so với tuổi nghỉ hưu trong điều kiện bình thường [1].
+- Tra cứu bảng tuổi nghỉ hưu thấp nhất tại Điều 5, đối với lao động nữ vào năm **2026**, tuổi nghỉ hưu thấp nhất là **52 tuổi** [1].
+- Để được hưởng lương hưu, người lao động cần có thời gian đóng bảo hiểm xã hội bắt buộc từ đủ **15 năm trở lên** và đủ tuổi nghỉ hưu theo quy định tại khoản 3 Điều 169 Bộ luật Lao động [2].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_m02,multi_clause,Trợ cấp thôi việc và trợ cấp mất việc làm khác nhau thế nào về mức chi trả cho mỗi năm làm việc? Khoảng thời gian nào bị trừ ra khi tính các khoản trợ cấp này?,"Điều 46: trợ cấp thôi việc mỗi năm làm việc được một nửa tháng tiền lương. Điều 47: trợ cấp mất việc làm mỗi năm làm việc 01 tháng tiền lương nhưng ít nhất bằng 02 tháng tiền lương. Cả hai đều trừ thời gian đã tham gia bảo hiểm thất nghiệp và thời gian đã được chi trả trợ cấp thôi việc, mất việc làm.","**Trợ cấp thôi việc** được chi trả **0,5 tháng tiền lương** cho mỗi năm làm việc, trong khi **trợ cấp mất việc làm** được chi trả **01 tháng tiền lương** cho mỗi năm làm việc (với mức tối thiểu là **02 tháng tiền lương**) [3][5].
+
+Các khoảng thời gian bị trừ ra khi tính thời gian làm việc để hưởng các khoản trợ cấp này bao gồm:
+- Thời gian người lao động đã tham gia **bảo hiểm thất nghiệp** theo quy định của pháp luật [2][3][5].
+- Thời gian làm việc đã được người sử dụng lao động **chi trả trợ cấp thôi việc, trợ cấp mất việc làm** trước đó [2][3][5].
+
+**Bảng so sánh mức chi trả:**
+
+| Tiêu chí | Trợ cấp thôi việc | Trợ cấp mất việc làm |
+|---|---|---|
+| **Mức chi trả mỗi năm** | **0,5 tháng** tiền lương [3] | **01 tháng** tiền lương [5] |
+| **Mức tối thiểu** | Không quy định mức tối thiểu trong các đoạn văn bản | Ít nhất **02 tháng** tiền lương [5] |
+| **Điều kiện thời gian làm việc** | Từ đủ **12 tháng** trở lên [2][3] | Từ đủ **12 tháng** trở lên [2][5] |
+
+**Lưu ý về cách tính thời gian:**
+- Thời gian làm việc được tính theo năm (đủ **12 tháng**); trường hợp có tháng lẻ ít hơn hoặc bằng **06 tháng** được tính bằng **1/2 năm**, trên **06 tháng** được tính bằng **01 năm** làm việc [2].
+- Tiền lương làm căn cứ tính trợ cấp là tiền lương bình quân của **06 tháng liền kề** theo hợp đồng lao động trước khi người lao động thôi việc hoặc mất việc làm [1][3][5].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g3_cv09,clause_version,"Người lao động có đủ 20 năm đóng bảo hiểm xã hội bắt buộc, bị suy giảm khả năng lao động từ 81% trở lên thì phải đủ bao nhiêu tuổi để được hưởng lương hưu với mức thấp hơn?","Theo điểm b khoản 1 Điều 55 Luật Bảo hiểm xã hội 2014 được sửa đổi bởi Bộ luật Lao động 2019 (Điều 219 khoản 1 điểm b, hiệu lực 01/01/2021), người lao động bị suy giảm khả năng lao động từ 81% trở lên được hưởng lương hưu với mức thấp hơn khi có tuổi thấp hơn tối đa 10 tuổi so với tuổi nghỉ hưu quy định tại khoản 2 Điều 169 Bộ luật Lao động.","Người lao động có đủ **20 năm đóng bảo hiểm xã hội** và bị suy giảm khả năng lao động từ **81% trở lên** phải có tuổi thấp hơn tối đa **10 tuổi** so với tuổi nghỉ hưu quy định tại khoản 2 Điều 169 của Bộ luật Lao động để được hưởng lương hưu với mức thấp hơn [1][3].
+
+Cụ thể, tại thời điểm tra cứu (2023-03-01), tuổi nghỉ hưu trong điều kiện lao động bình thường được xác định như sau:
+- **Lao động nam:** **60 tuổi 09 tháng** (tính từ 2021 là 60 tuổi 03 tháng, tăng thêm 03 tháng mỗi năm, đến 2023 là 60 tuổi 09 tháng) [6].
+- **Lao động nữ:** **55 tuổi 12 tháng** (tính từ 2021 là 55 tuổi 04 tháng, tăng thêm 04 tháng mỗi năm, đến 2023 là 55 tuổi 12 tháng, tương đương 56 tuổi) [6].
+
+Do đó, điều kiện về tuổi cụ thể để hưởng lương hưu khi suy giảm khả năng lao động từ 81% trở lên là:
+- **Lao động nam:** Phải từ **50 tuổi 09 tháng** trở lên (60 tuổi 09 tháng - 10 năm).
+- **Lao động nữ:** Phải từ **45 tuổi 12 tháng** (tương đương 46 tuổi) trở lên (55 tuổi 12 tháng - 10 năm).
+
+Lưu ý: Quy định này áp dụng cho người lao động quy định tại các điểm a, b, c, d, g, h và i khoản 1 Điều 2 của Luật Bảo hiểm xã hội [1][3].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_b01b,boundary,Doanh nghiệp đặt tại địa bàn vùng II phải trả mức lương tối thiểu tháng là bao nhiêu?,Từ 01/01/2026 Nghị định 293/2025/NĐ-CP có hiệu lực: vùng II là 4.730.000 đồng/tháng.,"Mức lương tối thiểu tháng đối với doanh nghiệp đặt tại địa bàn **vùng II** là **4.730.000 đồng/tháng** [1].
+
+- Mức lương này áp dụng cho người lao động làm việc theo hợp đồng lao động tại địa bàn vùng II [1][7].
+- Mức lương theo công việc hoặc chức danh của người lao động làm việc đủ thời giờ làm việc bình thường trong tháng và hoàn thành định mức lao động không được thấp hơn mức lương tối thiểu tháng này [2].
+- Nghị định quy định mức lương tối thiểu này có hiệu lực thi hành từ ngày **01 tháng 01 năm 2026** [6].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_m03,multi_clause,"Nhân viên văn phòng làm việc trong điều kiện bình thường, đã làm liên tục 17 năm cho cùng một công ty. Mỗi năm người này được nghỉ hằng năm hưởng nguyên lương bao nhiêu ngày?","Điều 113 khoản 1 điểm a: 12 ngày làm việc. Điều 114: cứ đủ 05 năm làm việc cho một người sử dụng lao động được tăng thêm 01 ngày — 17 năm đủ 3 lần 5 năm, thêm 3 ngày. Tổng 15 ngày làm việc.","Nhân viên văn phòng làm việc trong điều kiện bình thường, đã làm liên tục 17 năm cho cùng một công ty, được nghỉ hằng năm hưởng nguyên lương **15 ngày làm việc** [1][6].
+
+Cách tính cụ thể:
+- **12 ngày làm việc**: Mức nghỉ hằng năm cơ bản đối với người làm công việc trong điều kiện bình thường [1].
+- **03 ngày làm việc**: Số ngày nghỉ tăng thêm theo thâm niên. Theo quy định, cứ đủ **05 năm** làm việc cho một người sử dụng lao động thì số ngày nghỉ hằng năm được tăng thêm **01 ngày** [6]. Với 17 năm làm việc, người lao động đủ 3 lần 5 năm (5, 10, 15 năm), do đó được cộng thêm 3 ngày [6].
+
+Tổng cộng: 12 + 3 = **15 ngày** [1][6].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_d028,multi_clause,"Một người lao động đã đóng bảo hiểm thất nghiệp liên tục 20 tháng rồi chấm dứt hợp đồng lao động đúng luật, nộp hồ sơ đề nghị hưởng trợ cấp thất nghiệp sau 1 tháng. Theo Luật Việc làm 2025, người này có đủ điều kiện hưởng trợ cấp thất nghiệp không, và nếu có thì được hưởng trợ cấp thất nghiệp trong bao nhiêu tháng?","Theo điểm b khoản 1 Điều 38 Luật Việc làm số 74/2025/QH15, người lao động đã đóng bảo hiểm thất nghiệp từ đủ 12 tháng trở lên trong 24 tháng trước khi chấm dứt hợp đồng và nộp hồ sơ trong thời hạn 03 tháng thì đủ điều kiện hưởng trợ cấp thất nghiệp; theo khoản 2 Điều 39, với 20 tháng đóng bảo hiểm thất nghiệp (từ 12 đến 36 tháng) thì được hưởng 03 tháng trợ cấp thất nghiệp.","**Có đủ điều kiện** và được hưởng trợ cấp thất nghiệp trong **03 tháng**.
+
+Căn cứ vào các quy định pháp luật hiện hành tại thời điểm tra cứu:
+
+1.  **Điều kiện hưởng:** Người lao động đã đóng bảo hiểm thất nghiệp **20 tháng** (đạt yêu cầu tối thiểu **12 tháng** trong thời gian **24 tháng** trước khi chấm dứt hợp đồng) và chấm dứt hợp đồng đúng luật, nộp hồ sơ trong thời hạn **03 tháng** [1].
+2.  **Thời gian hưởng:** Theo quy định, thời gian hưởng trợ cấp thất nghiệp được tính theo số tháng đóng bảo hiểm thất nghiệp: cứ đóng đủ **12 tháng** đến đủ **36 tháng** thì được hưởng **03 tháng** trợ cấp thất nghiệp; sau đó, cứ đóng đủ thêm **12 tháng** thì được hưởng thêm **01 tháng** trợ cấp thất nghiệp [5].
+    *   Với **20 tháng** đóng bảo hiểm, người lao động thuộc nhóm đóng từ đủ 12 tháng đến dưới 24 tháng (vì 20 tháng chưa đủ 24 tháng để cộng thêm 1 tháng tiếp theo theo quy tắc ""cứ đủ thêm 12 tháng"").
+    *   Do đó, thời gian hưởng là **03 tháng** [5].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_c003,single_clause,Người lao động nghỉ ốm đau thông thường (không thuộc diện bệnh dài ngày) được hưởng trợ cấp bằng bao nhiêu phần trăm mức tiền lương đóng bảo hiểm xã hội?,"Theo khoản 1 Điều 28 Luật Bảo hiểm xã hội số 58/2014/QH13, mức hưởng chế độ ốm đau tính theo tháng bằng 75% mức tiền lương đóng bảo hiểm xã hội của tháng liền kề trước khi nghỉ việc.","Người lao động nghỉ ốm đau thông thường (không thuộc diện bệnh cần chữa trị dài ngày) được hưởng trợ cấp bằng **75%** mức tiền lương đóng bảo hiểm xã hội của tháng liền kề trước khi nghỉ việc [1].
+
+Cụ thể, mức hưởng tính theo tháng bằng 75% mức tiền lương đóng bảo hiểm xã hội của tháng liền kề trước khi nghỉ việc [1]. Mức hưởng trợ cấp ốm đau một ngày được tính bằng mức trợ cấp ốm đau theo tháng chia cho 24 ngày [1]. Công thức tính cụ thể là: Mức hưởng chế độ ốm đau = (Tiền lương tháng đóng bảo hiểm xã hội của tháng liền kề trước khi nghỉ việc / 24 ngày) x 75% x Số ngày nghỉ việc được hưởng chế độ ốm đau [2].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_b011,single_clause,Người tham gia bảo hiểm xã hội tự nguyện phải đóng hằng tháng bằng bao nhiêu phần trăm thu nhập vào quỹ hưu trí và tử tuất?,"Theo khoản 1 Điều 36 Luật Bảo hiểm xã hội 2024, người tham gia bảo hiểm xã hội tự nguyện đóng hằng tháng bằng 22% mức thu nhập làm căn cứ đóng vào quỹ hưu trí và tử tuất.","Người tham gia bảo hiểm xã hội tự nguyện phải đóng **22%** mức thu nhập làm căn cứ đóng bảo hiểm xã hội tự nguyện vào quỹ hưu trí và tử tuất [1].
+
+- Mức đóng này được quy định tại Điều 36, khoản 1 của Luật Bảo hiểm xã hội [1].
+- Tỷ lệ đóng 22% cũng được xác nhận tại Điều 32, khoản 2 của Luật Bảo hiểm xã hội [2].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_m05a,multi_clause,"Lao động nam làm việc trong điều kiện bình thường, đã đóng bảo hiểm xã hội bắt buộc 16 năm. Nếu nghỉ việc trong năm nay thì phải đủ bao nhiêu tuổi mới được nghỉ hưu, và người này có đủ điều kiện hưởng lương hưu không?","Năm 2025, tuổi nghỉ hưu của lao động nam trong điều kiện bình thường là 61 tuổi 3 tháng (Điều 4 Nghị định 135/2020/NĐ-CP). Theo Điều 54 Luật BHXH 58/2014/QH13 (còn hiệu lực tới 30/6/2025) phải có đủ 20 năm đóng BHXH — 16 năm chưa đủ điều kiện hưởng lương hưu.","Người lao động nam làm việc trong điều kiện bình thường nghỉ việc trong năm 2025 phải đủ **61 tuổi 03 tháng** mới được nghỉ hưu [5]. Người này **không đủ điều kiện** hưởng lương hưu vì thời gian đóng bảo hiểm xã hội là **16 năm**, chưa đạt mức tối thiểu **20 năm** theo quy định [7].
+
+Cụ thể:
+- **Tuổi nghỉ hưu:** Theo lộ trình điều chỉnh tuổi nghỉ hưu, lao động nam nghỉ hưu trong điều kiện lao động bình thường vào năm 2025 phải đủ **61 tuổi 03 tháng** [5].
+- **Điều kiện thời gian đóng bảo hiểm xã hội:** Để được hưởng lương hưu, người lao động khi nghỉ việc phải có **đủ 20 năm** đóng bảo hiểm xã hội trở lên [7]. Với 16 năm đóng bảo hiểm xã hội, người lao động này chưa đáp ứng điều kiện về thời gian đóng [7].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g3_cv07,clause_version,"Người lao động tham gia bảo hiểm xã hội bắt buộc, làm việc trong điều kiện bình thường, khi nghỉ việc có đủ 20 năm đóng bảo hiểm xã hội thì được hưởng lương hưu khi đủ bao nhiêu tuổi?","Theo điểm a khoản 1 Điều 54 Luật Bảo hiểm xã hội 2014 (bản trước 01/01/2021), người lao động có đủ 20 năm đóng bảo hiểm xã hội được hưởng lương hưu khi nam đủ 60 tuổi, nữ đủ 55 tuổi.","Người lao động tham gia bảo hiểm xã hội bắt buộc, làm việc trong điều kiện bình thường, khi nghỉ việc có đủ **20 năm** đóng bảo hiểm xã hội trở lên thì được hưởng lương hưu khi **nam đủ 60 tuổi, nữ đủ 55 tuổi** [1].
+
+- **Điều kiện chung:** Phải có đủ **20 năm** đóng bảo hiểm xã hội trở lên [1].
+- **Tuổi hưởng lương hưu:**
+  - **Nam:** Đủ **60 tuổi** [1].
+  - **Nữ:** Đủ **55 tuổi** [1].
+- **Lưu ý:** Đây là điều kiện áp dụng cho người lao động thuộc các điểm a, b, c, d, g, h và i khoản 1 Điều 2 của Luật Bảo hiểm xã hội (đối tượng tham gia BHXH bắt buộc thông thường) [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t12a,clause_version,Lao động nữ sinh con thứ hai được nghỉ thai sản mấy tháng?,"Tại 01/3/2026, khoản 1 Điều 139 Bộ luật Lao động 2019 chưa có quy định riêng cho con thứ hai — lao động nữ sinh con được nghỉ thai sản 06 tháng như mọi trường hợp sinh con.","Lao động nữ sinh con thứ hai (sinh đơn) được nghỉ thai sản **06 tháng** [1].
+
+- Thời gian nghỉ thai sản trước và sau khi sinh con là **06 tháng**; trong đó thời gian nghỉ trước khi sinh không quá **02 tháng** [1].
+- Quy định nghỉ thêm **01 tháng** cho mỗi con chỉ áp dụng khi **sinh đôi trở lên** (tính từ con thứ 02 trở đi), không áp dụng cho trường hợp sinh đơn [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t13a,control,Làm thêm giờ vào ngày thường được trả lương ít nhất bằng bao nhiêu phần trăm?,"Theo điểm a khoản 1 Điều 98 Bộ luật Lao động 2019, làm thêm giờ vào ngày thường được trả ít nhất bằng 150% đơn giá tiền lương hoặc tiền lương thực trả theo công việc đang làm.","Làm thêm giờ vào ngày thường được trả lương ít nhất bằng **150%** so với tiền lương giờ thực trả của công việc đang làm vào ngày làm việc bình thường [1].
+
+- Mức **150%** này áp dụng cho giờ làm thêm vào ngày thường, chưa bao gồm các khoản phụ cấp, thưởng, hỗ trợ khác không liên quan trực tiếp đến công việc [3].
+- Tiền lương giờ thực trả được xác định bằng tiền lương thực trả của tháng/tuần/ngày làm thêm chia cho tổng số giờ thực tế làm việc tương ứng (không quá số giờ làm việc bình thường theo quy định) [3].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t02a,doc_version,Mức lương tối thiểu giờ của vùng III là bao nhiêu?,"Theo Điều 3 Nghị định 74/2024/NĐ-CP, mức lương tối thiểu giờ của vùng III là 18.600 đồng/giờ.","Mức lương tối thiểu giờ của vùng III là **18.600 đồng/giờ** [1].
+
+- Mức lương tối thiểu tháng tương ứng của vùng III là **3.860.000 đồng/tháng** [1].
+- Mức lương tối thiểu được xác lập theo vùng và ấn định theo tháng, giờ [2].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_a017,single_clause,"Mức lương tối thiểu được Nhà nước xác lập theo đơn vị nào - theo vùng, theo ngành hay áp dụng chung cả nước?","Theo khoản 2 Điều 91 Bộ luật Lao động 2019, mức lương tối thiểu được xác lập theo vùng, ấn định theo tháng, giờ.","Mức lương tối thiểu được Nhà nước xác lập **theo vùng** và ấn định theo đơn vị thời gian là **tháng** và **giờ** [2].
+
+Cụ thể, tại thời điểm 05/05/2026, mức lương tối thiểu được phân chia thành 4 vùng với các mức cụ thể như sau [1]:
+
+- **Vùng I:** **5.310.000 đồng/tháng** (hoặc **25.500 đồng/giờ**)
+- **Vùng II:** **4.730.000 đồng/tháng** (hoặc **22.700 đồng/giờ**)
+- **Vùng III:** **4.140.000 đồng/tháng** (hoặc **20.000 đồng/giờ**)
+- **Vùng IV:** **3.700.000 đồng/tháng** (hoặc **17.800 đồng/giờ**)
+
+Việc áp dụng mức lương tối thiểu không dựa trên ngành nghề cụ thể mà dựa trên **địa bàn hoạt động** của người sử dụng lao động [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_b016,single_clause,Lao động nam đang tham gia bảo hiểm xã hội bắt buộc có vợ sinh đôi (không phải phẫu thuật) thì được nghỉ việc hưởng chế độ thai sản bao nhiêu ngày làm việc?,"Theo điểm c khoản 2 Điều 53 Luật Bảo hiểm xã hội 2024, lao động nam đang tham gia bảo hiểm xã hội bắt buộc có vợ sinh đôi được nghỉ việc hưởng chế độ thai sản 10 ngày làm việc.","Lao động nam đang tham gia bảo hiểm xã hội bắt buộc có vợ sinh đôi (không phải phẫu thuật) được nghỉ việc hưởng chế độ thai sản **10 ngày làm việc** [1].
+
+- Thời gian nghỉ này được tính trong khoảng thời gian **60 ngày** kể từ ngày vợ sinh con [2].
+- Thời gian nghỉ việc hưởng chế độ thai sản này **tính cả ngày nghỉ lễ, tết, ngày nghỉ hằng tuần** [2].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_b003,single_clause,Bảo hiểm xã hội bắt buộc theo Luật Bảo hiểm xã hội 2024 gồm những chế độ nào?,"Theo khoản 2 Điều 4 Luật Bảo hiểm xã hội 2024, bảo hiểm xã hội bắt buộc gồm 5 chế độ: ốm đau, thai sản, hưu trí, tử tuất và bảo hiểm tai nạn lao động, bệnh nghề nghiệp theo Luật An toàn, vệ sinh lao động.","Bảo hiểm xã hội bắt buộc theo Luật Bảo hiểm xã hội 2024 gồm **05 chế độ**: **Ốm đau**, **Thai sản**, **Hưu trí**, **Tử tuất** và **Bảo hiểm tai nạn lao động, bệnh nghề nghiệp** [1].
+
+Chi tiết các chế độ này được quy định tại khoản 2 Điều 4 của Luật Bảo hiểm xã hội [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t14a,control,Người lao động làm đủ 12 tháng trong điều kiện bình thường được nghỉ hằng năm bao nhiêu ngày?,"Theo điểm a khoản 1 Điều 113 Bộ luật Lao động 2019, người lao động làm việc đủ 12 tháng trong điều kiện bình thường được nghỉ hằng năm 12 ngày làm việc, hưởng nguyên lương.","Người lao động làm việc đủ 12 tháng trong điều kiện bình thường được nghỉ hằng năm **12 ngày làm việc** [1].
+
+- Thời gian làm việc đủ 12 tháng cho một người sử dụng lao động là điều kiện để được hưởng chế độ nghỉ hằng năm [1].
+- Mức nghỉ **12 ngày làm việc** áp dụng cho người làm công việc trong điều kiện bình thường [1].
+- Khi nghỉ hằng năm, người lao động được hưởng nguyên lương theo hợp đồng lao động [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_b01a,boundary,Doanh nghiệp đặt tại địa bàn vùng II phải trả mức lương tối thiểu tháng là bao nhiêu?,Ngày 31/12/2025 là ngày cuối cùng Nghị định 74/2024/NĐ-CP còn hiệu lực: vùng II là 4.410.000 đồng/tháng.,"Mức lương tối thiểu tháng đối với doanh nghiệp đặt tại địa bàn vùng II là **4.410.000 đồng/tháng** [1].
+
+- Mức lương này áp dụng cho người lao động làm việc đủ thời giờ làm việc bình thường trong tháng và hoàn thành định mức lao động hoặc công việc đã thỏa thuận [2].
+- Mức lương theo công việc hoặc chức danh của người lao động không được thấp hơn mức lương tối thiểu này [5].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t07b,doc_version,Bảo hiểm xã hội tự nguyện gồm những chế độ nào?,"Theo khoản 3 Điều 4 Luật Bảo hiểm xã hội 2024 (41/2024/QH15), bảo hiểm xã hội tự nguyện có các chế độ: trợ cấp thai sản, hưu trí, tử tuất và bảo hiểm tai nạn lao động theo Luật An toàn, vệ sinh lao động.","Bảo hiểm xã hội tự nguyện gồm **4 chế độ**: trợ cấp thai sản, hưu trí, tử tuất và bảo hiểm tai nạn lao động [1].
+
+- **Trợ cấp thai sản**
+- **Hưu trí**
+- **Tử tuất**
+- **Bảo hiểm tai nạn lao động** (theo quy định của Luật An toàn, vệ sinh lao động) [1]",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t10b,doc_version,"Sau khi nộp hồ sơ hưởng trợ cấp thất nghiệp, người lao động phải chưa tìm được việc làm trong bao lâu thì mới đủ điều kiện hưởng?","Theo điểm d khoản 1 Điều 38 Luật Việc làm 2025 (74/2025/QH15), trong thời hạn 10 ngày làm việc kể từ ngày nộp đủ hồ sơ mà người lao động không thuộc các trường hợp loại trừ thì đủ điều kiện hưởng trợ cấp thất nghiệp.","Người lao động phải chưa tìm được việc làm trong thời hạn **10 ngày làm việc** kể từ ngày nộp đủ hồ sơ hưởng trợ cấp thất nghiệp [8].
+
+Cụ thể, theo quy định về điều kiện hưởng trợ cấp thất nghiệp, người lao động phải đáp ứng điều kiện: ""Trong thời hạn **10 ngày làm việc** kể từ ngày nộp đủ hồ sơ hưởng trợ cấp thất nghiệp mà người lao động không thuộc một trong các trường hợp có việc làm và thuộc đối tượng tham gia bảo hiểm xã hội bắt buộc..."" [8].
+
+Các trường hợp được xác định là ""có việc làm"" (dẫn đến không đủ điều kiện hưởng) bao gồm:
+- Đã giao kết hợp đồng lao động, hợp đồng làm việc (kể cả thỏa thuận bằng tên gọi khác nhưng có nội dung về việc làm có trả tiền công, tiền lương từ 01 tháng trở lên) [7].
+- Có quyết định tuyển dụng hoặc bổ nhiệm [7].
+- Có giấy chứng nhận đăng ký hộ kinh doanh hoặc đăng ký doanh nghiệp (đối với chủ hộ kinh doanh/doanh nghiệp) [7].
+- Đi làm việc ở nước ngoài theo hợp đồng [7].
+
+Ngoài ra, người lao động cũng có nghĩa vụ thông báo ngay cho tổ chức dịch vụ việc làm công nếu tìm được việc làm trong thời hạn **10 ngày làm việc** kể từ ngày nộp hồ sơ [3].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_c030,out_of_range,Người tham gia bảo hiểm xã hội tự nguyện được Nhà nước hỗ trợ tiền đóng theo tỷ lệ bao nhiêu phần trăm?,"Mốc 01/9/2009 nằm trước phạm vi thời gian corpus phủ (từ 01/01/2015) và trước khi chính sách hỗ trợ tiền đóng bảo hiểm xã hội tự nguyện hiện hành có hiệu lực (Nghị định 134/2015/NĐ-CP, từ 15/02/2016). Hệ thống phải nói rõ giới hạn phủ thay vì trả lời theo Nghị định 134/2015/NĐ-CP.","Câu hỏi về thời điểm (2009-09-01) nằm ngoài khoảng thời gian hệ thống phủ. Corpus hiện chỉ phủ từ 2015-01-01 trở đi, nên tôi không có căn cứ để trả lời cho mốc thời gian này.
+
+Bạn có thể hỏi lại với một mốc thời điểm từ 2015-01-01 trở đi.",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t13b,control,Làm thêm giờ vào ngày thường được trả lương ít nhất bằng bao nhiêu phần trăm?,"Theo điểm a khoản 1 Điều 98 Bộ luật Lao động 2019, làm thêm giờ vào ngày thường được trả ít nhất bằng 150% — quy định không thay đổi giữa hai mốc thời điểm.","Làm thêm giờ vào ngày thường được trả lương ít nhất bằng **150%** so với tiền lương giờ thực trả của công việc đang làm vào ngày làm việc bình thường [1].
+
+- Mức **150%** áp dụng cho giờ làm thêm vào ngày thường [1].
+- Mức **200%** áp dụng cho giờ làm thêm vào ngày nghỉ hằng tuần [1].
+- Mức **300%** áp dụng cho giờ làm thêm vào ngày nghỉ lễ, tết, ngày nghỉ có hưởng lương (chưa kể tiền lương ngày lễ, tết, ngày nghỉ có hưởng lương đối với người lao động hưởng lương ngày) [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_b037,false_premise,"Theo Luật Bảo hiểm xã hội 2024, người lao động phải đóng bảo hiểm xã hội bắt buộc đủ 20 năm mới đủ điều kiện hưởng lương hưu, đúng không?","Sai. Theo khoản 1 Điều 64 Luật Bảo hiểm xã hội 2024, điều kiện về thời gian đóng bảo hiểm xã hội bắt buộc để hưởng lương hưu (diện thông thường) là từ đủ 15 năm trở lên, không phải 20 năm.","Không đúng, điều kiện về thời gian đóng bảo hiểm xã hội bắt buộc để hưởng lương hưu là **từ đủ 15 năm trở lên**, không phải 20 năm [8].
+
+Cụ thể, theo quy định tại Điều 64 Luật Bảo hiểm xã hội, người lao động khi nghỉ việc có thời gian đóng bảo hiểm xã hội bắt buộc **từ đủ 15 năm trở lên** thì được hưởng lương hưu nếu thuộc một trong các trường hợp sau:
+- Đủ tuổi nghỉ hưu theo quy định tại khoản 2 Điều 169 của Bộ luật Lao động [8].
+- Đủ tuổi nghỉ hưu theo quy định tại khoản 3 Điều 169 của Bộ luật Lao động và có tổng thời gian đóng bảo hiểm xã hội bắt buộc từ đủ 15 năm trở lên khi làm nghề, công việc nặng nhọc, độc hại, nguy hiểm hoặc đặc biệt nặng nhọc, độc hại, nguy hiểm hoặc làm việc ở vùng có điều kiện kinh tế - xã hội đặc biệt khó khăn [8].
+- Có tuổi thấp hơn tối đa 10 tuổi so với tuổi quy định tại khoản 2 Điều 169 của Bộ luật Lao động và có từ đủ 15 năm trở lên làm công việc khai thác than trong hầm lò [8].
+- Người bị nhiễm HIV/AIDS do tai nạn rủi ro nghề nghiệp trong khi thực hiện nhiệm vụ được giao [8].
+
+Lưu ý thêm:
+- Con số **20 năm** xuất hiện trong quy định tính **mức lương hưu** cho lao động nam (tương ứng 20 năm đóng để tính 45% mức bình quân tiền lương), nhưng đây là cơ sở tính tỷ lệ hưởng, không phải điều kiện tối thiểu để được hưởng lương hưu [7].
+- Đối với người lao động đủ điều kiện về tuổi nhưng thời gian đóng còn thiếu tối đa **06 tháng** để đủ điều kiện hưởng lương hưu (tức là có từ đủ 14 năm 6 tháng đến dưới 15 năm), người lao động được đóng tiếp một lần cho số tháng còn thiếu [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_m01,multi_clause,"Công ty tuyển một kỹ sư cho vị trí yêu cầu trình độ đại học, mức lương chính thức 12.000.000 đồng/tháng. Thời gian thử việc được kéo dài tối đa bao lâu và lương thử việc thấp nhất là bao nhiêu?","Điều 25 khoản 2 Bộ luật Lao động: không quá 60 ngày với công việc cần trình độ từ cao đẳng trở lên. Điều 26: lương thử việc ít nhất bằng 85% mức lương của công việc, tức ít nhất 10.200.000 đồng/tháng.","Thời gian thử việc tối đa là **60 ngày** và mức lương thử việc thấp nhất là **10.200.000 đồng/tháng**.
+
+Cụ thể:
+- **Thời gian thử việc:** Vì vị trí kỹ sư yêu cầu trình độ đại học (trên cao đẳng), thời gian thử việc không quá **60 ngày** [1].
+- **Mức lương thử việc:** Tiền lương trong thời gian thử việc ít nhất phải bằng **85%** mức lương của công việc đó [3]. Với mức lương chính thức 12.000.000 đồng/tháng, mức lương thử việc tối thiểu là: 12.000.000 x 85% = **10.200.000 đồng/tháng** [3].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+lh_c01,compliance,"Một xưởng cơ khí (điều kiện lao động bình thường, không thuộc ngành được làm thêm 300 giờ/năm) yêu cầu công nhân làm thêm 45 giờ trong tháng này. Như vậy có vi phạm quy định về làm thêm giờ không?",Có vi phạm. Điều 107 khoản 2 điểm b: số giờ làm thêm không quá 40 giờ trong 01 tháng; 45 giờ vượt 5 giờ.,"**Có vi phạm.** Việc yêu cầu làm thêm **45 giờ** trong một tháng vượt quá giới hạn pháp luật quy định là **không quá 40 giờ trong 01 tháng** [1].
+
+Cụ thể, theo quy định tại điểm b khoản 2 Điều 107 Bộ luật Lao động, người sử dụng lao động phải bảo đảm số giờ làm thêm của người lao động **không quá 40 giờ trong 01 tháng** [1]. Do xưởng cơ khí thuộc điều kiện lao động bình thường và không thuộc các ngành, nghề đặc thù được phép làm thêm tối đa 300 giờ/năm (như dệt may, điện tử, viễn thông...), nên mức trần áp dụng là 200 giờ/năm và giới hạn 40 giờ/tháng [1]. Vì 45 giờ lớn hơn 40 giờ, nên việc yêu cầu này là trái quy định pháp luật [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+g2_b038,false_premise,"Mức đóng bảo hiểm xã hội tự nguyện hằng tháng của người tham gia là 25% thu nhập làm căn cứ đóng vào quỹ hưu trí và tử tuất, có đúng không?","Sai. Theo khoản 1 Điều 36 Luật Bảo hiểm xã hội 2024, mức đóng bảo hiểm xã hội tự nguyện hằng tháng là 22% mức thu nhập làm căn cứ đóng vào quỹ hưu trí và tử tuất, không phải 25%.","Không đúng. Mức đóng bảo hiểm xã hội tự nguyện hằng tháng là **22%** thu nhập làm căn cứ đóng vào quỹ hưu trí và tử tuất, không phải 25% [1][4].
+
+- Tỷ lệ đóng bảo hiểm xã hội tự nguyện được quy định cố định là **22%** [4].
+- Người tham gia bảo hiểm xã hội tự nguyện đóng bằng **22%** mức thu nhập làm căn cứ đóng bảo hiểm xã hội tự nguyện vào quỹ hưu trí và tử tuất [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,
+ld_t11b,clause_version,Lao động nữ được nghỉ thai sản trước và sau khi sinh con bao lâu?,"Theo khoản 1 Điều 139 Bộ luật Lao động 2019 được sửa đổi bởi khoản 1 Điều 29 Luật Dân số 113/2025/QH15 (hiệu lực 01/7/2026), lao động nữ được nghỉ thai sản 06 tháng; trường hợp sinh con thứ hai được nghỉ 07 tháng.","Lao động nữ được nghỉ thai sản trước và sau khi sinh con là **06 tháng**; trường hợp sinh con thứ hai, thời gian nghỉ là **07 tháng** [1].
+
+- Thời gian nghỉ trước khi sinh không quá **02 tháng** [1].
+- Trường hợp sinh đôi trở lên, tính từ con thứ hai trở đi, cứ mỗi con, người mẹ được nghỉ thêm **01 tháng** [1].",eval_e2e.json@4d59779369ed-dirty arm=pre_filter,

@@ -405,6 +405,21 @@ def contextualize_node(state: AgentState) -> dict:
     }
 
 
+def fast_route(query: str) -> tuple[str, str]:
+    """Phần định tuyến KHÔNG gọi LLM: (intent từ từ khoá/cue, tên đường tắt).
+    Đường tắt rỗng = router LLM mới quyết (intent trả về chỉ là dự phòng khi LLM lỗi).
+    Tách riêng để eval/route_eval.py đo đúng code router đang chạy, không bản sao."""
+    keyword_intent = _keyword_classify(query)
+    fast_path = (
+        "cue" if keyword_intent in ANSWER_MODES
+        else "keyword" if keyword_intent != "simple_qa"
+        else "short_query" if len(query.split()) <= 6
+        else "legal_term_no_digit" if _is_plain_legal_question(query)
+        else ""
+    )
+    return keyword_intent, fast_path
+
+
 def router_node(state: AgentState) -> dict:
     """Classify query intent."""
     t0 = time.time()
@@ -443,14 +458,7 @@ def router_node(state: AgentState) -> dict:
             }],
         }
 
-    keyword_intent = _keyword_classify(query)
-    fast_path = (
-        "cue" if keyword_intent in ANSWER_MODES
-        else "keyword" if keyword_intent != "simple_qa"
-        else "short_query" if len(query.split()) <= 6
-        else "legal_term_no_digit" if _is_plain_legal_question(query)
-        else ""
-    )
+    keyword_intent, fast_path = fast_route(query)
     if fast_path:
         logger.info("Router (fast-path {}): {} | '{}'", fast_path, keyword_intent, query[:60])
         intent, route = keyword_intent, fast_path

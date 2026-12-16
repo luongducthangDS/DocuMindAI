@@ -105,3 +105,6 @@ python eval/run_evals.py --strategies dense hybrid --output reports/ragas_50q.js
 
 RAGAS dùng Gemini làm judge — 3 keys × 5 models = 15 pairs, rate limit 3 req/61s/pair.
 Checkpoint tự động lưu tại `reports/ragas_checkpoints/` sau mỗi 10 câu.
+
+## Nhật ký agent
+- 2026-12-16: eval cấp agent offline — `eval/route_eval.py` (cổng accuracy trong pytest), `eval/judge_calibration.py` (κ; chờ người điền `data/eval/judge_labels_todo.csv`). Nhãn `route_labels.json` do agent gán, chưa duyệt. Chi tiết: `docs/PROGRESS.md`, `EVALUATION.md` mục 7.

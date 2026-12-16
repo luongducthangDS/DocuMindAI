@@ -23,17 +23,22 @@ GATED = {"recall_at_1": 0.03, "recall_at_5": 0.02, "recall_at_8": 0.02, "mrr": 0
 SHOWN = [*GATED, "retrieve_ms_p50", "retrieve_ms_p95"]
 
 
-def gate(new: dict, base: dict) -> tuple[list[str], str]:
+# Cổng định tuyến intent (eval/route_eval.py): cùng cơ chế, metric khác.
+ROUTE_GATED = {"accuracy": 0.02}
+
+
+def gate(new: dict, base: dict, gated: dict | None = None, shown: list | None = None) -> tuple[list[str], str]:
+    gated = GATED if gated is None else gated
     failures, lines = [], ["| metric | baseline | PR | Δ |", "|---|---:|---:|---:|"]
-    for m in SHOWN:
+    for m in (SHOWN if shown is None else shown):
         b, n = base.get(m), new.get(m)
         if b is None or n is None:
             continue
         ms = m.endswith("_ms_p50") or m.endswith("_ms_p95")
         fmt = (lambda x: f"{x:.0f} ms") if ms else (lambda x: f"{x:.3f}")
         mark = ""
-        if m in GATED and n < b - GATED[m]:
-            failures.append(f"{m}: {b:.3f} → {n:.3f} (cho phép giảm tối đa {GATED[m]})")
+        if m in gated and n < b - gated[m]:
+            failures.append(f"{m}: {b:.3f} → {n:.3f} (cho phép giảm tối đa {gated[m]})")
             mark = " ❌"
         lines.append(f"| {m} | {fmt(b)} | {fmt(n)} | {n - b:+.3f}{mark} |" if not ms
                      else f"| {m} | {fmt(b)} | {fmt(n)} | {n - b:+.0f} ms |")
@@ -62,7 +67,21 @@ def main() -> None:
     p.add_argument("report", type=Path)
     p.add_argument("--baseline", type=Path, default=Path("reports/eval_baseline.json"))
     p.add_argument("--arm", default="pre_filter")
+    p.add_argument("--route", action="store_true", help="report là reports/route_eval.json (mặc định baseline: reports/route_baseline.json)")
     args = p.parse_args()
+
+    if args.route:
+        base_path = Path("reports/route_baseline.json") if args.baseline == Path("reports/eval_baseline.json") else args.baseline
+        new = json.loads(args.report.read_text(encoding="utf-8"))
+        base = json.loads(base_path.read_text(encoding="utf-8"))
+        failures, table = gate(new["summary"], base["summary"], ROUTE_GATED, ["accuracy", "accuracy_fast_path", "fast_path_coverage"])
+        md = f"### Route eval — {new['meta']['n_scored']} câu\n\n{table}\n\n" + (
+            "**FAIL**\n- " + "\n- ".join(failures) if failures else "**PASS**") + "\n"
+        print(md)
+        if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(summary, "a", encoding="utf-8") as f:
+                f.write(md)
+        sys.exit(1 if failures else 0)
 
     new = json.loads(args.report.read_text(encoding="utf-8"))
     base = json.loads(args.baseline.read_text(encoding="utf-8"))

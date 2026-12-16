@@ -20,3 +20,10 @@
 - [x] (11/12) Rút phần "Trạng thái hiện tại" của `AGENTS.md` sang `docs/PROGRESS.md`; AGENTS.md chỉ giữ link docs/, trạng thái 3–5 dòng, gotcha. Bỏ ghi chú "venv không khả dụng" nếu đã lỗi thời. Không mất thông tin
 - [x] (11/12 đêm; còn thiếu: người duyệt nhãn + chạy đo) Script tải bộ câu hỏi pháp luật Việt Nam mở (HuggingFace) làm gold set độc lập; chỉ dùng dataset có licence rõ, ghi nguồn + licence vào docs, data để ngoài repo. Nhãn vẫn cần user duyệt trước khi dùng làm số chính thức
 - [ ] Người duyệt `open_legal_qa.json` (32 ứng viên answer + 402 out_of_scope, xem `docs/corpus/open_legal_qa.md`), rồi chạy cổng phạm vi/accuracy trên đó khi có LLM + index
+
+## Đêm 16/12 (eval cấp agent, offline)
+- [x] `eval/route_eval.py` + `data/eval/route_labels.json` (nhãn agent, `reviewed: false`) + `reports/route_baseline.json`; cổng accuracy −0,02 trong `tests/test_agent_eval.py` (cơ chế `eval/ci_gate.py --route`)
+- [x] `eval/judge_calibration.py` (κ + % đồng thuận) + `data/eval/judge_labels_todo.csv` (50 câu, `human_label` trống)
+- [ ] Chủ repo điền cột `human_label` của `data/eval/judge_labels_todo.csv`, chạy `python eval/judge_calibration.py kappa data/eval/judge_labels_todo.csv`, ghi κ vào `EVALUATION.md` mục 7
+- [ ] Người duyệt `data/eval/route_labels.json` (đặc biệt 4 `eligibility`, 3 `compliance_check`, ranh giới `compare`/`simple_qa`)
+- [ ] Xem lại từ khoá `compliance_check` ("có được" + chữ số) bắt nhầm 7/195 câu `simple_qa` trong route eval; và cue `false_premise` chỉ bắt 2/7 câu gold (còn lại nhờ router LLM, chưa đo)

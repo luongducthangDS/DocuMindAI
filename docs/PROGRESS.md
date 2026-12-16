@@ -294,3 +294,8 @@ Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định củ
 - Đã xoá CI/CD Railway (`.github/workflows/deploy.yml`, `railway.toml`, `deploy_railway.ps1`,
   `scripts/start_railway.sh`) — không còn dùng Railway ở bất kỳ đâu trong repo
 - Không dùng Supabase/Postgres — dự án không có bảng quan hệ nào (chỉ log JSONL)
+
+## 2026-12-16 (đêm, nhánh night/2026-12-10) — eval cấp agent offline
+- Tách `graph.fast_route()` khỏi `router_node` (không đổi hành vi) để đo đúng code router. `eval/route_eval.py`: 236 câu có nhãn agent gán → accuracy 0,919 (0,933 trên 56,8% câu đường tắt quyết); yếu: `compliance_check` (7 nhầm dương), `false_premise` (recall 0,29 offline). Không đo router LLM, cổng phạm vi LLM (44 câu loại).
+- `eval/judge_calibration.py` + CSV 50 câu chấm mù, `human_label` để trống cho chủ repo. Chưa có κ. `reports/eval_e2e.json` mang `git_sha ...-dirty`, nên câu trả lời trong CSV là của lần chạy chưa commit.
+- Test mới: `tests/test_agent_eval.py`.

@@ -87,6 +87,21 @@ Quá trình đánh giá lộ ra vài vấn đề thật, đã truy tới gốc v
   (ước tính +5–8 điểm phần trăm context_recall).
 - Bản vá chống từ chối thừa đã áp dụng nhưng chưa đo lại ở quy mô đầy đủ.
 
+## 7. Agent-level eval (offline, không cần khoá API)
+
+**Định tuyến intent** — `python eval/route_eval.py` (chạy `smalltalk` regex + `graph.fast_route`, đúng code router; không LLM).
+Chạy 2026-12-16 trên `data/eval/route_labels.json` (236 câu tính điểm; 44 câu `out_of_scope`/`smalltalk` cần cổng phạm vi LLM nên loại):
+**accuracy 0,919** (mọi câu, câu cần router LLM lấy intent dự phòng); **0,933** trên 56,8% câu được đường tắt quyết.
+Yếu nhất: `compliance_check` (precision 0,12 / recall 0,33; 7 câu "có được… + số" bị từ khoá xếp nhầm), `false_premise` (recall 0,29: 5/7 câu cần router LLM, cue regex chỉ bắt 2).
+Giới hạn: nhãn do agent gán (`reviewed: false`), có 1 câu `calculate`/1 `compare`; số này đo cue + từ khoá, **không** đo router LLM.
+Cổng: `tests/test_agent_eval.py` fail nếu accuracy giảm quá 0,02 so với `reports/route_baseline.json` (cơ chế `eval/ci_gate.py`, `--route`).
+Cập nhật baseline có chủ ý: `python eval/route_eval.py --update-baseline`.
+
+**Hiệu chỉnh LLM-judge** — `eval/judge_calibration.py` đo Cohen's κ và % đồng thuận giữa người và điểm `faithfulness`.
+1. `data/eval/judge_labels_todo.csv`: 50 câu phân tầng (seed cố định; lấy dư nhóm judge cho điểm <1 nên κ trên mẫu này không phải κ trên phân phối thật), kèm câu trả lời đã lưu trong `reports/eval_e2e.json`. Cột điểm judge cố ý không có (chấm mù).
+2. Chủ repo điền cột `human_label`: `1` = mọi khẳng định trong câu trả lời đúng luật/có căn cứ (đối chiếu `ground_truth`), `0` = có khẳng định sai/bịa. Để trống = bỏ qua.
+3. `python eval/judge_calibration.py kappa data/eval/judge_labels_todo.csv` (`--threshold 1.0`: judge "đạt" khi faithfulness ≥ ngưỡng). Chưa có nhãn người nào nên chưa có số κ.
+
 ## 6. Tóm tắt dùng cho CV
 
 > Xây trợ lý RAG tiếng Việt cho quy chế đại học (FastAPI · LangGraph · ChromaDB) với truy hồi
