@@ -1,5 +1,14 @@
 # Tasks
 
+## Việc mới 17/12 (làm trước, offline, không cần khoá API)
+- [ ] **D1 Nâng route accuracy ở hai nhóm yếu**: `compliance_check` precision 0.12 và `false_premise` recall 0.29 (số từ `reports/route_eval.json`).
+  Chia `data/eval/route_labels.json` thành dev và held-out (seed cố định, lưu id vào `data/eval/route_split.json`); chỉ xem lỗi và chỉnh luật cue trên dev.
+  Báo cả hai số dev và held-out. Không sửa nhãn để được điểm, không nới cổng. Chỉ nâng `reports/route_baseline.json` khi held-out cũng tăng.
+  Nhãn vẫn là của agent (`reviewed: false`): ghi rõ điều đó và rủi ro khớp quá mức vào `EVALUATION.md` mục 7.
+- [ ] **D2 Demo bắt regression**: `scripts/demo_regression.py` làm hỏng CÓ CHỦ Ý một luật cue trên bản sao/monkeypatch trong bộ nhớ (không sửa file nguồn thật),
+  chạy `route_eval` + `ci_gate --route`, in bảng baseline vs bản hỏng và xác nhận cổng trả exit code ≠ 0. Test pytest khẳng định cổng fail với bản hỏng.
+  `EVALUATION.md` thêm mục ngắn "Demo regression" (cách chạy, kết quả thật vừa chạy).
+
 ## Đã xong (gần đây)
 - [x] Cổng phạm vi do LLM quyết (`_normalize_query` → `{query, scope}`), regex chỉ còn lời chào nguyên câu; cổng cosine ở generator cho mọi đường; hết LLM thì báo "không có LLM", bỏ trích nguyên văn; bộ đo `data/eval/scope_questions.json` + `eval/scope_eval.py` (13/11)
 - [x] GraphRAG mở rộng theo dẫn chiếu (`GRAPH_EXPAND=1`) + vòng research agent (09/11, theo AGENTS.md thư mục chung: chưa commit)
