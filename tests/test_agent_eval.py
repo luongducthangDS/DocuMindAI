@@ -111,3 +111,12 @@ def test_route_split_is_disjoint_and_covers_labels():
 def test_route_heldout_does_not_regress_vs_baseline():
     base = json.loads(route_eval.BASELINE.read_text(encoding="utf-8"))["splits"]["heldout"]["accuracy"]
     assert route_eval.run()["splits"]["heldout"]["accuracy"] >= base - 0.02
+
+
+def test_gate_fails_on_deliberately_broken_cue_rule():
+    from scripts import demo_regression as d
+
+    base, bad, failures, _ = d.compare()
+    assert bad["summary"]["accuracy"] < base["summary"]["accuracy"] - 0.02
+    assert failures and d.gate_exit_code(bad) != 0
+    assert route_eval.run()["summary"]["accuracy"] == base["summary"]["accuracy"]  # monkeypatch đã hoàn lại

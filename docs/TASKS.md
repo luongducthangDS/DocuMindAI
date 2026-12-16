@@ -5,7 +5,7 @@
   Chia `data/eval/route_labels.json` thành dev và held-out (seed cố định, lưu id vào `data/eval/route_split.json`); chỉ xem lỗi và chỉnh luật cue trên dev.
   Báo cả hai số dev và held-out. Không sửa nhãn để được điểm, không nới cổng. Chỉ nâng `reports/route_baseline.json` khi held-out cũng tăng.
   Nhãn vẫn là của agent (`reviewed: false`): ghi rõ điều đó và rủi ro khớp quá mức vào `EVALUATION.md` mục 7.
-- [ ] **D2 Demo bắt regression**: `scripts/demo_regression.py` làm hỏng CÓ CHỦ Ý một luật cue trên bản sao/monkeypatch trong bộ nhớ (không sửa file nguồn thật),
+- [x] (17/12) **D2 Demo bắt regression**: `scripts/demo_regression.py` làm hỏng CÓ CHỦ Ý một luật cue trên bản sao/monkeypatch trong bộ nhớ (không sửa file nguồn thật),
   chạy `route_eval` + `ci_gate --route`, in bảng baseline vs bản hỏng và xác nhận cổng trả exit code ≠ 0. Test pytest khẳng định cổng fail với bản hỏng.
   `EVALUATION.md` thêm mục ngắn "Demo regression" (cách chạy, kết quả thật vừa chạy).
 

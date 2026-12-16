@@ -302,3 +302,4 @@ Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định củ
 
 ## 2026-12-17 (đêm) — D1 nâng route accuracy
 - Chia dev/held-out (`data/eval/route_split.json`), sửa cue `false_premise` và từ khoá `compliance_check`; baseline mới accuracy 0,979 (held-out 0,974). Chi tiết + rủi ro: `EVALUATION.md` mục 7. Còn mở: D2, người duyệt nhãn.
+- D2 xong: `scripts/demo_regression.py` phá `cue_intent` trong bộ nhớ → accuracy 0,979 → 0,843, `ci_gate --route` exit 1; test `test_gate_fails_on_deliberately_broken_cue_rule`. Pytest 874 pass. Còn mở: người duyệt nhãn.

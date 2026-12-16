@@ -100,6 +100,8 @@ Rủi ro khớp quá mức: nhãn do agent gán (`reviewed: false`) và cũng l�
 Cổng: `tests/test_agent_eval.py` fail nếu accuracy giảm quá 0,02 so với `reports/route_baseline.json` (cơ chế `eval/ci_gate.py`, `--route`).
 Cập nhật baseline có chủ ý: `python eval/route_eval.py --update-baseline`.
 
+**Demo regression** — `python scripts/demo_regression.py` (exit 0 = cổng bắt được). Phá luật trong bộ nhớ (monkeypatch `graph.cue_intent` luôn rỗng, file nguồn không đổi), chạy `route_eval`, rồi chạy thật `eval/ci_gate.py <report> --route`. Chạy 2026-12-17: accuracy 0,979 → 0,843 (−0,136; `accuracy_fast_path` 0,992 → 0,900; coverage 0,564 → 0,466), held-out 0,852; `ci_gate --route` exit 1. Test: `test_gate_fails_on_deliberately_broken_cue_rule`. Giới hạn: bản hỏng là phá toàn bộ cue, thô; chưa đo độ nhạy với hỏng một luật nhỏ (cổng cho phép giảm 0,02 ≈ 5 câu).
+
 **Hiệu chỉnh LLM-judge** — `eval/judge_calibration.py` đo Cohen's κ và % đồng thuận giữa người và điểm `faithfulness`.
 1. `data/eval/judge_labels_todo.csv`: 50 câu phân tầng (seed cố định; lấy dư nhóm judge cho điểm <1 nên κ trên mẫu này không phải κ trên phân phối thật), kèm câu trả lời đã lưu trong `reports/eval_e2e.json`. Cột điểm judge cố ý không có (chấm mù).
 2. Chủ repo điền cột `human_label`: `1` = mọi khẳng định trong câu trả lời đúng luật/có căn cứ (đối chiếu `ground_truth`), `0` = có khẳng định sai/bịa. Để trống = bỏ qua.
