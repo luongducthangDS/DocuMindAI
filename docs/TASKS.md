@@ -1,7 +1,7 @@
 # Tasks
 
 ## Việc mới 17/12 (làm trước, offline, không cần khoá API)
-- [ ] **D1 Nâng route accuracy ở hai nhóm yếu**: `compliance_check` precision 0.12 và `false_premise` recall 0.29 (số từ `reports/route_eval.json`).
+- [x] (17/12; held-out 0,896→0,974, xem EVALUATION.md mục 7) **D1 Nâng route accuracy ở hai nhóm yếu**: `compliance_check` precision 0.12 và `false_premise` recall 0.29 (số từ `reports/route_eval.json`).
   Chia `data/eval/route_labels.json` thành dev và held-out (seed cố định, lưu id vào `data/eval/route_split.json`); chỉ xem lỗi và chỉnh luật cue trên dev.
   Báo cả hai số dev và held-out. Không sửa nhãn để được điểm, không nới cổng. Chỉ nâng `reports/route_baseline.json` khi held-out cũng tăng.
   Nhãn vẫn là của agent (`reviewed: false`): ghi rõ điều đó và rủi ro khớp quá mức vào `EVALUATION.md` mục 7.

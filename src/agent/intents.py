@@ -38,7 +38,9 @@ CHANGE_RE = re.compile(
 FALSE_PREMISE_RE = re.compile(
     r"(?:công ty|doanh nghiệp|người sử dụng lao động|nsdlđ|chủ sử dụng)\b[^?]{0,40}?"
     r"\bđược\s+(?:phạt|trừ lương|giữ lương|đuổi việc|sa thải)\b"
-    r"|\bphải\s+(?:làm|đóng)\s+đủ\b[^?]{0,40}?\bmới\s+được\b",
+    r"|\bphải\s+(?:làm|đóng)\s+đủ\b[^?]{0,40}?\bmới\s+được\b"
+    # Khẳng định chờ xác nhận ở cuối câu ("..., đúng không?"): tiền đề có thể sai, cần đối chiếu điều luật.
+    r"|,\s*(?:có\s+)?đúng\s+không\s*\??\s*$",
     re.IGNORECASE,
 )
 

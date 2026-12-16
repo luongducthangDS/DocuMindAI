@@ -523,8 +523,15 @@ def router_node(state: AgentState) -> dict:
     }
 
 
-_COMPLIANCE_PHRASES = ("có được", "có đủ điều kiện", "có bị", "có đạt", "quá", "vượt quá")
+# Hỏi tình huống của doanh nghiệp có VI PHẠM không. Bản cũ ("có được", "có bị", "quá"...) bắt 7/195
+# câu tra cứu thường có chữ số (năm luật, số tháng đóng, "không quá 10 tháng"): xem EVALUATION.md mục 7.
+_COMPLIANCE_PHRASES = ("có vi phạm", "vi phạm quy định", "có đúng luật", "đúng quy định", "hợp pháp",
+                       "trái pháp luật", "trái luật", "vượt quá")
 _COMPLIANCE_NUMBER_RE = re.compile(r"\d")
+# "Công ty trả 4.000.000 đồng ... có được không?": chủ thể doanh nghiệp + số tiền/% + "có được" là kiểm định
+# ngưỡng; thiếu một trong ba thì "có được" thường chỉ là hỏi quyền lợi/điều kiện (đã đo, mục 7).
+_COMPLIANCE_COMPANY_AMOUNT_RE = re.compile(
+    r"(?=.*\b(?:công ty|doanh nghiệp|người sử dụng lao động|đơn vị)\b)(?=.*\d[\d.,]*\s*(?:đồng|vnđ|vnd|%|triệu|nghìn))(?=.*\bcó được\b)", re.S)
 
 
 # Câu có thuật ngữ lao động/BHXH rõ ràng mà _keyword_classify không bắt được intent
@@ -555,9 +562,12 @@ def _is_plain_legal_question(query: str) -> bool:
 
 def _keyword_classify(query: str) -> str:
     cue = cue_intent(query)
+    q = query.lower()
+    # Tình huống có số + hỏi vi phạm đứng trước table_lookup (số tiền trong câu là dữ kiện, không phải ô bảng).
+    if cue == "table_lookup" and any(p in q for p in _COMPLIANCE_PHRASES) and _COMPLIANCE_NUMBER_RE.search(q):
+        return "compliance_check"
     if cue:
         return cue
-    q = query.lower()
     if any(w in q for w in ["so sánh", "khác nhau", "giống nhau", "phân biệt"]):
         return "compare"
     if any(w in q for w in ["tóm tắt", "tóm lược", "nội dung chính"]):
@@ -567,6 +577,8 @@ def _keyword_classify(query: str) -> str:
     # Conservative fast-path: only fires when the query both contains an
     # eligibility phrase AND a number — avoids stealing generic Q&A.
     if any(p in q for p in _COMPLIANCE_PHRASES) and _COMPLIANCE_NUMBER_RE.search(q):
+        return "compliance_check"
+    if _COMPLIANCE_COMPANY_AMOUNT_RE.search(q):
         return "compliance_check"
     return "simple_qa"
 

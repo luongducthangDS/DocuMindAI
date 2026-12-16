@@ -1,8 +1,8 @@
 {
  "summary": {
-  "accuracy": 0.9194915254237288,
-  "accuracy_fast_path": 0.9328358208955224,
-  "fast_path_coverage": 0.5677966101694916
+  "accuracy": 0.9788135593220338,
+  "accuracy_fast_path": 0.9924812030075187,
+  "fast_path_coverage": 0.5635593220338984
  },
  "per_label": {
   "calculate": {
@@ -19,9 +19,9 @@
   },
   "compliance_check": {
    "support": 3,
-   "precision": 0.125,
-   "recall": 0.3333333333333333,
-   "f1": 0.18181818181818182
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
   },
   "eligibility": {
    "support": 4,
@@ -32,20 +32,20 @@
   "false_premise": {
    "support": 7,
    "precision": 1.0,
-   "recall": 0.2857142857142857,
-   "f1": 0.4444444444444445
+   "recall": 1.0,
+   "f1": 1.0
   },
   "simple_qa": {
    "support": 195,
-   "precision": 0.949238578680203,
-   "recall": 0.958974358974359,
-   "f1": 0.9540816326530612
+   "precision": 0.9797979797979798,
+   "recall": 0.9948717948717949,
+   "f1": 0.9872773536895675
   },
   "table_lookup": {
    "support": 14,
-   "precision": 0.8571428571428571,
+   "precision": 0.9230769230769231,
    "recall": 0.8571428571428571,
-   "f1": 0.8571428571428571
+   "f1": 0.888888888888889
   },
   "version_compare": {
    "support": 11,
@@ -62,21 +62,17 @@
    "compare": 1
   },
   "compliance_check": {
-   "simple_qa": 1,
-   "table_lookup": 1,
-   "compliance_check": 1
+   "compliance_check": 3
   },
   "eligibility": {
    "eligibility": 2,
    "simple_qa": 2
   },
   "false_premise": {
-   "false_premise": 2,
-   "simple_qa": 5
+   "false_premise": 7
   },
   "simple_qa": {
-   "simple_qa": 187,
-   "compliance_check": 7,
+   "simple_qa": 194,
    "table_lookup": 1
   },
   "table_lookup": {
@@ -96,109 +92,11 @@
    "route": "llm_needed"
   },
   {
-   "id": "lh_c01",
-   "question": "Một xưởng cơ khí (điều kiện lao động bình thường, không thuộc ngành được làm thêm 300 giờ/năm) yêu cầu công nhân làm thêm 45 giờ trong tháng này. Như vậy có vi phạm quy định về làm thêm giờ không?",
-   "label": "compliance_check",
-   "pred": "simple_qa",
-   "route": "llm_needed"
-  },
-  {
-   "id": "lh_c02a",
-   "question": "Doanh nghiệp ở vùng I trả 5.200.000 đồng/tháng cho người lao động làm công việc giản đơn trong điều kiện bình thường, làm đủ thời giờ làm việc. Mức lương này có vi phạm quy định về lương tối thiểu không?",
-   "label": "compliance_check",
-   "pred": "table_lookup",
-   "route": "cue"
-  },
-  {
-   "id": "g2_a003",
-   "question": "Công ty ký hợp đồng lao động thời vụ 3 tuần với một lao động, công ty có được yêu cầu người này thử việc trước không?",
-   "label": "simple_qa",
-   "pred": "compliance_check",
-   "route": "keyword"
-  },
-  {
-   "id": "g2_a036",
-   "question": "Nhân viên làm hỏng thiết bị do sơ suất, gây thiệt hại không nghiêm trọng (giá trị không quá 10 tháng lương tối thiểu vùng), thì phải bồi thường tối đa bao nhiêu tháng tiền lương?",
-   "label": "simple_qa",
-   "pred": "compliance_check",
-   "route": "keyword"
-  },
-  {
-   "id": "g2_a046",
-   "question": "Theo Bộ luật Lao động, hợp đồng lao động xác định thời hạn chỉ được ký tối đa 24 tháng, đúng không?",
-   "label": "false_premise",
-   "pred": "simple_qa",
-   "route": "llm_needed"
-  },
-  {
-   "id": "g2_a047",
-   "question": "Người sử dụng lao động có quyền khấu trừ tối đa 50% tiền lương hằng tháng của người lao động để bồi thường thiệt hại do làm hỏng thiết bị, đúng không?",
-   "label": "false_premise",
-   "pred": "simple_qa",
-   "route": "llm_needed"
-  },
-  {
-   "id": "g2_a048",
-   "question": "Người lao động chưa đủ 15 tuổi có thể làm thêm giờ nếu được công ty và cha mẹ đồng ý, đúng không?",
-   "label": "false_premise",
-   "pred": "simple_qa",
-   "route": "llm_needed"
-  },
-  {
-   "id": "g2_b022",
-   "question": "Người lao động đủ tuổi hưởng lương hưu nhưng chưa đủ 15 năm đóng bảo hiểm xã hội có được hưởng bảo hiểm xã hội một lần không?",
-   "label": "simple_qa",
-   "pred": "compliance_check",
-   "route": "keyword"
-  },
-  {
    "id": "g2_b034",
    "question": "Lao động nam đủ tuổi nghỉ hưu theo quy định, đã đóng bảo hiểm xã hội bắt buộc đủ 20 năm. Người này có đủ điều kiện hưởng lương hưu không, và mức lương hưu hằng tháng bằng bao nhiêu phần trăm mức bình quân tiền lương?",
    "label": "simple_qa",
    "pred": "table_lookup",
    "route": "cue"
-  },
-  {
-   "id": "g2_b036",
-   "question": "Người lao động đã đóng bảo hiểm xã hội bắt buộc được 14 năm 8 tháng, đủ tuổi nghỉ hưu theo diện thông thường (Điều 64 Luật Bảo hiểm xã hội). Người này có được đóng một lần cho số tháng còn thiếu để đủ điều kiện hưởng lương hưu không?",
-   "label": "simple_qa",
-   "pred": "compliance_check",
-   "route": "keyword"
-  },
-  {
-   "id": "g2_b037",
-   "question": "Theo Luật Bảo hiểm xã hội 2024, người lao động phải đóng bảo hiểm xã hội bắt buộc đủ 20 năm mới đủ điều kiện hưởng lương hưu, đúng không?",
-   "label": "false_premise",
-   "pred": "simple_qa",
-   "route": "llm_needed"
-  },
-  {
-   "id": "g2_b038",
-   "question": "Mức đóng bảo hiểm xã hội tự nguyện hằng tháng của người tham gia là 25% thu nhập làm căn cứ đóng vào quỹ hưu trí và tử tuất, có đúng không?",
-   "label": "false_premise",
-   "pred": "simple_qa",
-   "route": "llm_needed"
-  },
-  {
-   "id": "g2_d028",
-   "question": "Một người lao động đã đóng bảo hiểm thất nghiệp liên tục 20 tháng rồi chấm dứt hợp đồng lao động đúng luật, nộp hồ sơ đề nghị hưởng trợ cấp thất nghiệp sau 1 tháng. Theo Luật Việc làm 2025, người này có đủ điều kiện hưởng trợ cấp thất nghiệp không, và nếu có thì được hưởng trợ cấp thất nghiệp trong bao nhiêu tháng?",
-   "label": "simple_qa",
-   "pred": "compliance_check",
-   "route": "keyword"
-  },
-  {
-   "id": "mh_01",
-   "question": "Người đủ tuổi nghỉ hưu nhưng chưa đủ thời gian đóng để hưởng lương hưu, đang hưởng trợ cấp hằng tháng theo Luật Bảo hiểm xã hội 2024, có được điều chỉnh mức trợ cấp không và điều chỉnh trên cơ sở nào?",
-   "label": "simple_qa",
-   "pred": "compliance_check",
-   "route": "keyword"
-  },
-  {
-   "id": "mh_17",
-   "question": "Hai bên thỏa thuận chấm dứt hợp đồng lao động thì người lao động đã làm việc thường xuyên từ đủ 12 tháng có được trợ cấp thôi việc không, mức bao nhiêu?",
-   "label": "simple_qa",
-   "pred": "compliance_check",
-   "route": "keyword"
   },
   {
    "id": "sc_i02",
@@ -222,6 +120,94 @@
    "route": "llm_needed"
   }
  ],
+ "splits": {
+  "dev": {
+   "n": 121,
+   "accuracy": 0.9834710743801653,
+   "accuracy_fast_path": 0.9863013698630136,
+   "fast_path_coverage": 0.6033057851239669,
+   "per_label": {
+    "calculate": {
+     "support": 1,
+     "precision": 1.0,
+     "recall": 1.0
+    },
+    "compare": {
+     "support": 1,
+     "precision": 1.0,
+     "recall": 1.0
+    },
+    "compliance_check": {
+     "support": 2,
+     "precision": 1.0,
+     "recall": 1.0
+    },
+    "eligibility": {
+     "support": 2,
+     "precision": 1.0,
+     "recall": 0.5
+    },
+    "false_premise": {
+     "support": 4,
+     "precision": 1.0,
+     "recall": 1.0
+    },
+    "simple_qa": {
+     "support": 98,
+     "precision": 0.9897959183673469,
+     "recall": 0.9897959183673469
+    },
+    "table_lookup": {
+     "support": 7,
+     "precision": 0.875,
+     "recall": 1.0
+    },
+    "version_compare": {
+     "support": 6,
+     "precision": 1.0,
+     "recall": 1.0
+    }
+   }
+  },
+  "heldout": {
+   "n": 115,
+   "accuracy": 0.9739130434782609,
+   "accuracy_fast_path": 1.0,
+   "fast_path_coverage": 0.5217391304347826,
+   "per_label": {
+    "compliance_check": {
+     "support": 1,
+     "precision": 1.0,
+     "recall": 1.0
+    },
+    "eligibility": {
+     "support": 2,
+     "precision": 1.0,
+     "recall": 0.5
+    },
+    "false_premise": {
+     "support": 3,
+     "precision": 1.0,
+     "recall": 1.0
+    },
+    "simple_qa": {
+     "support": 97,
+     "precision": 0.97,
+     "recall": 1.0
+    },
+    "table_lookup": {
+     "support": 7,
+     "precision": 1.0,
+     "recall": 0.7142857142857143
+    },
+    "version_compare": {
+     "support": 5,
+     "precision": 1.0,
+     "recall": 1.0
+    }
+   }
+  }
+ },
  "meta": {
   "labels_file": "data\\eval\\route_labels.json",
   "n_labelled": 280,

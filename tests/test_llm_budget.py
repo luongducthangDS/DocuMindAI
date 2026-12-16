@@ -84,7 +84,7 @@ class TestRouterFastPath:
     def test_legal_question_with_number_still_asks_router(self, monkeypatch):
         """Có chữ số → có thể là kiểm định tuân thủ (✅/❌) — để router LLM quyết."""
         calls = _forbid_llm(monkeypatch)
-        graph.router_node({"query": "Mức đóng bảo hiểm xã hội tự nguyện là 25% thu nhập làm căn cứ đóng, có đúng không?", "steps": []})
+        graph.router_node({"query": "Mức đóng bảo hiểm xã hội tự nguyện là 25% thu nhập làm căn cứ đóng, quy định ở điều nào?", "steps": []})
         assert len(calls) == 1
 
     def test_keyword_intents_unchanged(self):

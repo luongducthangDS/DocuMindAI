@@ -299,3 +299,6 @@ Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định củ
 - Tách `graph.fast_route()` khỏi `router_node` (không đổi hành vi) để đo đúng code router. `eval/route_eval.py`: 236 câu có nhãn agent gán → accuracy 0,919 (0,933 trên 56,8% câu đường tắt quyết); yếu: `compliance_check` (7 nhầm dương), `false_premise` (recall 0,29 offline). Không đo router LLM, cổng phạm vi LLM (44 câu loại).
 - `eval/judge_calibration.py` + CSV 50 câu chấm mù, `human_label` để trống cho chủ repo. Chưa có κ. `reports/eval_e2e.json` mang `git_sha ...-dirty`, nên câu trả lời trong CSV là của lần chạy chưa commit.
 - Test mới: `tests/test_agent_eval.py`.
+
+## 2026-12-17 (đêm) — D1 nâng route accuracy
+- Chia dev/held-out (`data/eval/route_split.json`), sửa cue `false_premise` và từ khoá `compliance_check`; baseline mới accuracy 0,979 (held-out 0,974). Chi tiết + rủi ro: `EVALUATION.md` mục 7. Còn mở: D2, người duyệt nhãn.

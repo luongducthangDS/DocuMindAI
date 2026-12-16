@@ -90,3 +90,24 @@ def test_sample_is_deterministic_and_committed_csv_has_no_human_labels():
     assert [r["id"] for r in todo] == [g["id"] for g in a]  # CSV commit khớp seed
     assert all(r["human_label"] == "" for r in todo)  # nhãn người do chủ repo điền, không phải agent
     assert "judge_score" not in todo[0] and "faithfulness" not in todo[0]  # chấm mù
+
+
+def test_route_cues_from_d1():
+    from src.agent.graph import fast_route
+    # tiền đề chờ xác nhận cuối câu → false_premise
+    assert fast_route("Hợp đồng xác định thời hạn chỉ được ký tối đa 24 tháng, đúng không?")[0] == "false_premise"
+    # số năm trong câu tra cứu thường không còn bị bắt là compliance_check
+    assert fast_route("Người đã đóng 14 năm 8 tháng có được đóng một lần cho số tháng còn thiếu không?")[0] != "compliance_check"
+    # tình huống có số + "có vi phạm" thắng table_lookup
+    assert fast_route("Doanh nghiệp vùng I trả 5.200.000 đồng/tháng, mức này có vi phạm quy định về lương tối thiểu không?")[0] == "compliance_check"
+
+
+def test_route_split_is_disjoint_and_covers_labels():
+    sp = json.loads(route_eval.SPLIT.read_text(encoding="utf-8"))
+    ids = {x["id"] for x in json.loads(route_eval.LABELS.read_text(encoding="utf-8"))["labels"]}
+    assert not set(sp["dev"]) & set(sp["heldout"]) and set(sp["dev"]) | set(sp["heldout"]) == ids
+
+
+def test_route_heldout_does_not_regress_vs_baseline():
+    base = json.loads(route_eval.BASELINE.read_text(encoding="utf-8"))["splits"]["heldout"]["accuracy"]
+    assert route_eval.run()["splits"]["heldout"]["accuracy"] >= base - 0.02
