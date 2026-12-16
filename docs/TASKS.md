@@ -35,4 +35,4 @@
 - [x] `eval/judge_calibration.py` (κ + % đồng thuận) + `data/eval/judge_labels_todo.csv` (50 câu, `human_label` trống)
 - [ ] Chủ repo điền cột `human_label` của `data/eval/judge_labels_todo.csv`, chạy `python eval/judge_calibration.py kappa data/eval/judge_labels_todo.csv`, ghi κ vào `EVALUATION.md` mục 7
 - [ ] Người duyệt `data/eval/route_labels.json` (đặc biệt 4 `eligibility`, 3 `compliance_check`, ranh giới `compare`/`simple_qa`)
-- [ ] Xem lại từ khoá `compliance_check` ("có được" + chữ số) bắt nhầm 7/195 câu `simple_qa` trong route eval; và cue `false_premise` chỉ bắt 2/7 câu gold (còn lại nhờ router LLM, chưa đo)
+- [x] (17/12, đã xử lý bởi D1; chạy lại `route_eval.py`: compliance_check P/R 1,0 trên 3 câu, false_premise P/R 1,0 trên 7 câu; còn rủi ro khớp quá mức, xem EVALUATION.md mục 7) Xem lại từ khoá `compliance_check` ("có được" + chữ số) bắt nhầm 7/195 câu `simple_qa` trong route eval; và cue `false_premise` chỉ bắt 2/7 câu gold (còn lại nhờ router LLM, chưa đo)

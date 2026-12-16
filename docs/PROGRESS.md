@@ -307,3 +307,6 @@ Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định củ
 ## 2026-12-17 (đêm, 2) — WS chạy intent compare/summarize/report
 - `src/api/routes/query.py`: WS gọi `compare_node`/`summarize_node`/`report_node` của REST khi `_keyword_classify` bắt được (trước đó rơi vào RAG thường), đặt ngữ cảnh tenant/as_of quanh node. Test: `tests/test_rest_ws_parity.py` (node giả, offline). Pytest 876 pass, 3 skip.
 - Chưa làm/chưa đo: router LLM trên WS (câu compare/summarize không có từ khoá vẫn đi RAG); chưa chạy với Gemini thật. Gotcha: `_parse_compare_args` còn mẫu cũ (QĐ/TT ngân hàng), compare thường rơi về (query, query, query).
+
+## 2026-12-17 (đêm, 3) — dọn TASKS
+- Tick mục "xem lại từ khoá compliance_check / cue false_premise": D1 đã sửa. Chạy lại `route_eval.py`: accuracy 0,979, compliance_check P/R 1,0 (support 3), false_premise P/R 1,0 (support 7). Chỉ sửa docs; nhãn vẫn của agent, chưa duyệt.
