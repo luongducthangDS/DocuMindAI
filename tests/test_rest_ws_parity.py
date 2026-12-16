@@ -166,3 +166,43 @@ def test_compliance_verdict_same_on_rest_and_ws_without_llm(tmp_path):
     assert [{k: x[k] for k in keys} for x in done["sources"]] == [{k: x[k] for k in keys} for x in rest["sources"]]
     assert len(done["sources"]) == 1
     compliance.load_criteria.cache_clear()
+
+
+@pytest.mark.parametrize("query,intent_node", [
+    ("Tóm tắt Bộ luật Lao động 2019", "summarize_node"),
+    ("So sánh thử việc và học nghề", "compare_node"),
+])
+def test_tool_intents_run_graph_node_on_ws_with_turn_context(query, intent_node):
+    """compare/summarize (từ khoá) trên WS chạy đúng node của REST, không đi RAG thường; as_of của lượt
+    được đặt vào ngữ cảnh ambient lúc node chạy; không truy hồi/sinh qua đường stream."""
+    from src.api.routes import query as query_route
+    from src.rag.context import current_context
+
+    async def noop():
+        return None
+
+    seen = {}
+
+    async def fake_node(state):
+        seen["query"], seen["as_of"] = state["query"], current_context().as_of_date
+        return {"answer": "Kết quả từ công cụ.", "sources": []}
+
+    fake_node.__name__ = intent_node
+    app = FastAPI()
+    app.include_router(query_route.router)
+    with patch("src.api.main.ensure_rag_initialized", noop), \
+         patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, "in_scope")), \
+         patch(f"src.agent.graph.{intent_node}", fake_node), \
+         patch("src.rag.retriever.retrieve_with_context", side_effect=AssertionError("không được truy hồi")):
+        client = TestClient(app)
+        with client.websocket_connect(f"/api/v1/ws/t-{uuid.uuid4().hex[:12]}") as ws:
+            ws.send_json({"query": query, "as_of_date": "2026-03-01"})
+            tokens = []
+            while True:
+                text = ws.receive().get("text")
+                if text and text.startswith('{"done"'):
+                    done = json.loads(text)
+                    break
+                tokens.append(text)
+    assert "".join(tokens) == "Kết quả từ công cụ." and done["sources"] == []
+    assert seen == {"query": query, "as_of": "2026-03-01"}

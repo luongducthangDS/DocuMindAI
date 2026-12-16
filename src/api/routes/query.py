@@ -527,6 +527,31 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
                                   extra_tags=["feature:compliance-check", f"scope:{scope or 'llm_failed'}"])
                         continue
 
+            # Intent compare/summarize/report (từ khoá, như REST khi router đi đường tắt) — chạy đúng node
+            # của đồ thị REST; node tự rơi về RAG khi công cụ lỗi. WS chưa có router LLM nên chỉ bắt bằng từ khoá.
+            if answer_mode is None:
+                from src.agent import graph as _graph
+                tool_node = {"compare": _graph.compare_node, "summarize": _graph.summarize_node,
+                             "report": _graph.report_node}.get(_graph._keyword_classify(query))
+                if tool_node:
+                    t_step = time.perf_counter()
+                    # Công cụ truy hồi qua ngữ cảnh ambient → phải đặt theo tenant/as_of của lượt này.
+                    tool_ctx = replace(base_ctx, as_of_date=(data.get("as_of_date") or "").strip() or None)
+                    tool_token = set_current_context(tool_ctx)
+                    try:
+                        res = await tool_node({"query": query, "as_of_date": tool_ctx.as_of_date or ""})
+                    finally:
+                        reset_current_context(tool_token)
+                    text = res.get("answer") or ""
+                    await _send_step(websocket, progress, "Công cụ chuyên biệt", tool_node.__name__, t_step)
+                    await websocket.send_text(text)
+                    session.add("user", raw_query)
+                    session.add("assistant", text)
+                    await websocket.send_json({"done": True, "sources": res.get("sources") or [], "degraded": []})
+                    end_trace(ctx, lf_token, "documind-ws-query", raw_query, text,
+                              extra_tags=[f"feature:{tool_node.__name__}", f"scope:{scope or 'llm_failed'}"])
+                    continue
+
             # Import retriever to get chunks
             # Per-message as_of so a client can ask the same question at two
             # points in time on one socket; falls back to the connection default.
