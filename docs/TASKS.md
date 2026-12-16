@@ -17,7 +17,7 @@
 
 ## Tiếp theo (lần lượt từ trên xuống)
 - [ ] Người duyệt `data/eval/scope_questions.json` (Claude soạn, `reviewed: false`)
-- [ ] Gộp đường WS vào LangGraph (`run_agent` streaming) để REST và UI chạy một pipeline (đã xong 12/12: WS dùng chung `temporal_filter_node`; 13/12: WS cũng chạy vòng grade→reformulate như REST; 14/12: WS chạy intent compliance_check như REST; 17/12: WS chạy compare/summarize/report qua node REST khi từ khoá bắt được; 17/12 đêm: WS dùng chung `fast_route` + `router_node` của REST, test bằng LLM giả; còn: intent `smalltalk` do LLM trên WS chưa trả lời chào, kiểm chứng với LLM thật)
+- [ ] Gộp đường WS vào LangGraph (`run_agent` streaming) để REST và UI chạy một pipeline (đã xong 12/12: WS dùng chung `temporal_filter_node`; 13/12: WS cũng chạy vòng grade→reformulate như REST; 14/12: WS chạy intent compliance_check như REST; 17/12: WS chạy compare/summarize/report qua node REST khi từ khoá bắt được; 17/12 đêm: WS dùng chung `fast_route` + `router_node` của REST, test bằng LLM giả; 17/12 đêm 2: intent `smalltalk` do router LLM trên WS giờ trả câu chào như REST, test bằng router giả; còn: kiểm chứng với LLM thật)
 - [ ] Có FPT key mới (401 từ 09/11) hoặc chuyển production sang Gemini: production (Render + Qdrant `documind_legal_fpt`) đang hỏng
 - [ ] Thay secret `FPT_API_KEY` trong GitHub Actions để job eval của PR #13 chạy lại
 - [ ] Hoàn tất và commit WIP hiện tại trên `fix/oos-fallback-model-verdict-gold` (52 file, của session khác)

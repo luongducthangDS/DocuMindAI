@@ -166,6 +166,21 @@ def test_ws_smalltalk_chat_first():
     assert json.loads(frames[-1]) == {"done": True, "sources": [], "degraded": [], "kind": "smalltalk"}
 
 
+def test_ws_llm_router_smalltalk_answers_instead_of_retrieval():
+    """Router LLM gán smalltalk (fast_route không chắc) → trả câu chào như REST, không truy hồi/stream."""
+    import json
+
+    with patch("src.agent.graph.fast_route", return_value=("simple_qa", "")), \
+         patch("src.agent.graph.router_node",
+               return_value={"intent": "smalltalk", "answer": "Xin chào, mình là DocuMind AI."}), \
+         patch("src.rag.retriever.retrieve_with_context", side_effect=AssertionError("không được truy hồi")):
+        frames = _run_turn({"query": "bạn khoẻ không nhỉ hôm nay", "progress": True})
+    steps = [json.loads(f)["step"] for f in frames if f.startswith('{"step"')]
+    assert [s["label"] for s in steps] == ["Phân tích câu hỏi", "Phân loại câu hỏi"]
+    assert "DocuMind AI" in "".join(f for f in frames if not f.startswith("{"))
+    assert json.loads(frames[-1]) == {"done": True, "sources": [], "degraded": [], "kind": "smalltalk"}
+
+
 def test_ws_out_of_scope_refuses_without_retrieval():
     """Ca 2026-11-13: "vấn đề tình cảm" từng chạy truy hồi rồi trích nguyên văn 3 biểu mẫu BHTN."""
     import json

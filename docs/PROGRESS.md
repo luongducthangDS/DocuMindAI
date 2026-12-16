@@ -29,6 +29,9 @@ Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định củ
 ## 2026-12-11 (đêm 2) — gold mở
 - Thêm `scripts/fetch_open_legal_qa.py` + `tests/test_fetch_open_legal_qa.py` (2 test, offline) + `docs/corpus/open_legal_qa.md` (nguồn, licence MIT/Apache-2.0, giới hạn). Chạy thật: tải 300 + 420 dòng → 32 ứng viên answer, 402 out_of_scope, ghi ngoài repo. Chưa đo hệ thống trên chúng (không LLM/index); nhãn chưa duyệt.
 
+## 2026-12-17 (đêm 2) — WS trả lời smalltalk do router LLM
+- `query.py`: router chạy trước nhánh trả lời sẵn; intent `smalltalk` từ `router_node` trả câu chào (kind=smalltalk), không truy hồi. Test `test_ws_llm_router_smalltalk_answers_instead_of_retrieval` (router giả). Pytest: 878 passed, 3 skipped. Chưa kiểm với LLM thật.
+
 ## 2026-12-14 (đêm) — WS chạy intent compliance_check
 - WS (`query.py`) phân loại bằng `_keyword_classify` (tất định, không LLM); nếu là `compliance_check` thì gọi `check_compliance` như `compliance_check_node`. Chỉ ✅/❌ trả thẳng (không truy hồi); `no_match`/`insufficient_info`/lỗi rơi xuống luồng RAG như cũ. Nguồn dựng bằng `graph.compliance_sources` dùng chung với node REST. Chỉ khi không có cue (`answer_mode`) — giống thứ tự `_keyword_classify`. Khác REST: WS không có router LLM nên chỉ bắt compliance bằng từ khoá. Test: `test_compliance_verdict_same_on_rest_and_ws_without_llm`. pytest toàn bộ: 863 passed, 3 skipped. Còn lại: compare/summarize/report trên WS.
 

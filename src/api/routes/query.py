@@ -476,10 +476,23 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
                     query if query != raw_query else "Giữ nguyên câu hỏi", t_step,
                 )
                 canned = scope_answer(scope)
+            # Intent smalltalk do router LLM quyết (scope đã in_scope): bước dưới trả chính câu chào của REST.
+            routed_smalltalk = False
+            if not canned:
+                from src.agent.graph import fast_route, router_node
+                intent, fast_path = fast_route(query)
+                if not fast_path:
+                    t_step = time.perf_counter()
+                    routed = await asyncio.to_thread(router_node, {"query": query, "scope": scope})
+                    intent = routed.get("intent", intent)
+                    await _send_step(websocket, progress, "Phân loại câu hỏi", intent, t_step)
+                    if intent == "smalltalk" and routed.get("answer"):
+                        canned, routed_smalltalk = routed["answer"], True
             if canned:
                 oos = scope == "out_of_scope"
-                await _send_step(websocket, progress, "Phân loại câu hỏi",
-                                 "Ngoài phạm vi" if oos else "Giao tiếp thân thiện", time.perf_counter())
+                if not routed_smalltalk:
+                    await _send_step(websocket, progress, "Phân loại câu hỏi",
+                                     "Ngoài phạm vi" if oos else "Giao tiếp thân thiện", time.perf_counter())
                 words = canned.split(" ")
                 for i in range(0, len(words), 3):
                     chunk = " ".join(words[i : i + 3])
@@ -500,15 +513,8 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
             # Cùng router với REST: `fast_route` tất định (cue/từ khoá/câu ngắn/thuật ngữ) quyết trước;
             # chỉ khi nó không chắc mới gọi `router_node` (LLM, có dự phòng từ khoá khi không key/lỗi).
             # Intent ∈ ANSWER_MODES chọn khuôn trả lời; compliance/compare/summarize/report chạy node REST.
-            from src.agent.graph import fast_route, router_node
             from src.agent.intents import ANSWER_MODES
 
-            intent, fast_path = fast_route(query)
-            if not fast_path:
-                t_step = time.perf_counter()
-                routed = await asyncio.to_thread(router_node, {"query": query, "scope": scope})
-                intent = routed.get("intent", intent)
-                await _send_step(websocket, progress, "Phân loại câu hỏi", intent, t_step)
             answer_mode = intent if intent in ANSWER_MODES else None
 
             # Intent compliance_check — cùng engine với REST `compliance_check_node`.
