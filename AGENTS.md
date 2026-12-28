@@ -2,7 +2,7 @@
 
 **Trạng thái (tóm tắt, chi tiết + số đo ở [`docs/PROGRESS.md`](docs/PROGRESS.md) mục "Trạng thái chi tiết"):**
 - Stack: FastAPI + LangGraph + Chroma/Qdrant (hybrid BM25+dense+RRF, reranker tắt) + React/Vite; production chỉ Render một service.
-- Local đang chạy Gemini (FPT key 401 từ 09/11); **production (Render + Qdrant `documind_legal_fpt`) chưa đổi, đang hỏng** tới khi có key mới hoặc đổi env.
+- Local, CI và production đều dùng Gemini (FPT key 401 từ 09/11). CI: Qdrant `documind_legal_gemini001` (1249 đoạn). **Production còn đọc `documind_legal` (1151 đoạn, corpus cũ)**; `render.yaml` vẫn ghi cấu hình FPT, env thật đặt ở dashboard.
 - Bật: cổng phạm vi LLM, knowledge graph dẫn chiếu, agentic research, GraphRAG, intent `table_lookup`/`calculate`. Gold chính `data/eval/legal_qa_200.json` (208 câu, `reviewed: false`).
 - Tích hợp QA agent ngoài (`../qa-agent-mcp`, CLI `documind` → MCP): xem `docs/qa-agents.md`.
 - Gotcha: danh tính index = hash nội dung (không phải số chunk); chạy Qdrant từ local phải truyền `QDRANT_COLLECTION`; pin chromadb 0.6.3 (xem `docs/RULES.md`); số eval luôn kèm cấu hình. Test: `pytest -q --no-cov` bằng venv của repo hoặc `agentic/DocuMindAI/.venv`.

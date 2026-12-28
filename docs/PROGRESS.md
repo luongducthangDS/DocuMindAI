@@ -2,6 +2,11 @@
 
 Chi tiết đầy đủ: mục "Trạng thái chi tiết" cuối file này (chuyển nguyên văn từ `AGENTS.md` 2026-12-11), và `AGENTS.md` của thư mục chung `01-ai-engineering`.
 
+## Trạng thái (2026-12-29)
+- CI job `eval` chuyển từ FPT (key 401) sang Gemini: `gemini-embedding-001`, collection Qdrant mới `documind_legal_gemini001` (1249 đoạn, fingerprint `5ce81d96ccb9`, chép từ Chroma local, verify khớp). `validate_gold` 208/208.
+- Đặt lại `reports/eval_baseline.json` theo model mới, ngưỡng gate giữ nguyên. So với baseline FPT: recall@1 0,790→0,744 (thắng 10/thua 19 câu), recall@5 0,938→0,944, recall@8 0,985→0,979, MRR 0,857→0,831. Baseline FPT cũ: `git show 9ce8de7:reports/eval_baseline.json`.
+- Production (Render) chạy Gemini nhưng đọc `documind_legal` (1151 đoạn, corpus cũ): 2 câu gold sai hiệu lực (`g3_cv01`, `g3_cv03`). Muốn sửa: đổi env `QDRANT_COLLECTION=documind_legal_gemini001` trên Render.
+
 ## Trạng thái (2026-11-13)
 - Cổng phạm vi: LLM quyết (`_normalize_query`), cosine là lớp dự phòng ở generator. Trên câu LLM trả lời được: 0 chặn nhầm, 0 lọt (55 câu bẫy + 208 gold). 45/263 lượt gọi Gemini lỗi 429/503 — khi đó chỉ còn prompt trả lời + cosine. Hết mọi LLM ⇒ báo "không có LLM", không trích nguyên văn nữa. Chưa commit, chưa đo đầu cuối (accuracy legal_qa_200) sau thay đổi.
 
@@ -9,8 +14,6 @@ Chi tiết đầy đủ: mục "Trạng thái chi tiết" cuối file này (chuy
 - Nhánh đang mở: `fix/oos-fallback-model-verdict-gold` (đồng bộ origin) với 52 file thay đổi chưa commit (session khác).
 - **Local dùng Gemini** từ 09/11 (FPT key 401): flash-lite, `gemini-embedding-001`, collection `documind_legal_gemini001` (1249 đoạn, fingerprint `5ce81d96ccb9`), reranker tắt.
 - Đo 10/11 trên Gemini: legal_qa_200 pre_filter 0,933 (FPT 0,990), agentic 0,947; multi-hop pre_filter 0,826, agentic 0,913; p50 3,0 s / 4,3 s. 8/208 câu rơi về trích nguyên văn do 429/503.
-- **Production** (Render + Qdrant `documind_legal_fpt`) vẫn trỏ FPT nên đang hỏng tới khi có key mới hoặc đổi env.
-- PR #13: job test pass, job eval fail vì secret FPT 401.
 
 ## Bước tiếp theo
 Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định của user).
@@ -115,10 +118,10 @@ Mục đầu tiên chưa tick trong `TASKS.md` (cần key / quyết định củ
 - Nguyên liệu câu hỏi tổng hợp (CHƯA DUYỆT, không phải gold): `data/eval/synthetic/doc2query_questions.jsonl` —
   4.992 câu đời thường FPT sinh cho 1.249 đoạn (2026-10-18), mỗi dòng mang `text_sha1` của đoạn để biết dòng nào cũ.
   Sinh tiếp cho đoạn mới/đổi: `python scripts/generate_doc2query.py`. Xem README trong thư mục trước khi dùng.
-- CI: `.github/workflows/ci.yml` — pytest + retrieval eval trên Qdrant `documind_legal_fpt`, gate bằng
+- CI: `.github/workflows/ci.yml` — pytest + retrieval eval trên Qdrant `documind_legal_gemini001`, gate bằng
   `eval/ci_gate.py` so với `reports/eval_baseline.json` (FAIL cả khi report có câu đo thiếu nhánh dense —
   `meta.n_degraded`). Reranker TẮT trong CI như production.
-  Cần secrets `FPT_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`.
+  Cần secrets `GOOGLE_API_KEY` (`_2`, `_3`), `QDRANT_URL`, `QDRANT_API_KEY`.
 - **Chroma Cloud** (database `DocuMind`, biến `CHROMA_CLOUD_*`): chỉ là bản sao để xem dashboard
   và so provider — app KHÔNG đọc từ đó. Đồng bộ: `python scripts/copy_chroma_to_cloud.py`; so
   sánh: `python eval/provider_bench.py` (kết quả README mục Đánh giá). Gọi qua REST

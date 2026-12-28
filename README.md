@@ -219,9 +219,12 @@ Mọi số trong bảng lấy nguyên từ `summary.overall` / `summary.by_kind`
 | Latency end-to-end p50 / p95 | 2.1 s / 4.8 s | 1.9 s / 5.4 s |
 
 Đọc bảng cho đúng:
+- Bảng đo ngày 2026-10-18 trên embedding + LLM FPT. Demo và CI nay dùng Gemini; truy hồi `pre_filter` đo lại
+  2026-12-29 với `gemini-embedding-001`: Recall@1 **0.744**, Recall@5 0.944, Recall@8 0.979, MRR 0.831
+  ([`reports/eval_baseline.json`](reports/eval_baseline.json)). Cột accuracy/faithfulness chưa đo lại trên Gemini.
 - Chạy 2026-10-18, `meta.index` = `qdrant/documind_legal_fpt/Vietnamese_Embedding/1249/5ce81d96ccb9`
   — đuôi là hash nội dung, trùng Chroma local và `ingest_documents.py --dry-run` của code hiện tại,
-  tức đúng index production đang đọc. LLM FPT — Qwen3.8-27B trả lời mọi câu (report giờ ghi `model`),
+  tức đúng index production đọc lúc đó. LLM FPT — Qwen3.8-27B trả lời mọi câu (report giờ ghi `model`),
   không reranker, 0 câu thiếu nhánh dense. Git `4d59779369ed-dirty` = bản đó cộng thay đổi chưa commit của
   chính lượt sửa này (rule 8, `expect_verdict`).
 - Câu Có/Không (30/208) đi qua một lượt phân tích điều kiện trước khi trả lời (CLAUDE.md, mục LLM) — hết

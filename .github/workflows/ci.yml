@@ -23,9 +23,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: pytest -q --no-cov
 
-  # Retrieval-only eval against the production vector store (Qdrant Cloud) — FPT embedding,
-  # collection documind_legal_fpt. Reranker TẮT như production (chưa chứng minh được lợi ích; bật
-  # lại trong CI thì 199 lời gọi /v1/rerank dồn dập dính 429 — cần giới hạn tốc độ trước).
+  # Retrieval-only eval on Qdrant Cloud — Gemini embedding (như production), collection
+  # documind_legal_gemini001 (1249 đoạn, corpus hiện tại). Reranker TẮT như production.
   # No LLM calls.
   # Fails the PR if recall/MRR drops beyond eval/ci_gate.py tolerances vs the
   # committed baseline.
@@ -38,13 +37,15 @@ jobs:
     # Fork PRs get no secrets — skip instead of failing red for reasons unrelated to the diff.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     env:
-      FPT_API_KEY: ${{ secrets.FPT_API_KEY }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      GOOGLE_API_KEY_2: ${{ secrets.GOOGLE_API_KEY_2 }}
+      GOOGLE_API_KEY_3: ${{ secrets.GOOGLE_API_KEY_3 }}
       VECTOR_STORE_PROVIDER: qdrant
       QDRANT_URL: ${{ secrets.QDRANT_URL }}
       QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
       ENABLE_RERANKER: "false"
-      EMBEDDING_MODEL: Vietnamese_Embedding
-      QDRANT_COLLECTION: documind_legal_fpt
+      EMBEDDING_MODEL: gemini-embedding-001
+      QDRANT_COLLECTION: documind_legal_gemini001
       MLFLOW_TRACKING_URI: sqlite:///mlflow.db
     steps:
       - uses: actions/checkout@v4
@@ -56,12 +57,12 @@ jobs:
       - run: pip install -r requirements-dev.txt
 
       # Gold questions rarely change → their embeddings neither. Keeps each run off the
-      # FPT embedding endpoint (rate-limited, key shared with production).
+      # Gemini embedding quota (~1000/day/project).
       - uses: actions/cache@v4
         with:
           path: reports/_eval_cache/query_embeddings.json
-          key: qemb-Vietnamese_Embedding-${{ hashFiles('data/eval/legal_qa_200.json') }}
-          restore-keys: qemb-Vietnamese_Embedding-
+          key: qemb-gemini-embedding-001-${{ hashFiles('data/eval/legal_qa_200.json') }}
+          restore-keys: qemb-gemini-embedding-001-
 
       - name: Gold set still answerable from the index
         run: python eval/validate_gold.py data/eval/legal_qa_200.json
