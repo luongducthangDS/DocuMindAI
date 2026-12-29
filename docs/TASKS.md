@@ -10,6 +10,9 @@
 - [ ] Người duyệt `data/eval/scope_questions.json` (Claude soạn, `reviewed: false`)
 - [ ] Gộp đường WS vào LangGraph (`run_agent` streaming) để REST và UI chạy một pipeline (đã xong 12/12: WS dùng chung `temporal_filter_node`; 13/12: WS cũng chạy vòng grade→reformulate như REST; 14/12: WS chạy intent compliance_check như REST; còn intent compare/summarize/report)
 - [x] Chuyển production sang Gemini (đang chạy, kiểm 28/12) và job eval CI sang Gemini (29/12)
+- [x] Sửa vòng xoay model làm demo chậm / báo nhầm "không có LLM" (29/12)
+- [ ] `tests/test_event_loop.py` treo khi chạy riêng file (phụ thuộc thứ tự test)
+- [ ] Đo lại accuracy đủ 208 câu với cấu hình flash-lite 3.5 + 3.1
 - [x] Production chuyển sang corpus mới `documind_legal_gemini001` (29/12)
 - [ ] Hoàn tất và commit WIP hiện tại trên `fix/oos-fallback-model-verdict-gold` (52 file, của session khác)
 - [x] Gom quy tắc từ `AGENTS.md` về `docs/RULES.md`; `CLAUDE.md` = `@AGENTS.md` (10/12; AGENTS.md 487→345 dòng, phần trạng thái dài chưa rút)

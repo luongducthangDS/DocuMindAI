@@ -307,6 +307,45 @@ class TestGeminiOverload:
         # 503 => cả m1 bị bỏ (k2/m1 không gọi); 429 => chỉ k1/m2; lần 2 đi thẳng k2/m2.
         assert calls == [("k1", "m1"), ("k1", "m2"), ("k2", "m2"), ("k2", "m2")]
 
+    @pytest.mark.parametrize("keys", [["k1"], ["k1", "k2", "k3"]])
+    def test_healthy_primary_model_answers_every_call(self, monkeypatch, keys):
+        """Con trỏ từng xoay cả model: 1 khoá + 2 model thì cứ hai lời gọi lại có một lời gọi
+        rơi vào model dự phòng chậm (Render 2026-12-29: 33–65s/câu)."""
+        import src.rag.generator as gen
+
+        monkeypatch.setattr(gen, "_PAIR_DOWN_UNTIL", {})
+        monkeypatch.setattr(gen, "_GEMINI_PAIR_CURSOR", 0)
+        monkeypatch.setattr(gen, "_gemini_keys", lambda: keys)
+        monkeypatch.setattr(gen, "record_generation", lambda *a, **kw: None)
+        calls = []
+        monkeypatch.setattr(gen, "gemini_call", lambda k, m, *a, **kw: calls.append((k, m))
+                            or MagicMock(text="ok", usage_metadata=None))
+        for _ in range(6):
+            gen.gemini_generate("q", models=["fast", "slow"])
+        assert calls == [(keys[i % len(keys)], "fast") for i in range(6)]
+
+    def test_all_pairs_cooling_down_probes_the_soonest_one(self, monkeypatch):
+        """Mọi cặp đang nghỉ từng nghĩa là "không có LLM" tới 2 phút dù model đã khoẻ lại."""
+        import src.rag.generator as gen
+
+        now = gen.time.monotonic()
+        monkeypatch.setattr(gen, "_PAIR_DOWN_UNTIL", {("k1", "hung"): now + 100, ("k1", "busy"): now + 10})
+        monkeypatch.setattr(gen, "_gemini_keys", lambda: ["k1"])
+        assert gen._gemini_pairs(["hung", "busy"]) == [("k1", "busy")]
+        assert not gen._is_down("k1", "busy") and gen._is_down("k1", "hung")
+        monkeypatch.setattr(gen, "_gemini_keys", lambda: [])
+        assert gen._gemini_pairs(["hung", "busy"]) == []
+
+    def test_fast_503_cools_down_briefly_but_hang_cools_down_long(self, monkeypatch):
+        import src.rag.generator as gen
+
+        monkeypatch.setattr(gen, "_PAIR_DOWN_UNTIL", {})
+        monkeypatch.setattr(gen, "_gemini_keys", lambda: ["k1"])
+        monkeypatch.setattr(gen.time, "monotonic", lambda: 1000.0)
+        gen._cool_down("k1", "busy", RuntimeError("503 high demand"))
+        gen._cool_down("k1", "hung", RuntimeError("504 Deadline expired"))
+        assert gen._PAIR_DOWN_UNTIL == {("k1", "busy"): 1015.0, ("k1", "hung"): 1120.0}
+
 
 class TestFptPrimary:
     """FPT AI là nhà cung cấp chính (2026-10-17): thử trước Gemini, mọi lỗi FPT —

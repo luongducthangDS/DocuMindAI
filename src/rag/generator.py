@@ -15,6 +15,7 @@ import threading
 import time
 from contextvars import ContextVar
 from datetime import datetime, timezone
+from itertools import groupby
 from types import SimpleNamespace
 from typing import AsyncIterator
 
@@ -656,7 +657,15 @@ def _gemini_pairs(models: list[str] | None = None) -> list[tuple[str, str]]:
     # FPT đứng đầu, bất kể `models` (đó là lựa chọn model GEMINI cho phần dự phòng).
     fpt = [(_FPT_KEY, m.strip()) for m in s.fpt_models.split(",")
            if s.fpt_api_key and m.strip() and not _is_down(_FPT_KEY, m.strip())]
-    return fpt + [(k, m) for m in models for k in keys if not _is_down(k, m)]
+    pairs = fpt + [(k, m) for m in models for k in keys if not _is_down(k, m)]
+    if not pairs and models and keys:
+        # Mọi cặp đều đang nghỉ: thử lại cặp sắp hết hạn nghỉ nhất thay vì báo "không có LLM" suốt
+        # 2 phút trong khi model đã khoẻ (đo 2026-12-29: 21/48 câu hỏng kiểu này khi Gemini 503 lẻ tẻ).
+        # Hỏng tiếp thì cặp đó lại vào cooldown.
+        probe = min(((k, m) for m in models for k in keys), key=lambda p: _PAIR_DOWN_UNTIL.get(p, 0))
+        _PAIR_DOWN_UNTIL.pop(probe, None)
+        pairs = [probe]
+    return pairs
 
 
 # Cặp FPT mang khoá giả này thay cho key thật: gemini_call rẽ nhánh theo nó, và key
@@ -738,6 +747,10 @@ _GEMINI_ANSWER_TIMEOUT_S = 45
 # router, grade, generate...), không thì lần nào cũng chờ lại đúng cặp đang treo.
 # ponytail: cooldown cố định, không phân biệt 429 phút/ngày — đủ để chặn treo.
 _PAIR_COOLDOWN_S = 120
+# 500/502/503 trả lỗi NGAY (~1s), không treo như timeout/504, và chỉ lẻ tẻ (đo 2026-12-29:
+# 1/43 lời gọi flash-lite, lời gọi kế tiếp lại chạy). Nghỉ 120s vì một lỗi như vậy là 2 phút
+# mọi câu hỏi rơi sang model dự phòng chậm gấp 5–10 lần.
+_FAST_FAIL_COOLDOWN_S = 15
 _PAIR_DOWN_UNTIL: dict[tuple[str, str], float] = {}
 # Phân loại theo MÃ HTTP trước (google.api_core gắn `.code` int; chuỗi lỗi thường
 # mở đầu bằng mã). Chỉ khi không có mã mới xét chữ, và xét NGUYÊN TỪ: bản cũ so
@@ -812,7 +825,8 @@ def _cool_down(api_key: str, model_name: str, exc: Exception) -> None:
     như nhau (đo 2026-09-23) → cooldown cả model, khỏi chờ timeout lần lượt 3 key.
     Không gia hạn cặp đang cooldown — traffic liên tục sẽ giữ nó down mãi."""
     keys = _gemini_keys() if api_key != _FPT_KEY and _error_kind(exc) == "model" else [api_key]
-    until = time.monotonic() + _PAIR_COOLDOWN_S
+    fast_fail = getattr(exc, "code", None) in (500, 502, 503) or _is_503(exc)
+    until = time.monotonic() + (_FAST_FAIL_COOLDOWN_S if fast_fail else _PAIR_COOLDOWN_S)
     for k in keys:
         if not _is_down(k, model_name):
             _PAIR_DOWN_UNTIL[(k, model_name)] = until
@@ -865,10 +879,20 @@ def gemini_call(api_key: str, model_name: str, prompt: str,
             raise
 
 
-# Round-robin cursor so consecutive generations start at DIFFERENT (key, model)
-# pairs — spreads requests across pairs to stay under each pair's RPM limit,
-# instead of hammering pair[0] every call and tripping 429s.
+# Round-robin cursor so consecutive generations start at a DIFFERENT KEY (RPM limits are
+# per key). It must not rotate models: that ignored the configured order, so with one key
+# and two models every other call went to the slow fallback (16-45s vs 1-5s, 2026-12-29).
 _GEMINI_PAIR_CURSOR = 0
+
+
+def _rotate_keys(pairs: list[tuple[str, str]], cursor: int) -> list[tuple[str, str]]:
+    """Xoay khoá trong từng model, giữ nguyên thứ tự ưu tiên model (`pairs` xếp theo model)."""
+    out: list[tuple[str, str]] = []
+    for _, group in groupby(pairs, key=lambda p: p[1]):
+        g = list(group)
+        i = cursor % len(g)
+        out += g[i:] + g[:i]
+    return out
 
 
 @_traceable(name="gemini-generate", run_type="llm", tags=["gemini"])
@@ -909,11 +933,9 @@ def gemini_generate(
         raise exc
 
     global _GEMINI_PAIR_CURSOR
-    # FPT luôn thử trước theo thứ tự cấu hình; round-robin chỉ xoay phần Gemini.
+    # FPT luôn thử trước theo thứ tự cấu hình; round-robin chỉ xoay khoá của phần Gemini.
     n_fpt = sum(1 for k, _ in pairs if k == _FPT_KEY)
-    gem = pairs[n_fpt:]
-    start = _GEMINI_PAIR_CURSOR % len(gem) if gem else 0
-    pairs = pairs[:n_fpt] + gem[start:] + gem[:start]
+    pairs = pairs[:n_fpt] + _rotate_keys(pairs[n_fpt:], _GEMINI_PAIR_CURSOR)
     n = len(pairs)
     last_exc: Exception | None = None
     t_first = datetime.now(timezone.utc)
@@ -938,10 +960,9 @@ def gemini_generate(
                     prompt_tokens=getattr(usage, "prompt_token_count", 0) if usage else 0,
                     completion_tokens=getattr(usage, "candidates_token_count", 0) if usage else 0,
                 )
-                # Advance cursor so the NEXT call starts at the following pair —
-                # round-robin keeps any single (key, model) under its RPM limit.
+                # Advance cursor so the NEXT call starts at the following key.
                 if api_key != _FPT_KEY:
-                    _GEMINI_PAIR_CURSOR = (start + offset - n_fpt) % max(len(gem), 1)
+                    _GEMINI_PAIR_CURSOR += 1
                 if info is not None:
                     info["provider"] = "fpt" if api_key == _FPT_KEY else "gemini"
                     info["model"] = model_name

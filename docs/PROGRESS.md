@@ -3,6 +3,10 @@
 Chi tiết đầy đủ: mục "Trạng thái chi tiết" cuối file này (chuyển nguyên văn từ `AGENTS.md` 2026-12-11), và `AGENTS.md` của thư mục chung `01-ai-engineering`.
 
 ## Trạng thái (2026-12-29)
+- Sửa demo chậm (8–65 s/câu). Nguyên nhân ở vòng xoay `gemini_generate`: (1) con trỏ xoay cả model nên với 1 khoá + 2 model, khoảng nửa lời gọi rơi vào `gemini-3.5-flash` (16–45 s, có lúc 504) thay vì `flash-lite`; (2) một lỗi 503 lẻ cho model nghỉ 120 s; (3) mọi cặp đang nghỉ thì báo "không có LLM" dù model đã khoẻ. Nay chỉ xoay khoá, 5xx nhanh nghỉ 15 s, hết cặp thì thử lại cặp sắp hết hạn nghỉ.
+- Env Render: `GEMINI_GENERATION_MODELS` và `_COMPLEX` = `gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.5-flash`; `GEMINI_JUDGE_MODELS` = `gemini-3.5-flash-lite,gemini-3.1-flash-lite`; thêm `GOOGLE_API_KEY_2/_3`. Dự phòng `gemini-3.1-flash-lite` đo 0,7–0,8 s (prompt ngắn); 3.6/3.7/3.8-flash hôm đo gần như toàn 503/504.
+- A/B 24 câu gold (arm agentic, seed 29): cũ 13/24 đúng, 10 câu "không có LLM", chậm nhất 75 s; mới 21/24, 0 câu, chậm nhất 28 s, p50 11 s (máy local). Bản cũ đo với 1 khoá, 2 tiến trình song song nên tải nặng hơn demo thật. 3 câu sai: `g2_a041`, `g3_cv07`, `g2_d009` (câu cuối do 3.1-flash-lite trả lời). Chưa đo lại đủ 208 câu.
+- `tests/test_event_loop.py` hỏng 2 test rồi treo khi chạy RIÊNG file này trên máy local (có sẵn từ `7e24066`; chạy cả bộ trên CI thì qua). Chưa sửa.
 - CI job `eval` chuyển từ FPT (key 401) sang Gemini: `gemini-embedding-001`, collection Qdrant mới `documind_legal_gemini001` (1249 đoạn, fingerprint `5ce81d96ccb9`, chép từ Chroma local, verify khớp). `validate_gold` 208/208.
 - Đặt lại `reports/eval_baseline.json` theo model mới, ngưỡng gate giữ nguyên. So với baseline FPT: recall@1 0,790→0,744 (thắng 10/thua 19 câu), recall@5 0,938→0,944, recall@8 0,985→0,979, MRR 0,857→0,831. Baseline FPT cũ: `git show 9ce8de7:reports/eval_baseline.json`.
 - Production (Render) đã đổi env `QDRANT_COLLECTION` từ `documind_legal` (1151 đoạn, corpus cũ) sang `documind_legal_gemini001`; `/api/v1/health` báo 1249 chunks. Quay lui: đặt lại `documind_legal` rồi deploy.
