@@ -5,7 +5,7 @@ Chi tiết đầy đủ: mục "Trạng thái chi tiết" cuối file này (chuy
 ## Trạng thái (2026-12-29)
 - CI job `eval` chuyển từ FPT (key 401) sang Gemini: `gemini-embedding-001`, collection Qdrant mới `documind_legal_gemini001` (1249 đoạn, fingerprint `5ce81d96ccb9`, chép từ Chroma local, verify khớp). `validate_gold` 208/208.
 - Đặt lại `reports/eval_baseline.json` theo model mới, ngưỡng gate giữ nguyên. So với baseline FPT: recall@1 0,790→0,744 (thắng 10/thua 19 câu), recall@5 0,938→0,944, recall@8 0,985→0,979, MRR 0,857→0,831. Baseline FPT cũ: `git show 9ce8de7:reports/eval_baseline.json`.
-- Production (Render) chạy Gemini nhưng đọc `documind_legal` (1151 đoạn, corpus cũ): 2 câu gold sai hiệu lực (`g3_cv01`, `g3_cv03`). Muốn sửa: đổi env `QDRANT_COLLECTION=documind_legal_gemini001` trên Render.
+- Production (Render) đã đổi env `QDRANT_COLLECTION` từ `documind_legal` (1151 đoạn, corpus cũ) sang `documind_legal_gemini001`; `/api/v1/health` báo 1249 chunks. Quay lui: đặt lại `documind_legal` rồi deploy.
 
 ## Trạng thái (2026-11-13)
 - Cổng phạm vi: LLM quyết (`_normalize_query`), cosine là lớp dự phòng ở generator. Trên câu LLM trả lời được: 0 chặn nhầm, 0 lọt (55 câu bẫy + 208 gold). 45/263 lượt gọi Gemini lỗi 429/503 — khi đó chỉ còn prompt trả lời + cosine. Hết mọi LLM ⇒ báo "không có LLM", không trích nguyên văn nữa. Chưa commit, chưa đo đầu cuối (accuracy legal_qa_200) sau thay đổi.
