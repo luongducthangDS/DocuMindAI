@@ -12,7 +12,7 @@
 - [ ] Độ trễ, nếu cần thấp hơn p50 2,5 s: bỏ hoặc gộp lời gọi research khi truy hồi đã đủ (phải đo lại độ đúng trên 208 câu)
 - [x] Chuyển production sang Gemini (đang chạy, kiểm 28/12) và job eval CI sang Gemini (29/12)
 - [x] Sửa vòng xoay model làm demo chậm / báo nhầm "không có LLM" (29/12)
-- [ ] `tests/test_event_loop.py` treo khi chạy riêng file (phụ thuộc thứ tự test)
+- [x] `tests/test_event_loop.py` treo khi chạy riêng file (30/12: test vá sai chỗ và đợi "done" mãi khi server báo lỗi)
 - [ ] Đo lại accuracy đủ 208 câu với cấu hình flash-lite 3.5 + 3.1
 - [x] Production chuyển sang corpus mới `documind_legal_gemini001` (29/12)
 - [ ] Hoàn tất và commit WIP hiện tại trên `fix/oos-fallback-model-verdict-gold` (52 file, của session khác)

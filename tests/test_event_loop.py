@@ -95,6 +95,15 @@ class TestUploadDoesNotBlock:
         assert elapsed < HEALTH_BUDGET_S
 
 
+def _drain(ws) -> None:
+    """Đọc tới "done"; gặp "error" thì dừng luôn (đợi tiếp là treo cả bộ test)."""
+    while True:
+        text = ws.receive().get("text") or ""
+        assert not text.startswith('{"error"'), text
+        if '"done"' in text:
+            return
+
+
 def _ws_turn(client: TestClient, payload: dict) -> Callable[[], None]:
     # Session riêng mỗi lượt: ShortTermMemory sống qua các test, chung id thì lượt sau
     # có lịch sử → _contextualize_query gọi Gemini THẬT bằng key giả (2-5s mạng) và
@@ -102,12 +111,11 @@ def _ws_turn(client: TestClient, payload: dict) -> Callable[[], None]:
     def fire() -> None:
         with client.websocket_connect(f"/api/v1/ws/loop-{uuid.uuid4().hex[:8]}") as ws:
             ws.send_json(payload)
-            while '"done"' not in (ws.receive().get("text") or ""):
-                pass
+            _drain(ws)
     return fire
 
 
-async def _fake_stream(_query, _chunks, as_of_date=None, answer_mode=None):
+async def _fake_stream(_query, _chunks, **_kw):
     yield "ok"
 
 
@@ -116,15 +124,15 @@ async def _fake_stream(_query, _chunks, as_of_date=None, answer_mode=None):
     ("src.agent.graph._normalize_query",
      {"query": "muc luong toi thieu vung mot"}, ["c"]),
     # Truy hồi có ngữ cảnh rỗng → rơi xuống retrieve_direct_chroma.
-    ("src.rag.retriever.retrieve_direct_chroma",
+    ("src.agent.graph.retrieve_direct_chroma",
      {"query": "Mức lương tối thiểu vùng I?"}, []),
 ])
 def test_ws_sync_calls_run_off_loop(client, slow_target, payload, retrieved):
     started = threading.Event()
     with patch(slow_target, _slow(started, ("câu hỏi", "in_scope") if "normalize" in slow_target else [])), \
          patch("src.rag.retriever.retrieve_with_context", return_value=retrieved), \
-         patch.object(query, "stream_answer", _fake_stream), \
-         patch.object(query, "_cited_sources", return_value=[]):
+         patch("src.rag.generator.stream_answer", _fake_stream), \
+         patch("src.rag.generator._cited_sources", return_value=[]):
         elapsed = _health_latency_while(client, started, _ws_turn(client, payload))
     assert elapsed < HEALTH_BUDGET_S
 
@@ -138,12 +146,11 @@ def test_ws_contextualize_runs_off_loop(client):
         with client.websocket_connect("/api/v1/ws/loop-ctx") as ws:
             for q in ("Mức lương tối thiểu vùng I?", "Còn vùng II?"):
                 ws.send_json({"query": q})
-                while '"done"' not in (ws.receive().get("text") or ""):
-                    pass
+                _drain(ws)
 
     with patch("src.agent.graph._normalize_query", slow_ctx), \
          patch("src.rag.retriever.retrieve_with_context", return_value=["c"]), \
-         patch.object(query, "stream_answer", _fake_stream), \
-         patch.object(query, "_cited_sources", return_value=[]):
+         patch("src.rag.generator.stream_answer", _fake_stream), \
+         patch("src.rag.generator._cited_sources", return_value=[]):
         elapsed = _health_latency_while(client, started, fire)
     assert elapsed < HEALTH_BUDGET_S
