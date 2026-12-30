@@ -41,3 +41,26 @@ def test_first_turn_retrieves_while_the_question_is_being_analysed():
     again = G.retrieve_node({**state, **out})
     assert again["retrieved_chunks"] == ["c1"]
     assert [s["label"] for s in again["steps"]] == ["Phân tích câu hỏi", "Tìm kiếm tài liệu"]
+
+
+async def test_stream_moves_on_when_a_model_sends_no_first_token(monkeypatch):
+    import time
+
+    from src.rag import generator
+
+    def fake_thread(model_name, _api_key, _prompt, q):
+        if model_name == "cham":
+            time.sleep(1.0)
+        q.put(("token", model_name))
+        q.put(("end", None))
+
+    monkeypatch.setattr(generator, "_STREAM_FIRST_TOKEN_TIMEOUT_S", 0.2)
+    monkeypatch.setattr(generator, "_stream_chunks_in_thread", fake_thread)
+    monkeypatch.setattr(generator, "_gemini_pairs", lambda _m: [("k1", "cham"), ("k1", "nhanh")])
+    monkeypatch.setattr(generator, "_analysis_block", lambda *_a: "")
+    monkeypatch.setattr(generator, "_PAIR_DOWN_UNTIL", {})
+    from tests.test_rest_ws_parity import _chunk
+
+    chunks = [_chunk("45/2019/QH14", "Điều 25", "2021-01-01")]
+    tokens = [t async for t in generator._stream_answer_raw("Thử việc bao lâu?", chunks)]
+    assert tokens == ["nhanh"]

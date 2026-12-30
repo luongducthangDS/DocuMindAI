@@ -1189,6 +1189,10 @@ def generate_answer(
     }
 
 
+# Chờ chữ đầu của MỘT cặp (key, model). Quá hạn thì xoay cặp khác thay vì đợi hết timeout 45 s.
+_STREAM_FIRST_TOKEN_TIMEOUT_S = 10
+
+
 def _stream_chunks_in_thread(model_name: str, api_key: str, prompt: str, q: queue.Queue) -> None:
     """Chạy trong thread riêng, KHÔNG phải trong event loop asyncio.
 
@@ -1337,7 +1341,12 @@ async def _stream_answer_raw(
     # Cùng vòng xoay (key, model) như đường không streaming; chỉ đổi cặp khi lỗi
     # xảy ra TRƯỚC token đầu tiên — đổi giữa chừng thì client đã nhận nửa câu trả
     # lời của cặp trước, nối tiếp bằng cặp khác sẽ ra văn bản chắp vá.
+    attempts = 0
     for api_key, model_name in pairs:
+        turn = budget.current()
+        # Lượt đã quá hạn: thử đủ hai cặp rồi thôi, không đi hết danh sách (đo 2026-12-30: 105 s).
+        if turn and attempts >= 2 and turn.remaining() <= 0:
+            break
         streamed = False
         answer_parts: list[str] = []
         usage = None
@@ -1345,6 +1354,9 @@ async def _stream_answer_raw(
         t0 = datetime.now(timezone.utc)
 
         q: queue.Queue = queue.Queue()
+        if not _is_down(api_key, model_name):
+            attempts += 1
+        first_token_wait = budget.charge(_STREAM_FIRST_TOKEN_TIMEOUT_S)
         threading.Thread(
             target=_stream_chunks_in_thread,
             args=(model_name, api_key, full_prompt, q),
@@ -1352,7 +1364,11 @@ async def _stream_answer_raw(
         ).start()
 
         while True:
-            kind, payload = await asyncio.to_thread(q.get)
+            try:
+                kind, payload = await asyncio.to_thread(q.get, True, None if streamed else first_token_wait)
+            except queue.Empty:
+                stream_exc = TimeoutError(f"504 Deadline: chưa có chữ đầu sau {first_token_wait:.0f}s")
+                break
             if kind == "token":
                 streamed = True
                 answer_parts.append(payload)
