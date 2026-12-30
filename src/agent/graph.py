@@ -268,6 +268,9 @@ Chỉ trả về JSON một dòng, không giải thích: {{{{"query": "...", "sc
 # đứng 40s ở "Hiểu câu hỏi" (2026-11-13). Không đặt quá ngắn: timeout = cooldown cả model 120s mọi
 # key; 6s thì lượt gọi "nguội" của flash-lite (8–10s, đo 2026-11-13) tắt cổng phạm vi 2 phút liền.
 _NORMALIZE_TIMEOUT_S = 12
+# Trong một lượt hỏi, chờ bước phụ tối đa ngần này (bình thường 0,7–1,1 s).
+_SCOPE_WAIT_S = 3
+_OPTIONAL_STEP_WAIT_S = 4
 _JSON_OBJ_RE = re.compile(r"\{.*\}", re.DOTALL)
 
 
@@ -403,7 +406,8 @@ def contextualize_node(state: AgentState) -> dict:
         # hồi chạy song song được — bớt đúng thời gian truy hồi khỏi đường chờ.
         with ThreadPoolExecutor(max_workers=1) as pool:
             future = pool.submit(copy_context().run, retrieve_node, state)
-            query, scope = _normalize_query(original, history)
+            # Chỉ cần nhãn phạm vi: quá hạn thì cổng cosine của generator quyết thay.
+            query, scope = budget.bounded(_SCOPE_WAIT_S, (original, None), _normalize_query, original, history)
             prefetched = future.result()
     else:
         query, scope = _normalize_query(original, history)
@@ -782,7 +786,10 @@ def grade_node(state: AgentState) -> dict:
         return {"grade": "relevant", "grade_reason": "research đã đánh giá ở bước trước"}
     if not budget.allows("grade"):
         return {"grade": "relevant", "grade_reason": "hết ngân sách lượt hỏi"}
-    result = grade_chunks(state["query"], chunks)
+    result = budget.bounded(
+        _OPTIONAL_STEP_WAIT_S, {"relevant": True, "reason": "chấm quá lâu — giữ nguyên"},
+        grade_chunks, state["query"], chunks,
+    )
     ms = int((time.time() - t0) * 1000)
     steps = state.get("steps") or []
     return {

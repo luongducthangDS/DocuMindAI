@@ -29,6 +29,8 @@ import time
 
 from loguru import logger
 
+from src.agent import budget
+
 _CANDIDATES = 8          # số điều dẫn chiếu đưa cho LLM chọn
 _MAX_FETCH = 2
 _SEARCH_TOP = 3          # số đoạn mới tối đa lấy từ một câu tìm kiếm con
@@ -182,7 +184,8 @@ def _decide(query: str, chunks: list, cands: list, vcands: list = (), ccands: li
     from src.rag.context import mark_degraded
 
     try:
-        decision = _parse(gemini_generate(prompt, models=models or None, log_input=query, name="agent-research"))
+        decision = _parse(budget.bounded(
+            _DECIDE_WAIT_S, "", lambda: gemini_generate(prompt, models=models or None, log_input=query, name="agent-research")))
         if decision is None:
             mark_degraded("agent_research_failed")
         return decision
@@ -251,6 +254,7 @@ def _search(query: str, ctx, seen: set) -> list:
 
 
 ENOUGH_STEP = "Đánh giá đủ thông tin"
+_DECIDE_WAIT_S = 4
 
 
 def research(

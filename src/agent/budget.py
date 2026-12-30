@@ -11,7 +11,8 @@ Module riêng, không import gì của dự án: generator, graph, research đ�
 from __future__ import annotations
 
 import time
-from contextvars import ContextVar
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+from contextvars import ContextVar, copy_context
 
 # Còn ít hơn mức này thì không bắt đầu thêm bước phụ: phần còn lại dành cho câu trả lời.
 _ANSWER_RESERVE_S = 8.0
@@ -57,6 +58,21 @@ def allows(step: str) -> bool:
     if step not in b.skipped:
         b.skipped.append(step)
     return False
+
+
+def bounded(seconds: float, default, fn, *args):
+    """Chạy một bước PHỤ, chờ tối đa `seconds` rồi đi tiếp với `default`. Ngoài một lượt hỏi
+    (eval, ingest) thì chờ bao lâu cũng được. Thread bị bỏ lại tự chạy nốt."""
+    if _current.get() is None:
+        return fn(*args)
+    pool = ThreadPoolExecutor(max_workers=1)
+    future = pool.submit(copy_context().run, fn, *args)
+    try:
+        return future.result(timeout=seconds)
+    except FutureTimeout:
+        return default
+    finally:
+        pool.shutdown(wait=False)
 
 
 def charge(timeout: float) -> float:

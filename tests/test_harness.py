@@ -64,3 +64,16 @@ async def test_stream_moves_on_when_a_model_sends_no_first_token(monkeypatch):
     chunks = [_chunk("45/2019/QH14", "Điều 25", "2021-01-01")]
     tokens = [t async for t in generator._stream_answer_raw("Thử việc bao lâu?", chunks)]
     assert tokens == ["nhanh"]
+
+
+def test_optional_step_is_abandoned_when_the_model_is_slow():
+    import time
+
+    slow = lambda: time.sleep(1.0) or "trễ"
+    assert budget.bounded(0.1, "bỏ qua", slow) == "trễ"  # ngoài một lượt hỏi: chờ đủ
+    token = budget.start(30, 6)
+    try:
+        assert budget.bounded(0.1, "bỏ qua", slow) == "bỏ qua"
+        assert budget.bounded(5, "bỏ qua", lambda: "kịp") == "kịp"
+    finally:
+        budget.reset(token)

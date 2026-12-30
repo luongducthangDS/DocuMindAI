@@ -2,11 +2,12 @@
 
 Chi tiết đầy đủ: mục "Trạng thái chi tiết" cuối file này (chuyển nguyên văn từ `AGENTS.md` 2026-12-11), và `AGENTS.md` của thư mục chung `01-ai-engineering`.
 
-## Trạng thái (2026-12-30): harness + độ trễ (nhánh `feat/harness`, chưa merge)
+## Trạng thái (2026-12-30): harness + độ trễ (đã merge)
 - REST và WebSocket chạy chung `src/agent/harness.py` (`run_turn`); route chỉ lo giao thức, phiên, trace.
 - Mỗi lượt có ngân sách (`TURN_DEADLINE_S=30`, `TURN_MAX_LLM_CALLS=6`, `src/agent/budget.py`): sắp hết thì bỏ research/grade/viết lại, timeout lời gọi co theo thời gian còn lại.
 - Giảm độ trễ: truy hồi chạy song song với phân tích ở lượt đầu; nhớ vector câu hỏi (trước đây embed 2 lần mỗi câu); bỏ chấm lại khi research đã đánh giá.
 - Đo (máy local VN, Gemini flash-lite, reranker tắt): chữ đầu tiên p50 4,7 → 2,5 s, max 9,5 → 4,1 s (12 câu gold, seed 7; số sau đo với Qdrant, số trước với Chroma; cùng Chroma là 2,8 s). `eval/agent_budget_eval.py --sample 30` (Chroma): đúng 28/30 → 30/30 (một lần chạy, có nhiễu mô hình), p50 5,4 → 3,0 s, p95 10,3 → 5,3 s. Chưa đo trên Render.
+- **Đã merge `main`, chạy trên demo 30/12.** Lúc đo, cả 4 model Gemini trả 503/504: câu trả lời 10–28 s, có câu 105 s trước khi sửa. Đã thêm giới hạn chờ: chữ đầu 10 s mỗi cặp (key, model); phân tích 3 s, research và chấm 4 s.
 - Đổi hành vi trên WS: câu mơ hồ giờ có thể gọi router LLM; intent so sánh/tóm tắt/báo cáo đi đúng node như REST.
 
 ## Trạng thái (2026-12-29)
