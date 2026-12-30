@@ -10,11 +10,15 @@ The router classifies intent and routes to the appropriate sub-graph.
 
 from __future__ import annotations
 
+import asyncio
+
 import json
 import re
 import time
 from dataclasses import replace
-from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
+from datetime import date, datetime, timezone
 from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
@@ -23,6 +27,7 @@ from langgraph.graph.message import add_messages
 from loguru import logger
 
 from src.agent.memory import LongTermMemory, ShortTermMemory
+from src.agent import budget
 from src.agent.intents import ANSWER_MODES, cue_intent
 from src.agent.tools import ALL_TOOLS
 from src.config import DOMAIN_NAME, DOMAIN_SCOPE, DOMAIN_TOPICS, get_settings
@@ -108,6 +113,12 @@ class AgentState(TypedDict):
     # Identity envelope (tenant + ACL labels + as_of) carried to the retriever.
     # Named retrieval_ctx, not ctx: run_agent already binds `ctx` to the trace.
     retrieval_ctx: object | None
+    # Harness stream=True: đồ thị dừng trước khi sinh câu trả lời để harness phát từng chữ.
+    defer_answer: bool
+    # research đã tự phán "đủ" hoặc đã tìm thêm được đoạn → khỏi hỏi LLM chấm lần nữa.
+    research_judged: bool
+    # Kết quả truy hồi chạy song song với bước phân tích (contextualize_node), do_retrieve nhận lại.
+    prefetched: dict | None
 
 
 # ── LLM Setup ─────────────────────────────────────────────────────────────────
@@ -386,21 +397,28 @@ def contextualize_node(state: AgentState) -> dict:
         return {"tried_queries": [original]}
 
     history = _build_history_from_messages(state)
-    query, scope = _normalize_query(original, history)
-    ms = int((time.time() - t0) * 1000)
-    if query == original:
-        return {"tried_queries": [query], "scope": scope}
-
-    logger.info("Chuẩn hoá câu hỏi: '{}' -> '{}'", original[:60], query[:60])
+    prefetched = None
+    if not history and not _needs_diacritics(original):
+        # Lượt đầu, câu có dấu: bước phân tích không viết lại câu hỏi (chỉ gán phạm vi), nên truy
+        # hồi chạy song song được — bớt đúng thời gian truy hồi khỏi đường chờ.
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(copy_context().run, retrieve_node, state)
+            query, scope = _normalize_query(original, history)
+            prefetched = future.result()
+    else:
+        query, scope = _normalize_query(original, history)
     step = {
-        "label": "Diễn giải câu hỏi theo ngữ cảnh" if history else "Khôi phục dấu tiếng Việt",
-        "detail": query,
-        "ms": ms,
+        "label": "Phân tích câu hỏi",
+        "detail": query if query != original else "Giữ nguyên câu hỏi",
+        "ms": int((time.time() - t0) * 1000),
     }
+    if query != original:
+        logger.info("Chuẩn hoá câu hỏi: '{}' -> '{}'", original[:60], query[:60])
     return {
         "query": query,
         "scope": scope,
         "tried_queries": [query],
+        "prefetched": prefetched if query == original else None,
         "steps": (state.get("steps") or []) + [step],
     }
 
@@ -436,7 +454,7 @@ def router_node(state: AgentState) -> dict:
             "retrieved_chunks": [],
             "used_llm": "none",
             "steps": (state.get("steps") or []) + [
-                {"label": "Phân loại câu hỏi", "detail": "Giao tiếp thân thiện — không cần tra cứu", "ms": 0}
+                {"label": "Phân loại câu hỏi", "detail": "Giao tiếp thân thiện", "ms": 0}
             ],
         }
 
@@ -453,7 +471,7 @@ def router_node(state: AgentState) -> dict:
             "used_llm": "none",
             "steps": (state.get("steps") or []) + [{
                 "label": "Phân loại câu hỏi",
-                "detail": "Ngoài phạm vi — không tra cứu" if oos else "Giao tiếp thân thiện — không cần tra cứu",
+                "detail": "Ngoài phạm vi" if oos else "Giao tiếp thân thiện",
                 "ms": 0,
             }],
         }
@@ -519,7 +537,7 @@ def router_node(state: AgentState) -> dict:
     return {
         "intent": intent,
         "route_source": route,
-        "steps": steps + [{"label": "Phân loại câu hỏi", "detail": _INTENT_LABEL.get(intent, intent), "ms": ms}],
+        "steps": steps,
     }
 
 
@@ -575,16 +593,15 @@ def retrieve_node(state: AgentState) -> dict:
     """Run hybrid retrieval for any intent that needs context."""
     import src.rag.retriever as r_module
 
+    pre = state.get("prefetched")
+    if pre is not None:
+        return {**pre, "prefetched": None, "steps": (state.get("steps") or []) + pre.get("steps", [])[-1:]}
+
     t0 = time.time()  # fix: must be defined before try/except
     t0_dt = datetime.now(timezone.utc)
     query = _expand_legal_terms(state["query"])
 
     try:
-        retriever = getattr(r_module, "_active_retriever", None)
-        if retriever is None:
-            logger.warning("No active retriever found, returning empty chunks")
-            return {"retrieved_chunks": [], "sources": []}
-
         # retrieve_node runs in a thread (via LangGraph's run_in_executor),
         # so we use the synchronous retrieve() method to avoid nested event loops.
         # If only aretrieve() exists, use asyncio.run() which creates a fresh loop
@@ -603,13 +620,18 @@ def retrieve_node(state: AgentState) -> dict:
                 chunks = retrieve_direct_chroma(query, ctx=rctx)
                 path = "direct"
             ms = int((time.time() - t0) * 1000)
-            detail = f"Tìm thấy {len(chunks)} đoạn (tenant={rctx.tenant_id}, mốc {rctx.effective_as_of})"
+            detail = f"{len(chunks)} đoạn liên quan"
             trace_retrieval(query, chunks, path, rctx, t0_dt)
             steps = state.get("steps") or []
             return {
                 "retrieved_chunks": chunks,
                 "steps": steps + [{"label": "Tìm kiếm tài liệu", "detail": detail, "ms": ms}],
             }
+
+        retriever = getattr(r_module, "_active_retriever", None)
+        if retriever is None:
+            logger.warning("No active retriever found, returning empty chunks")
+            return {"retrieved_chunks": [], "sources": []}
 
         if hasattr(retriever, "retrieve"):
             nodes = retriever.retrieve(query)
@@ -724,7 +746,7 @@ def temporal_filter_node(state: AgentState) -> dict:
     _trace_temporal_filter(chunks, filtered, as_of, t0_dt)
     ms = int((time.time() - t0) * 1000)
     steps = state.get("steps") or []
-    detail = f"Đang tra theo mốc {as_of} — giữ {len(filtered)}/{len(chunks)} đoạn"
+    detail = f"Áp dụng tại {date.fromisoformat(as_of):%d/%m/%Y}"
     return {
         "retrieved_chunks": filtered,
         "time_out_of_range": False,
@@ -737,21 +759,29 @@ def research_node(state: AgentState) -> dict:
     Chỉ ở lượt truy hồi đầu — lượt sau reformulate đã là một lần "tìm lại" rồi."""
     if state.get("retry_count", 0) > 0 or state.get("time_out_of_range"):
         return {"steps": state.get("steps") or []}  # LangGraph: node phải ghi ít nhất một khoá
-    from src.agent.research import research
+    from src.agent.research import ENOUGH_STEP, research
     from src.rag.context import RetrievalContext
 
+    if not budget.allows("research"):
+        return {"steps": state.get("steps") or []}
     ctx = state.get("retrieval_ctx") or RetrievalContext(as_of_date=state.get("as_of_date") or None)
+    before = state.get("retrieved_chunks") or []
     chunks, steps = research(
-        state["query"], state.get("retrieved_chunks") or [], ctx,
+        state["query"], before, ctx,
         force_versions=state.get("intent") == "version_compare",
     )
-    return {"retrieved_chunks": chunks, "steps": (state.get("steps") or []) + steps}
+    judged = len(chunks) > len(before) or any(s.get("label") == ENOUGH_STEP for s in steps)
+    return {"retrieved_chunks": chunks, "research_judged": judged, "steps": (state.get("steps") or []) + steps}
 
 
 def grade_node(state: AgentState) -> dict:
     """Assess whether retrieved chunks are actually relevant to the query."""
     t0 = time.time()
     chunks = state.get("retrieved_chunks", [])
+    if state.get("research_judged") and state.get("retry_count", 0) == 0:
+        return {"grade": "relevant", "grade_reason": "research đã đánh giá ở bước trước"}
+    if not budget.allows("grade"):
+        return {"grade": "relevant", "grade_reason": "hết ngân sách lượt hỏi"}
     result = grade_chunks(state["query"], chunks)
     ms = int((time.time() - t0) * 1000)
     steps = state.get("steps") or []
@@ -1020,7 +1050,7 @@ async def compliance_check_node(state: AgentState) -> dict:
     from src.rag.compliance import check_compliance
 
     try:
-        result = check_compliance(state["query"], as_of_date=state.get("as_of_date") or None)
+        result = await asyncio.to_thread(check_compliance, state["query"], as_of_date=state.get("as_of_date") or None)
     except Exception as exc:
         logger.error("compliance_check_node failed: {}", exc)
         record_span("compliance-check", "tool", state["query"],
@@ -1128,11 +1158,13 @@ def route_after_grade(state: AgentState) -> str:
     irrelevant, up to MAX_RETRIES — otherwise proceed to answer (the
     generator's own score threshold will abstain gracefully if context is
     still weak after exhausting retries)."""
-    if state.get("grade") == "relevant":
-        return "do_answer"
-    if state.get("retry_count", 0) >= MAX_RETRIES:
-        return "do_answer"
-    return "do_reformulate"
+    done = state.get("grade") == "relevant" or state.get("retry_count", 0) >= MAX_RETRIES
+    if not done and budget.allows("reformulate"):
+        return "do_reformulate"
+    # Ngoài phạm vi thời gian: để do_answer nói rõ giới hạn corpus, không stream.
+    if state.get("defer_answer") and not state.get("time_out_of_range"):
+        return "do_defer"
+    return "do_answer"
 
 
 def _answer_mode(state: AgentState) -> str | None:
@@ -1169,7 +1201,8 @@ def build_graph() -> StateGraph:
     g.add_edge("do_temporal_filter", "do_research")
     g.add_edge("do_research", "do_grade")
     g.add_conditional_edges(
-        "do_grade", route_after_grade, {"do_answer": "do_answer", "do_reformulate": "do_reformulate"}
+        "do_grade", route_after_grade,
+        {"do_answer": "do_answer", "do_reformulate": "do_reformulate", "do_defer": END},
     )
     g.add_edge("do_reformulate", "do_retrieve")
     g.add_edge("do_answer", "do_persist")
@@ -1206,67 +1239,20 @@ async def run_agent(
     as_of_date: str | None = None,
     retrieval_ctx=None,
 ) -> AgentState:
-    """Main entry point for agent invocation.
+    """Một lượt hỏi không streaming: chạy harness và trả trạng thái cuối, có trace."""
+    from src.agent.harness import run_turn
 
-    Decorated with @traceable so every invocation is visible in LangSmith as
-    a top-level run named 'documind-agent', containing all child LLM calls
-    (router classification, answer generation) and tool invocations.
-    """
-    graph = get_graph()
-
-    # Thiếu as_of_date = tra theo quy định hiện hành hôm nay.
     as_of = (as_of_date or "").strip() or today_iso()
-
-    messages = [HumanMessage(content=query)]
-    if history:
-        messages = [
-            HumanMessage(content=m["content"]) if m["role"] == "user"
-            else AIMessage(content=m["content"])
-            for m in history[-6:]  # last 3 turns
-        ] + messages
-
-    initial_state: AgentState = {
-        "messages": messages,
-        "query": query,
-        "original_query": query,
-        "intent": "simple_qa",
-        "retrieved_chunks": [],
-        "answer": "",
-        "sources": [],
-        "used_llm": "",
-        "session_id": session_id,
-        "latency_ms": 0,
-        "error": None,
-        "steps": [],
-        "retry_count": 0,
-        "tried_queries": [query],
-        "grade": "unknown",
-        "grade_reason": "",
-        "compliance_result": None,
-        "route_source": "",
-        "as_of_date": as_of,
-        "time_out_of_range": is_out_of_range(as_of, corpus_earliest_point_in_time()),
-        # as_of always comes from the parameter, never from the caller's context:
-        # one source of truth, so the date the filter uses and the date the
-        # generator cites can never drift apart.
-        "retrieval_ctx": replace(retrieval_ctx or PUBLIC_CONTEXT, as_of_date=as_of),
-    }
-
     ctx, token = start_trace(
         "documind-agent-query", session_id=session_id,
         tags=["legal-qa", f"env:{get_settings().environment}"],
     )
     result: AgentState | dict = {}
-    # Also published as ambient context so LLM-invoked tools (search_legal_docs)
-    # filter identically to the graph's own retrieve node.
-    ctx_token = set_current_context(initial_state["retrieval_ctx"])
-    degraded_token = start_degraded()
     try:
-        result = await graph.ainvoke(initial_state)
+        async for kind, payload in run_turn(query, session_id, history, as_of_date, retrieval_ctx):
+            if kind == "done":
+                result = payload
     finally:
-        degraded = degraded_flags()
-        reset_degraded(degraded_token)
-        reset_current_context(ctx_token)
         audit_flags: list[str] = []
         if result.get("answer") and result.get("intent") not in ("smalltalk", "out_of_scope"):
             # Người dùng thực sự thấy căn cứ nào — ghi TRƯỚC end_trace (còn trong trace).
@@ -1279,14 +1265,10 @@ async def run_agent(
             result.get("answer", ""),
             extra_tags=[f"feature:{result.get('intent', 'unknown')}"]
             + ([f"route:{result['route_source']}"] if result.get("route_source") else [])
-            + [f"degraded:{f}" for f in degraded]
+            + [f"degraded:{f}" for f in result.get("degraded", [])]
             # Mốc tra cứu phải đọc được ngay trên trace, kèm nguồn: client gửi
-            # (eval/gold set gán sẵn) hay mặc định hôm nay — không thì một mốc
-            # 2024 trong prompt trông như bug chọn ngày.
+            # (eval/gold set gán sẵn) hay mặc định hôm nay.
             + [f"as_of:{as_of}", f"as_of_src:{'request' if (as_of_date or '').strip() else 'today'}"]
             + audit_flags,
         )
-    if degraded:
-        logger.warning("DEGRADED answer session={} flags={}", session_id, degraded)
-    result["degraded"] = degraded
     return result

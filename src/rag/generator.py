@@ -21,6 +21,7 @@ from typing import AsyncIterator
 
 from loguru import logger
 
+from src.agent import budget
 from src.config import DOMAIN_NAME, DOMAIN_SCOPE, FPT_API_BASE, get_settings
 from src.langfuse_otel import non_fatal, record_generation, record_span, tracing_active
 from src.rag.context import degraded_flags, mark_degraded
@@ -449,6 +450,8 @@ def _analysis_block(query: str, context: str, force: bool = False) -> str:
     """
     if not (force or _YES_NO_RE.search(query) or _is_complex_query(query)):
         return ""
+    if not budget.allows("analyze-conditions"):
+        return ""
     try:
         analysis = gemini_generate(
             _ANALYZE_PROMPT.format(domain=DOMAIN_NAME, context=context, query=query),
@@ -845,6 +848,7 @@ def gemini_call(api_key: str, model_name: str, prompt: str,
     if _is_down(api_key, model_name):
         raise RuntimeError(f"Gemini {model_name}: unavailable (cooldown)")
 
+    timeout = budget.charge(timeout)
     if api_key == _FPT_KEY:
         try:
             return _fpt_call(model_name, prompt, timeout, stream=kwargs.get("stream", False))

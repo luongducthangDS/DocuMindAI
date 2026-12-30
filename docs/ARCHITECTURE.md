@@ -8,6 +8,7 @@ Python 3.10+ · FastAPI · LangGraph · Chroma (local) / Qdrant Cloud (productio
 ## Định hướng nhanh
 ```
 src/api/            FastAPI: query (REST + WebSocket), documents, health, reports, metrics
+src/agent/          graph (LangGraph), harness (lõi điều phối một lượt, REST và WS dùng chung), budget (ngân sách lượt)
 src/rag/            embedder, vector_backend (đổi VECTOR_STORE_PROVIDER không sửa call site), retriever, generator, grader
 src/agent/research.py   vòng research agent (AGENT_RESEARCH_ROUNDS) — xem AGENTS.md của thư mục chung
 data/raw/lao_dong/  20 văn bản (+ _versions/), index 19 doc_id

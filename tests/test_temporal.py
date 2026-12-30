@@ -204,7 +204,7 @@ class TestTemporalFilterNode:
         out = temporal_filter_node(self._state("2025-03-01", two_decrees))
         assert [c.text for c in out["retrieved_chunks"]] == ["4.960.000"]
         assert out["time_out_of_range"] is False
-        assert "2025-03-01" in out["steps"][-1]["detail"]
+        assert "01/03/2025" in out["steps"][-1]["detail"]
 
     def test_node_switches_version_at_later_date(self, two_decrees):
         from src.agent.graph import temporal_filter_node
@@ -227,7 +227,7 @@ class TestTemporalFilterNode:
         state = self._state("", two_decrees)
         out = temporal_filter_node(state)
         assert out["time_out_of_range"] is False
-        assert today_iso() in out["steps"][-1]["detail"]
+        assert "/".join(reversed(today_iso().split("-"))) in out["steps"][-1]["detail"]
 
     def test_node_sits_between_retrieve_and_grade(self):
         """Filtering must happen after retrieval and before grading.

@@ -85,6 +85,8 @@ class _GeminiAPIEmbedding(BaseEmbedding):
     _sent: List[deque] = PrivateAttr()  # mỗi key một bucket (timestamp, tokens) đã gửi
     _cooldown: dict = PrivateAttr()  # key -> thời điểm được dùng lại sau khi dính 429
     _strikes: dict = PrivateAttr()   # key -> số lần 429 liên tiếp
+    # Một câu hỏi được embed hai lần trong cùng lượt: nhánh dense, rồi legal_graph xếp đoạn mở rộng.
+    _recent: dict = PrivateAttr(default_factory=dict)
     # Server API bật cờ này (src/api/main.py). Khi đó embed CÂU HỎI mà gặp quota sẽ báo
     # EmbeddingUnavailable ngay, không ngủ chờ + tenacity backoff nữa. Đã đo thật:
     # một câu hỏi phải chờ 231s rồi mới trả lời. Ingest/eval để False, vẫn chờ quota
@@ -199,9 +201,17 @@ class _GeminiAPIEmbedding(BaseEmbedding):
     # task_type tách bạch có chủ đích: Gemini sinh vector KHÁC NHAU cho cùng một
     # chuỗi tuỳ retrieval_query (lúc hỏi) hay retrieval_document (lúc index).
     def _get_query_embedding(self, query: str) -> List[float]:
+        hit = self._recent.get(query)
+        if hit is not None:
+            return hit
         if self.fail_fast_queries:
-            return self._embed_once([query], "retrieval_query", wait=False)[0]
-        return self._embed([query], "retrieval_query")[0]
+            vec = self._embed_once([query], "retrieval_query", wait=False)[0]
+        else:
+            vec = self._embed([query], "retrieval_query")[0]
+        if len(self._recent) >= 64:
+            self._recent.pop(next(iter(self._recent)), None)
+        self._recent[query] = vec
+        return vec
 
     def _get_text_embedding(self, text: str) -> List[float]:
         return self._embed([text], "retrieval_document")[0]

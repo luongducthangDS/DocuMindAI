@@ -1,0 +1,68 @@
+"""Ngân sách của MỘT lượt hỏi: thời gian và số lời gọi LLM.
+
+Harness (src/agent/harness.py) mở ngân sách; `generator.gemini_call` — điểm duy nhất mọi lời
+gọi LLM đi qua — trừ vào đó và co timeout theo thời gian còn lại; các bước PHỤ (research,
+chấm/viết lại, phân tích điều kiện) hỏi `allows()` trước khi chạy. Ngoài một lượt (ingest,
+eval gọi thẳng generator) không có ngân sách: mọi thứ chạy như cũ.
+
+Module riêng, không import gì của dự án: generator, graph, research đều dùng được mà không vòng.
+"""
+
+from __future__ import annotations
+
+import time
+from contextvars import ContextVar
+
+# Còn ít hơn mức này thì không bắt đầu thêm bước phụ: phần còn lại dành cho câu trả lời.
+_ANSWER_RESERVE_S = 8.0
+# Timeout tối thiểu cho một lời gọi: hết giờ rồi vẫn cho câu trả lời cơ hội ra.
+_MIN_CALL_TIMEOUT_S = 10.0
+
+
+class TurnBudget:
+    def __init__(self, deadline_s: float, max_llm_calls: int) -> None:
+        self.deadline = time.monotonic() + deadline_s
+        self.max_llm_calls = max_llm_calls
+        self.llm_calls = 0
+        self.skipped: list[str] = []
+
+    def remaining(self) -> float:
+        return self.deadline - time.monotonic()
+
+
+_current: ContextVar[TurnBudget | None] = ContextVar("documind_turn_budget", default=None)
+
+
+def start(deadline_s: float, max_llm_calls: int):
+    """Trả token — `reset` trong finally."""
+    return _current.set(TurnBudget(deadline_s, max_llm_calls))
+
+
+def reset(token) -> None:
+    _current.reset(token)
+
+
+def current() -> TurnBudget | None:
+    return _current.get()
+
+
+def allows(step: str) -> bool:
+    """Bước phụ `step` còn được chạy không. Từ chối thì ghi lại tên bước."""
+    b = _current.get()
+    if b is None:
+        return True
+    # Chừa một lời gọi cho câu trả lời.
+    if b.remaining() > _ANSWER_RESERVE_S and b.llm_calls < b.max_llm_calls - 1:
+        return True
+    if step not in b.skipped:
+        b.skipped.append(step)
+    return False
+
+
+def charge(timeout: float) -> float:
+    """Gọi ngay trước mỗi lời gọi LLM: đếm, và trả timeout đã co theo thời gian còn lại."""
+    b = _current.get()
+    if b is None:
+        return timeout
+    b.llm_calls += 1
+    return min(timeout, max(b.remaining(), _MIN_CALL_TIMEOUT_S))

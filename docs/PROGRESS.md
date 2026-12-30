@@ -2,6 +2,13 @@
 
 Chi tiết đầy đủ: mục "Trạng thái chi tiết" cuối file này (chuyển nguyên văn từ `AGENTS.md` 2026-12-11), và `AGENTS.md` của thư mục chung `01-ai-engineering`.
 
+## Trạng thái (2026-12-30): harness + độ trễ (nhánh `feat/harness`, chưa merge)
+- REST và WebSocket chạy chung `src/agent/harness.py` (`run_turn`); route chỉ lo giao thức, phiên, trace.
+- Mỗi lượt có ngân sách (`TURN_DEADLINE_S=30`, `TURN_MAX_LLM_CALLS=6`, `src/agent/budget.py`): sắp hết thì bỏ research/grade/viết lại, timeout lời gọi co theo thời gian còn lại.
+- Giảm độ trễ: truy hồi chạy song song với phân tích ở lượt đầu; nhớ vector câu hỏi (trước đây embed 2 lần mỗi câu); bỏ chấm lại khi research đã đánh giá.
+- Đo (máy local VN, Gemini flash-lite, reranker tắt): chữ đầu tiên p50 4,7 → 2,5 s, max 9,5 → 4,1 s (12 câu gold, seed 7; số sau đo với Qdrant, số trước với Chroma; cùng Chroma là 2,8 s). `eval/agent_budget_eval.py --sample 30` (Chroma): đúng 28/30 → 30/30 (một lần chạy, có nhiễu mô hình), p50 5,4 → 3,0 s, p95 10,3 → 5,3 s. Chưa đo trên Render.
+- Đổi hành vi trên WS: câu mơ hồ giờ có thể gọi router LLM; intent so sánh/tóm tắt/báo cáo đi đúng node như REST.
+
 ## Trạng thái (2026-12-29)
 - Sửa demo chậm (8–65 s/câu). Nguyên nhân ở vòng xoay `gemini_generate`: (1) con trỏ xoay cả model nên với 1 khoá + 2 model, khoảng nửa lời gọi rơi vào `gemini-3.5-flash` (16–45 s, có lúc 504) thay vì `flash-lite`; (2) một lỗi 503 lẻ cho model nghỉ 120 s; (3) mọi cặp đang nghỉ thì báo "không có LLM" dù model đã khoẻ. Nay chỉ xoay khoá, 5xx nhanh nghỉ 15 s, hết cặp thì thử lại cặp sắp hết hạn nghỉ.
 - Env Render: `GEMINI_GENERATION_MODELS` và `_COMPLEX` = `gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.5-flash`; `GEMINI_JUDGE_MODELS` = `gemini-3.5-flash-lite,gemini-3.1-flash-lite`; thêm `GOOGLE_API_KEY_2/_3`. Dự phòng `gemini-3.1-flash-lite` đo 0,7–0,8 s (prompt ngắn); 3.6/3.7/3.8-flash hôm đo gần như toàn 503/504.

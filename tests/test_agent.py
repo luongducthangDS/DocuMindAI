@@ -223,7 +223,7 @@ class TestContextualizeNode:
         with patch("src.agent.graph._normalize_query", return_value=(q, "in_scope")) as mock_norm:
             result = contextualize_node(state)
         mock_norm.assert_called_once()
-        assert result == {"tried_queries": [q], "scope": "in_scope"}
+        assert (result["query"], result["scope"], result["steps"][-1]["detail"]) == (q, "in_scope", "Giữ nguyên câu hỏi")
 
     def test_history_present_rewrites_follow_up(self):
         from langchain_core.messages import AIMessage, HumanMessage
@@ -246,7 +246,7 @@ class TestContextualizeNode:
         mock_norm.assert_called_once()
         assert result["query"] == rewritten and result["scope"] == "in_scope"
         assert result["tried_queries"] == [rewritten]
-        assert result["steps"][-1]["label"] == "Diễn giải câu hỏi theo ngữ cảnh"
+        assert result["steps"][-1]["label"] == "Phân tích câu hỏi"
 
     def test_llm_failure_keeps_query_and_leaves_scope_undecided(self, monkeypatch):
         """LLM hỏng: không chặn, không đoán — scope None để cổng cosine quyết."""
@@ -691,7 +691,7 @@ class TestDiacriticRestore:
 
         mock_norm.assert_called_once()
         assert result["query"] == "Thời gian thử việc tối đa là bao lâu"
-        assert result["steps"][-1]["label"] == "Khôi phục dấu tiếng Việt"
+        assert result["steps"][-1]["label"] == "Phân tích câu hỏi"
 
 
 class TestExpandLegalTerms:

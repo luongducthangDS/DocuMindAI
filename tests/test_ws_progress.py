@@ -31,8 +31,8 @@ def _run_turn(payload: dict, scope: str | None = "in_scope") -> list:
     with patch("src.api.main.ensure_rag_initialized", noop), \
          patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, scope)), \
          patch("src.rag.retriever.retrieve_with_context", return_value=["c1", "c2"]), \
-         patch.object(query_route, "stream_answer", fake_stream), \
-         patch.object(query_route, "_cited_sources", return_value=[{"index": 1}]):
+         patch("src.rag.generator.stream_answer", fake_stream), \
+         patch("src.rag.generator._cited_sources", return_value=[{"index": 1}]):
         with TestClient(app).websocket_connect(f"/api/v1/ws/t-{uuid.uuid4().hex[:12]}") as ws:
             ws.send_json(payload)
             while True:
@@ -79,8 +79,8 @@ def test_cue_answer_mode_reaches_the_websocket_stream():
     with patch("src.api.main.ensure_rag_initialized", noop), \
          patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, "in_scope")), \
          patch("src.rag.retriever.retrieve_with_context", return_value=["c1"]), \
-         patch.object(query_route, "stream_answer", fake_stream), \
-         patch.object(query_route, "_cited_sources", return_value=[{"index": 1}]):
+         patch("src.rag.generator.stream_answer", fake_stream), \
+         patch("src.rag.generator._cited_sources", return_value=[{"index": 1}]):
         with TestClient(app).websocket_connect(f"/api/v1/ws/t-{uuid.uuid4().hex[:12]}") as ws:
             ws.send_json({"query": "Mức lương tối thiểu vùng II là bao nhiêu?"})
             while '"done"' not in (ws.receive().get("text") or ""):
@@ -100,7 +100,7 @@ def test_agent_research_steps_and_passages_reach_the_stream():
         seen["chunks"] = chunks
         yield "ok [1]"
 
-    def fake_research(query, chunks, ctx):
+    def fake_research(query, chunks, ctx, **kw):
         seen["ctx_as_of"] = ctx.as_of_date
         return chunks + ["c67"], [{"label": "Tìm thêm", "detail": "Điều 67 41/2024/QH15 — thiếu cơ sở", "ms": 1200}]
 
@@ -115,8 +115,8 @@ def test_agent_research_steps_and_passages_reach_the_stream():
          patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, "in_scope")), \
          patch("src.rag.retriever.retrieve_with_context", return_value=["c1"]), \
          patch("src.agent.research.research", fake_research), \
-         patch.object(query_route, "stream_answer", fake_stream), \
-         patch.object(query_route, "_cited_sources", return_value=[]):
+         patch("src.rag.generator.stream_answer", fake_stream), \
+         patch("src.rag.generator._cited_sources", return_value=[]):
         with TestClient(app).websocket_connect(f"/api/v1/ws/t-{uuid.uuid4().hex[:12]}") as ws:
             ws.send_json({"query": "Trợ cấp hằng tháng điều chỉnh thế nào?", "progress": True,
                           "as_of_date": "2025-10-01"})
@@ -203,8 +203,8 @@ def test_ws_done_sources_carry_the_verified_block_card():
     with patch("src.api.main.ensure_rag_initialized", noop), \
          patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, "in_scope")), \
          patch("src.rag.retriever.retrieve_with_context", return_value=["c1"]), \
-         patch.object(query_route, "stream_answer", fake_stream), \
-         patch.object(query_route, "recorded_verified_sources", return_value=verified):
+         patch("src.rag.generator.stream_answer", fake_stream), \
+         patch("src.rag.generator.recorded_verified_sources", return_value=verified):
         with TestClient(app).websocket_connect(f"/api/v1/ws/t-{uuid.uuid4().hex[:12]}") as ws:
             ws.send_json({"query": "Mức lương tối thiểu vùng II là bao nhiêu?",
                           "as_of_date": "2026-11-16"})

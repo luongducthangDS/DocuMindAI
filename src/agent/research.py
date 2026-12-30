@@ -250,6 +250,9 @@ def _search(query: str, ctx, seen: set) -> list:
     return out
 
 
+ENOUGH_STEP = "Đánh giá đủ thông tin"
+
+
 def research(
     query: str, chunks: list, ctx, rounds: int | None = None, force_versions: bool = False
 ) -> tuple[list, list[dict]]:
@@ -291,7 +294,7 @@ def _loop(
         # Có mã hành động thì làm, kể cả khi kèm "enough": true — Gemini hay trả {"enough": true, "versions": ["V1"]}
         # nghĩa là "đủ khi có thêm V1" (gr_c04, gr_c05 bị bỏ phiên bản cũ vì vậy). enough chỉ dừng vòng sau.
         if not acts:
-            steps.append({"label": "Đánh giá đủ thông tin", "detail": decision["reason"] or "Đủ để trả lời", "ms": ms()})
+            steps.append({"label": ENOUGH_STEP, "detail": decision["reason"] or "Đủ để trả lời", "ms": ms()})
             break
         seen = {c.metadata.get("clause_uid") for c in chunks}
         added = [c for c in _fetch(decision["fetch"], cands) if c.metadata.get("clause_uid") not in seen]

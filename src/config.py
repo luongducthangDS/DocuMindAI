@@ -145,6 +145,10 @@ class Settings(BaseSettings):
     # đúng đầu cuối +1 thật (mh_01) / −0 thật (mh_17 là bộ chấm); truy hồi p50 0.6 → 3.3 s. legal_qa_200 CHƯA đo
     # được: FPT key 401 từ câu 40; 37 câu hợp lệ 36/37 (lh_m02: gold vẫn trong prompt, LLM bỏ vế "02 tháng").
     agent_research_rounds: int = 1
+    # Ngân sách một lượt hỏi (src/agent/harness.py): bước phụ bị bỏ khi còn <8 s hoặc sắp chạm trần
+    # lời gọi; timeout từng lời gọi co theo thời gian còn lại.
+    turn_deadline_s: float = 30.0
+    turn_max_llm_calls: int = 6
     # agent_overview: tool global search theo cụm chủ đề (src/rag/graphrag.py) cho câu hỏi tổng quát. TẮT: đo
     # 2026-11-10 trên 5 câu tổng quát (data/eval/graphrag_questions.json, Gemini) không thắng câu nào, gr_g01 độ phủ
     # gold 0.75 → 0.50 (điều trong cụm đẩy điều truy hồi đúng ra khỏi prompt) — mà tốn thêm 1 lời gọi LLM.

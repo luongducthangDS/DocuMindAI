@@ -18,6 +18,7 @@ from starlette.requests import HTTPConnection
 from loguru import logger
 
 from src.agent.graph import run_agent
+from src.agent.harness import run_turn
 from src.agent.memory import ShortTermMemory, get_long_term_memory
 from src.api.principal import InvalidApiKey, context_from_headers, resolve_context
 from src.api.schemas import ComplianceVerdict, QueryRequest, QueryResponse, SourceItem, ThinkingStep
@@ -413,10 +414,7 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
                 })
                 continue
 
-            # Resolve context-dependent follow-ups before retrieval — same
-            # contextualization the REST /query path gets via run_agent's
-            # do_contextualize node, otherwise WS follow-ups reproduce the
-            # "90 điểm thì sao" false-negative bug.
+            # Mọi việc trả lời nằm trong harness (src/agent/harness.py) — cùng lõi với REST.
             # Kiểm tra RAG trước khi viết lại câu hỏi: hai bước rewrite đều gọi
             # Gemini, không có lý do đốt chúng khi retrieval chắc chắn hỏng.
             from src.api.main import ensure_rag_initialized
@@ -459,177 +457,48 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
             session = _get_session(base_ctx.tenant_id, session_id)
 
             history = session.as_messages()
-            t_step = time.perf_counter()
-            from src.agent.graph import (
-                _expand_legal_terms, _normalize_query, get_conversational_response, scope_answer,
-            )
-            from src.agent.intents import cue_intent
-
-            # Regex chỉ là đường tắt 0ms cho tin nhắn toàn bộ là lời chào/cảm ơn. Còn lại LLM quyết
-            # phạm vi trong CÙNG lời gọi thêm dấu + diễn giải theo ngữ cảnh (trong thread, không thì
-            # đứng event loop). LLM hỏng → scope None → cổng cosine của generator quyết thay.
-            canned = get_conversational_response(raw_query)
-            scope = "regex" if canned else None
-            if not canned:
-                query, scope = await asyncio.to_thread(_normalize_query, query, history[-6:])
-                await _send_step(
-                    websocket, progress, "Phân tích câu hỏi",
-                    query if query != raw_query else "Giữ nguyên câu hỏi", t_step,
-                )
-                canned = scope_answer(scope)
-            if canned:
-                oos = scope == "out_of_scope"
-                await _send_step(websocket, progress, "Phân loại câu hỏi",
-                                 "Ngoài phạm vi" if oos else "Giao tiếp thân thiện", time.perf_counter())
-                words = canned.split(" ")
-                for i in range(0, len(words), 3):
-                    chunk = " ".join(words[i : i + 3])
-                    if i + 3 < len(words):
-                        chunk += " "
-                    await websocket.send_text(chunk)
-                    await asyncio.sleep(0.015)
-
-                session.add("user", raw_query)
-                session.add("assistant", canned)
-                # kind: UI không gắn nhãn "Không tìm thấy trong dữ liệu" lên lời chào.
-                await websocket.send_json({"done": True, "sources": [], "degraded": [],
-                                           "kind": "refused" if oos else "smalltalk"})
-                end_trace(ctx, lf_token, "documind-ws-query", raw_query, canned,
-                          extra_tags=["feature:out-of-scope" if oos else "feature:smalltalk", f"scope:{scope}"])
-                continue
-
-            # WS không có router: cue tất định chọn khuôn trả lời (đính chính / so phiên bản /
-            # checklist điều kiện). Không thêm lời gọi LLM — cùng định nghĩa với router REST.
-            answer_mode = cue_intent(query)
-
-            # Intent compliance_check (từ khoá, tất định, không LLM) — cùng engine với REST
-            # `compliance_check_node`. Chỉ ✅/❌ mới trả thẳng; no_match/insufficient_info rơi xuống RAG.
-            if answer_mode is None:
-                from src.agent.graph import _keyword_classify, _render_compliance_answer, compliance_sources
-                if _keyword_classify(query) == "compliance_check":
-                    from src.rag.compliance import check_compliance
-                    t_step = time.perf_counter()
-                    try:
-                        cres = await asyncio.to_thread(
-                            check_compliance, query, as_of_date=(data.get("as_of_date") or "").strip() or None)
-                    except Exception as exc:
-                        logger.error("WS compliance check failed: {}", exc)
-                        cres = {"verdict": "no_match"}
-                    if cres.get("verdict") in ("pass", "fail"):
-                        text = _render_compliance_answer(cres)
-                        sources = compliance_sources(cres)
-                        await _send_step(websocket, progress, "Kiểm định tuân thủ", cres["verdict"], t_step)
-                        await websocket.send_text(text)
-                        session.add("user", raw_query)
-                        session.add("assistant", text)
-                        await websocket.send_json({"done": True, "sources": sources, "degraded": []})
-                        end_trace(ctx, lf_token, "documind-ws-query", raw_query, text,
-                                  extra_tags=["feature:compliance-check", f"scope:{scope or 'llm_failed'}"])
-                        continue
-
-            # Import retriever to get chunks
             # Per-message as_of so a client can ask the same question at two
             # points in time on one socket; falls back to the connection default.
-            turn_ctx = replace(base_ctx, as_of_date=(data.get("as_of_date") or "").strip() or None)
-            # The WS path streams without going through run_agent, so it sets the
-            # ambient context itself — otherwise anything this turn reaches would
-            # fall back to the public default.
-            ws_ctx_token = set_current_context(turn_ctx)
-            degraded_token = start_degraded()
-            verified_sources: list[dict] = []
-            verified_token = start_verified_sources()
-            try:
-                from src.agent.graph import MAX_RETRIES, grade_node, reformulate_node, temporal_filter_node
-                from src.agent.research import research
-                from src.rag.retriever import retrieve_direct_chroma, retrieve_with_context, trace_retrieval
+            turn_as_of = (data.get("as_of_date") or "").strip() or None
+            state: dict = {}
+            streamed = False
+            t_step = time.perf_counter()
+            async for kind, payload in run_turn(
+                query, session_id, history, turn_as_of, replace(base_ctx, as_of_date=turn_as_of), stream=True,
+            ):
+                if kind == "token":
+                    if not streamed:
+                        streamed, t_step = True, time.perf_counter()
+                    await websocket.send_text(payload)
+                elif kind == "step":
+                    await _send_step(websocket, progress, payload["label"], payload["detail"],
+                                     time.perf_counter() - payload["ms"] / 1000)
+                else:
+                    state = payload
 
-                # Cùng vòng với REST: truy hồi → lọc hiệu lực → research (chỉ lượt đầu) → grade;
-                # không liên quan thì reformulate rồi tìm lại, tối đa MAX_RETRIES lần.
-                gstate: dict = {"query": query, "tried_queries": [], "retry_count": 0}
-                as_of = turn_ctx.as_of_date
-                while True:
-                    t_step = time.perf_counter()
-                    t_retrieve = datetime.now(timezone.utc)
-                    # Câu mở rộng thuật ngữ chỉ dùng để truy hồi; LLM vẫn nhận câu gốc.
-                    search_query = _expand_legal_terms(gstate["query"])
-                    retrieval_path = "hybrid"
-                    try:
-                        chunks = await asyncio.to_thread(retrieve_with_context, search_query, turn_ctx)
-                        if not chunks:
-                            chunks = await asyncio.to_thread(retrieve_direct_chroma, search_query, ctx=turn_ctx)
-                            retrieval_path = "direct"
-                    except Exception as exc:
-                        logger.warning("Retrieval failed in WS handler: {}", exc)
-                        mark_degraded("retriever_error")
-                        chunks = await asyncio.to_thread(retrieve_direct_chroma, search_query, ctx=turn_ctx)
-                        retrieval_path = f"error_fallback:{type(exc).__name__}"
-                    trace_retrieval(search_query, chunks, retrieval_path, turn_ctx, t_retrieve)
-                    await _send_step(websocket, progress, "Tìm kiếm tài liệu", f"{len(chunks)} đoạn liên quan", t_step)
-                    # Lọc hiệu lực lần hai: dùng đúng node của REST (temporal_filter_node), không tự viết lại —
-                    # vector store đã lọc theo RetrievalContext, nhưng REST vẫn lọc thêm nên WS phải khớp.
-                    tf = await asyncio.to_thread(temporal_filter_node, {
-                        "retrieved_chunks": chunks, "as_of_date": turn_ctx.effective_as_of,
-                    })
-                    chunks = tf["retrieved_chunks"]
-                    await _send_step(
-                        websocket, progress, "Lọc theo hiệu lực",
-                        f"Áp dụng tại {'/'.join(reversed(as_of.split('-')))}" if as_of else "Quy định hiện hành",
-                        time.perf_counter(),
-                    )
+            full_answer = state["answer"]
+            intent = state.get("intent")
+            if not streamed:  # lời chào, ngoài phạm vi, kiểm định, so sánh...: câu trả lời có sẵn
+                words = full_answer.split(" ")
+                for i in range(0, len(words), 3):
+                    await websocket.send_text(" ".join(words[i : i + 3]) + (" " if i + 3 < len(words) else ""))
+                    await asyncio.sleep(0.015)
 
-                    # Agentic RAG — cùng vòng với REST (graph.research_node), chỉ ở lượt truy hồi đầu.
-                    if gstate["retry_count"] == 0 and not tf.get("time_out_of_range"):
-                        chunks, agent_steps = await asyncio.to_thread(
-                            research, query, chunks, turn_ctx,
-                            **({"force_versions": True} if answer_mode == "version_compare" else {}),
-                        )
-                        for st in agent_steps:
-                            await _send_step(websocket, progress, st["label"], st["detail"],
-                                             time.perf_counter() - st["ms"] / 1000)
-
-                    gstate["retrieved_chunks"] = chunks
-                    g = await asyncio.to_thread(grade_node, gstate)
-                    gstate.update(g)
-                    if g["grade"] == "relevant" or gstate["retry_count"] >= MAX_RETRIES:
-                        break
-                    # Chỉ báo bước chấm khi nó dẫn tới tìm lại — lượt thường giữ nguyên chuỗi bước cũ.
-                    await _send_step(websocket, progress, "Đánh giá độ liên quan",
-                                     g["steps"][-1]["detail"], time.perf_counter())
-                    r = await asyncio.to_thread(reformulate_node, gstate)
-                    gstate.update(r)
-                    await _send_step(websocket, progress, "Tìm lại với truy vấn khác",
-                                     r["query"], time.perf_counter())
-
-                t_step = time.perf_counter()
-                answer_parts = []
-                async for token in stream_answer(
-                    gstate["query"], chunks, as_of_date=turn_ctx.effective_as_of, block_query=query,
-                    **({"answer_mode": answer_mode} if answer_mode else {}),
-                ):
-                    await websocket.send_text(token)
-                    answer_parts.append(token)
-            finally:
-                # In a finally: one socket serves many turns, and a turn that
-                # raised mid-stream would otherwise leave its context set for
-                # whatever runs next on this connection.
-                degraded = degraded_flags()
-                verified_sources = recorded_verified_sources()
-                reset_degraded(degraded_token)
-                reset_verified_sources(verified_token)
-                reset_current_context(ws_ctx_token)
-
-            full_answer = "".join(answer_parts)
-            sources = _merge_verified(_cited_sources(full_answer, chunks), verified_sources)
-            await _send_step(websocket, progress, "Tổng hợp câu trả lời", f"{len(sources)} trích dẫn", t_step)
-            audit_flags = trace_answer(full_answer, sources, {"chunks": len(chunks)}) or []
+            sources = state.get("sources") or []
+            degraded = state.get("degraded") or []
+            scope = state.get("scope")
+            chunks = state.get("retrieved_chunks") or []
+            audit_flags: list[str] = []
+            if intent not in ("smalltalk", "out_of_scope"):
+                if streamed:  # không stream thì đồ thị đã báo bước này
+                    await _send_step(websocket, progress, "Tổng hợp câu trả lời", f"{len(sources)} trích dẫn", t_step)
+                audit_flags = trace_answer(full_answer, sources, {"chunks": len(chunks)}) or []
             end_trace(ctx, lf_token, "documind-ws-query", raw_query, full_answer,
                       extra_tags=[f"degraded:{f}" for f in degraded]
                       + [f"scope:{scope or 'llm_failed'}"]
-                      + [f"as_of:{turn_ctx.as_of_date or today_iso()}",
-                         f"as_of_src:{'request' if turn_ctx.as_of_date else 'today'}"]
+                      + [f"feature:{intent}", f"as_of:{turn_as_of or today_iso()}",
+                         f"as_of_src:{'request' if turn_as_of else 'today'}"]
                       + audit_flags)
-            if degraded:
-                logger.warning("DEGRADED WS answer session={} flags={}", session_id, degraded)
             _, invalid_citations = validate_citations(full_answer, len(chunks))
             if invalid_citations:
                 logger.warning(
@@ -649,11 +518,11 @@ async def websocket_stream(websocket: WebSocket, session_id: str) -> None:
             # trích dẫn [N] trong câu trả lời — chunks[:5] cũ hiện đủ 5 nguồn dù
             # câu trả lời là "không tìm thấy quy định này" (0 trích dẫn), gây
             # hiển thị mâu thuẫn: trả lời "không tìm thấy" nhưng vẫn liệt kê nguồn.
-            await websocket.send_json({
-                "done": True,
-                "sources": sources,
-                "degraded": degraded,
-            })
+            done = {"done": True, "sources": sources, "degraded": degraded}
+            # kind: UI không gắn nhãn "Không tìm thấy trong dữ liệu" lên lời chào.
+            if intent in ("smalltalk", "out_of_scope"):
+                done["kind"] = "refused" if intent == "out_of_scope" else "smalltalk"
+            await websocket.send_json(done)
 
     except WebSocketDisconnect:
         logger.info("WebSocket disconnected: session={}", session_id)

@@ -109,6 +109,7 @@ def test_irrelevant_grade_triggers_one_reformulate_retry_on_ws():
     app = FastAPI()
     app.include_router(query_route.router)
     with patch("src.api.main.ensure_rag_initialized", noop), \
+         patch("src.agent.graph._graph", None), \
          patch("src.agent.graph._normalize_query", side_effect=lambda q, _h: (q, "in_scope")), \
          patch("src.rag.retriever.retrieve_with_context", side_effect=fake_retrieve), \
          patch("src.agent.research.research", lambda q, ch, ctx, **kw: (ch, [])), \

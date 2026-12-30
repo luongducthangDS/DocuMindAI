@@ -8,7 +8,8 @@
 
 ## Tiếp theo (lần lượt từ trên xuống)
 - [ ] Người duyệt `data/eval/scope_questions.json` (Claude soạn, `reviewed: false`)
-- [ ] Gộp đường WS vào LangGraph (`run_agent` streaming) để REST và UI chạy một pipeline (đã xong 12/12: WS dùng chung `temporal_filter_node`; 13/12: WS cũng chạy vòng grade→reformulate như REST; 14/12: WS chạy intent compliance_check như REST; còn intent compare/summarize/report)
+- [x] Harness: REST và WS cùng một lõi điều phối (`src/agent/harness.py`), ngân sách mỗi lượt, giảm độ trễ (30/12, nhánh `feat/harness`)
+- [ ] Độ trễ, nếu cần thấp hơn p50 2,5 s: bỏ hoặc gộp lời gọi research khi truy hồi đã đủ (phải đo lại độ đúng trên 208 câu)
 - [x] Chuyển production sang Gemini (đang chạy, kiểm 28/12) và job eval CI sang Gemini (29/12)
 - [x] Sửa vòng xoay model làm demo chậm / báo nhầm "không có LLM" (29/12)
 - [ ] `tests/test_event_loop.py` treo khi chạy riêng file (phụ thuộc thứ tự test)
