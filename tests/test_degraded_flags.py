@@ -141,8 +141,8 @@ def test_ws_done_frame_carries_flags():
          patch("src.rag.retriever.retrieve_with_context", retrieve_marking), \
          patch("src.agent.research.research", lambda q, ch, ctx, **kw: (ch, [])), \
          patch("src.agent.graph.grade_chunks", return_value={"relevant": True, "reason": "test"}), \
-         patch.object(query, "stream_answer", fake_stream), \
-         patch.object(query, "_cited_sources", return_value=[]):
+         patch("src.rag.generator.stream_answer", fake_stream), \
+         patch("src.rag.generator._cited_sources", return_value=[]):
         with TestClient(app).websocket_connect(f"/api/v1/ws/d-{uuid.uuid4().hex[:8]}") as ws:
             ws.send_json({"query": "Mức lương tối thiểu vùng I?"})
             while True:

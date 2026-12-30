@@ -189,6 +189,8 @@ async def test_clear_first_turn_question_costs_scope_plus_answer_calls(fake_gemi
     from src.rag.context import stamp_access_meta
 
     monkeypatch.setattr("src.rag.retriever._reranker_active", False)
+    # Model embedding đã đo ngưỡng cosine (như production): không phụ thuộc .env của máy.
+    monkeypatch.setattr(grader, "cosine_gates", lambda: grader._COSINE_GATES["gemini-embedding-001"])
     mem_retriever([TextNode(
         text="Điều 90. Tiền lương là số tiền mà người sử dụng lao động trả cho người lao động",
         metadata=stamp_access_meta({"title": "Bộ luật Lao động", "dieu_header": "Điều 90"}),
