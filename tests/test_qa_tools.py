@@ -1,4 +1,5 @@
 """src/qa + src/mcp_server: regression scope, defect/scorecard, test-case HITL, integrations dry-run."""
+import os
 import json
 
 import pytest
@@ -129,6 +130,9 @@ def test_draft_survives_non_json(monkeypatch):
 # ── Integrations: dry-run khi thiếu credential ────────────────────────────────
 
 def test_integrations_dry_run_payloads(monkeypatch):
+    # Máy hoặc CI có sẵn token thì code sẽ gửi thật: test phải tự gỡ, không dựa vào môi trường.
+    for var in [v for v in os.environ if v.startswith(("GITHUB_", "GITLAB_", "JIRA_", "TESTRAIL_"))]:
+        monkeypatch.delenv(var)
     monkeypatch.setattr(integrations.requests, "request", lambda *a, **k: pytest.fail("không được gọi mạng"))
     base = _report([_row("a", True)])
     defect = release.analyze_defects(_report([_row("a", False, behavior="refuse")]), base)["defects"][0]
